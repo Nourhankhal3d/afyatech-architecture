@@ -1,3 +1,91 @@
+<div align="center">
+
+# 🩺 AfyaTech
+### Skip the waiting room.
+
+Book your doctor, watch your turn move live on your phone,
+and walk in right when it's your time.
+
+![Flutter](https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-FFCA28?logo=firebase&logoColor=black)
+![Dart](https://img.shields.io/badge/Dart-0175C2?logo=dart&logoColor=white)
+![Status](https://img.shields.io/badge/Status-Academic%20Project-0A8E9C)
+
+<!-- ضيفي هنا صورة واحدة كبيرة: 3 شاشات جنب بعض (Booking / Live Queue / Your Turn) -->
+<img src="docs/images/hero.png" width="800" alt="AfyaTech screens"/>
+
+</div>
+
+---
+
+## 😩 The problem
+
+You get to the clinic at 5 pm for a 5:30 appointment. You leave at 8.
+Reception is chaos, nobody knows who is next, and the doctor can't see who is waiting.
+
+## ✨ The AfyaTech way
+
+| Before | With AfyaTech |
+|---|---|
+| Phone calls to book | Pick a doctor, a day and a slot in under a minute |
+| "How long will it take?" | Live position, patients ahead and expected entry time |
+| Waiting in a crowded room | Leave home when the app says so, with travel time included |
+| Paper files | Digital medical file and prescription |
+| Missed turns | Push alert, with SMS if push fails |
+
+## 📱 What it looks like
+
+<!-- ضيفي سكرينشوتس حقيقية. دي الشاشات اللي تخلي الريبو يشد: -->
+
+| Book a slot | Live queue | "You're next" | QR check-in |
+|---|---|---|---|
+| ![](docs/images/booking.png) | ![](docs/images/queue.png) | ![](docs/images/turn.png) | ![](docs/images/qr.png) |
+
+| Doctor consultation | Receptionist queue | Admin dashboard |
+|---|---|---|
+| ![](docs/images/doctor.png) | ![](docs/images/reception.png) | ![](docs/images/admin.png) |
+
+## 🎬 Demo
+
+[▶ Watch the 2-minute demo](PASTE_DRIVE_LINK_HERE)
+
+## 🧩 Three apps, one backend
+
+- **Patient App**: search, book, pay, track the queue live, view your medical file.
+- **Clinic App**: the doctor sets schedule and fees and runs the consultation. The receptionist scans the QR code, checks patients in and calls the next one.
+- **Admin Dashboard**: verifies doctors, handles refunds, reads audit logs.
+
+## ⚡ Built to be fast and safe
+
+Design targets from the architecture documents:
+
+- Queue changes reach phones in **under 2 seconds**.
+- **Zero double bookings**: the slot is held while you pay and released if payment fails.
+- Keeps working through short network drops, then syncs back.
+- Doctor files are private: access is role-checked, and every view is logged.
+- New payment gateway? Plug in an adapter. No booking code changes.
+
+## 🏗️ Architecture at a glance
+
+Flutter apps → Firebase Cloud Functions (11 modules) → Cloud Firestore,
+with Cloud Tasks for notifications and external services for payment (Fawry, Stripe), push (FCM), SMS and maps.
+
+Patterns used: layered modules, publish-subscribe for the live queue, port-and-adapter for payments, state machine for bookings, RBAC with audit log.
+
+📄 Full design documents are in [`/docs`](docs/):
+[Phase 1 ASR Report](docs/AfyaTech_Phase_1_ASR_Report_v6.docx) ·
+[Phase 2 Architecture Design Document](docs/AfyaTech_Phase_2_Architecture_Design_Document_v6.pdf) ·
+[Phase 3 Final ADD](docs/AfyaTech_Phase3_FinalADD.pdf) ·
+[Gap analysis](docs/GAP_ANALYSIS.md)
+
+## 👩‍💻 Team
+
+**Nourhan Khaled** · **Fatma Nazieh** · **Mawada Mohamed** · **Mariam Hussain**
+
+Software Engineering, AASTMT, Software Architecture course project.
+
+---
+
 # AfyaTech architecture implementation
 
 The module structure of the AfyaTech Phase 2 and Phase 3 architecture documents, as code. The existing app lives in [MariamAbumajd/AfyaTech](https://github.com/MariamAbumajd/AfyaTech) and was not changed; this repository holds only what that app does not have under the documented names.
