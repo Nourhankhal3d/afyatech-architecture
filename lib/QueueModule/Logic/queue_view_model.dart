@@ -43,8 +43,12 @@ class QueueViewModel extends ChangeNotifier {
   Future<void> callNext({required String doctorId}) async {
     final entry = next;
     if (entry == null) return;
-    await _repo.callEntry(entry.id, DateTime.now());
-    await _files.makeAvailableToDoctor(doctorId: doctorId, patientId: entry.patientId);
+    await _repo.callEntry(entry.id);
+    await _files.makeAvailableToDoctor(
+      doctorId: doctorId,
+      patientId: entry.patientId,
+      bookingId: entry.id,
+    );
     await _notifications.send(
       userId: entry.patientId,
       title: 'Your turn',

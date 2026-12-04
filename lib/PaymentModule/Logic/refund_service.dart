@@ -15,7 +15,9 @@ class RefundService {
   Future<void> creditToBalance(String patientId, int amountPiasters) =>
       _balances.credit(patientId, amountPiasters);
 
-  /// FR-054: the patient asks for a refund to the original payment method.
+  /// FR-054: the patient asks for a refund to the original payment method. The Security Rules
+  /// require [refundId] to equal [paymentId] (one request per payment) and the payment to belong
+  /// to the patient's own booking and be paid.
   Future<void> requestRefund({
     required String refundId,
     required String paymentId,

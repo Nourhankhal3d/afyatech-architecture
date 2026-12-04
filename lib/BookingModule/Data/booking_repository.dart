@@ -25,7 +25,7 @@ class BookingRepository {
         final slot = await tx.get(slotRef);
         if (!slot.exists || slot.data()!['status'] != 'free') throw const SlotTakenException();
         tx.update(slotRef, {'status': 'held', 'bookingId': b.id});
-        tx.set(_bookings.doc(b.id), b.toMap());
+        tx.set(_bookings.doc(b.id), {...b.toMap(), 'heldAt': FieldValue.serverTimestamp()});
       });
 
   /// paymentPending -> confirmed. Repeating the call is harmless.
@@ -60,10 +60,12 @@ class BookingRepository {
         });
       });
 
-  Future<List<Booking>> findExpiredHolds(DateTime now) async {
+  /// Bookings still paymentPending whose hold started at or before [heldBefore] (server time),
+  /// that is `now - holdDuration`. Needs the (status, heldAt) index in firestore.indexes.json.
+  Future<List<Booking>> findExpiredHolds(DateTime heldBefore) async {
     final snap = await _bookings
         .where('status', isEqualTo: BookingStatus.paymentPending.name)
-        .where('holdExpiresAt', isLessThanOrEqualTo: Timestamp.fromDate(now))
+        .where('heldAt', isLessThanOrEqualTo: Timestamp.fromDate(heldBefore))
         .get();
     return [for (final d in snap.docs) Booking.fromMap(d.id, d.data())];
   }

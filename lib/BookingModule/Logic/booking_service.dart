@@ -10,7 +10,8 @@ class BookingService {
 
   final BookingRepository _repo;
 
-  /// A held slot is released after this time, so a failed payment frees it within 5 minutes (REL-2).
+  /// A held slot is released this long after the server stamped the hold (`heldAt`), so a failed
+  /// payment frees it within 5 minutes (REL-2). The client does not choose the expiry time.
   final Duration holdDuration;
   final DateTime Function() _now;
 
@@ -32,7 +33,6 @@ class BookingService {
       slotStart: slotStart,
       status: BookingStatus.paymentPending,
       source: BookingSource.app,
-      holdExpiresAt: _now().add(holdDuration),
       intake: intake,
     );
     await _repo.holdSlot(booking);
@@ -74,7 +74,7 @@ class BookingService {
 
   /// Run on a schedule (Cloud Tasks / Cloud Scheduler). Returns how many holds were released.
   Future<int> releaseExpiredHolds() async {
-    final expired = await _repo.findExpiredHolds(_now());
+    final expired = await _repo.findExpiredHolds(_now().subtract(holdDuration));
     for (final b in expired) {
       await _repo.release(b.id);
     }

@@ -14,6 +14,7 @@ class PaymentViewModel extends ChangeNotifier {
 
   Future<void> pay({
     required String bookingId,
+    required String doctorId,
     required String branchId,
     required int amountPiasters,
   }) async {
@@ -23,6 +24,7 @@ class PaymentViewModel extends ChangeNotifier {
     try {
       final session = await _service.startOnlinePayment(
         bookingId: bookingId,
+        doctorId: doctorId,
         branchId: branchId,
         amountPiasters: amountPiasters,
         attempt: ++_attempt,

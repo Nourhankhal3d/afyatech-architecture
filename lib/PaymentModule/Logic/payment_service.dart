@@ -26,6 +26,7 @@ class PaymentService {
   /// (FR-044) creates a new charge, while a repeated request for the same attempt does not.
   Future<PaymentSession> startOnlinePayment({
     required String bookingId,
+    required String doctorId,
     required String branchId,
     required int amountPiasters,
     int attempt = 1,
@@ -37,6 +38,7 @@ class PaymentService {
     );
     await _payments.save(bookingId, {
       'bookingId': bookingId,
+      'doctorId': doctorId,
       'branchId': branchId,
       'amountPiasters': amountPiasters,
       'method': 'online',
@@ -63,11 +65,13 @@ class PaymentService {
   /// FR-040: the receptionist records a consultation payment taken at the clinic.
   Future<void> recordClinicPayment({
     required String bookingId,
+    required String doctorId,
     required String branchId,
     required int amountPiasters,
   }) async {
     await _payments.save(bookingId, {
       'bookingId': bookingId,
+      'doctorId': doctorId,
       'branchId': branchId,
       'amountPiasters': amountPiasters,
       'method': 'clinic',

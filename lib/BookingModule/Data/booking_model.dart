@@ -17,7 +17,7 @@ class BookingModel {
     required this.slotStart,
     required this.status,
     required this.source,
-    this.holdExpiresAt,
+    this.heldAt,
     this.intake = const {},
   });
 
@@ -29,7 +29,11 @@ class BookingModel {
   final DateTime slotStart;
   final BookingStatus status;
   final BookingSource source;
-  final DateTime? holdExpiresAt;
+
+  /// Server time at which the hold started. Written by [BookingRepository.holdSlot] as a server
+  /// timestamp, never by the client, and only read back here. The hold ends
+  /// `BookingService.holdDuration` later.
+  final DateTime? heldAt;
   final Map<String, dynamic> intake;
 
   Map<String, dynamic> toMap() => {
@@ -40,7 +44,6 @@ class BookingModel {
         'slotStart': Timestamp.fromDate(slotStart),
         'status': status.name,
         'source': source.name,
-        'holdExpiresAt': holdExpiresAt == null ? null : Timestamp.fromDate(holdExpiresAt!),
         'intake': intake,
       };
 
@@ -53,7 +56,7 @@ class BookingModel {
         slotStart: (m['slotStart'] as Timestamp).toDate(),
         status: BookingStatus.values.byName(m['status'] as String),
         source: BookingSource.values.byName(m['source'] as String),
-        holdExpiresAt: (m['holdExpiresAt'] as Timestamp?)?.toDate(),
+        heldAt: (m['heldAt'] as Timestamp?)?.toDate(),
         intake: Map<String, dynamic>.from(m['intake'] as Map? ?? const {}),
       );
 }

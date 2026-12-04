@@ -14,13 +14,29 @@ class QueueRepository {
       .snapshots()
       .map((s) => [for (final d in s.docs) QueueEntryModel.fromMap(d.id, d.data())]);
 
-  Future<void> save(QueueEntryModel entry) => _entries.doc(entry.id).set(entry.toMap());
+  /// Patient or receptionist check-in (FR-078). Idempotent: the entry id is the booking id, so a
+  /// repeated call finds the entry that already exists and returns it unchanged instead of
+  /// creating a second one or failing. The check-in time is the server's (the Security Rules
+  /// require it), so the entry is read back after the write.
+  Future<QueueEntryModel> checkIn(QueueEntryModel entry) async {
+    final ref = _entries.doc(entry.id);
+    await _db.runTransaction((tx) async {
+      if ((await tx.get(ref)).exists) return;
+      tx.set(ref, {
+        ...entry.toMap(),
+        'checkedInAt': FieldValue.serverTimestamp(),
+        'calledAt': null,
+      });
+    });
+    return QueueEntryModel.fromMap(entry.id, (await ref.get()).data()!);
+  }
 
   Future<void> update(String entryId, Map<String, dynamic> fields) =>
       _entries.doc(entryId).update(fields);
 
   /// waiting -> called in one transaction, so a patient is never called twice (REL-1).
-  Future<void> callEntry(String entryId, DateTime now) => _db.runTransaction((tx) async {
+  /// calledAt is the server's time (the Security Rules require it).
+  Future<void> callEntry(String entryId) => _db.runTransaction((tx) async {
         final ref = _entries.doc(entryId);
         final status = (await tx.get(ref)).data()?['status'];
         if (status != QueueEntryStatus.waiting.name) {
@@ -28,7 +44,7 @@ class QueueRepository {
         }
         tx.update(ref, {
           'status': QueueEntryStatus.called.name,
-          'calledAt': Timestamp.fromDate(now),
+          'calledAt': FieldValue.serverTimestamp(),
         });
       });
 }

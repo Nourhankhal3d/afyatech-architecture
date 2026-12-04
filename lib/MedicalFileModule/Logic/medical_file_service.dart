@@ -37,8 +37,12 @@ class MedicalFileService {
   }
 
   /// FR-098.
-  Future<void> makeAvailableToDoctor({required String doctorId, required String patientId}) =>
-      _files.grantAccess(doctorId, patientId);
+  Future<void> makeAvailableToDoctor({
+    required String doctorId,
+    required String patientId,
+    required String bookingId,
+  }) =>
+      _files.grantAccess(doctorId, patientId, bookingId);
 
   Future<bool> _canRead(String actorId, String actorRole, String patientId) async =>
       switch (actorRole) {
