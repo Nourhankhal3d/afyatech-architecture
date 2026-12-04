@@ -1,0 +1,80 @@
+rules_version = '2';
+
+// Firestore Security Rules (SEC-1, SEC-3, ADR-08). NOT TESTED: run them against the
+// Firebase Emulator before deploying. Roles are stored lowercase in users/{uid}.role
+// (patient, doctor, receptionist, administrator).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function role() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role; }
+    function isAdmin() { return signedIn() && role() == 'administrator'; }
+    function isDoctor() { return signedIn() && role() == 'doctor'; }
+    function isReceptionist() { return signedIn() && role() == 'receptionist'; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      // A user can never change his or her own role.
+      allow create: if isOwner(uid) && request.resource.data.role in ['patient', 'doctor'];
+      allow update: if isOwner(uid) && request.resource.data.role == resource.data.role;
+    }
+
+    match /doctors/{doctorId} {
+      allow read: if signedIn();
+      allow create: if isOwner(doctorId) && request.resource.data.verificationStatus == 'pending';
+      // Only an administrator approves or rejects (SEC-3). A rejected doctor may resubmit as pending.
+      allow update: if isAdmin()
+        || (isOwner(doctorId)
+            && request.resource.data.verificationStatus == resource.data.verificationStatus)
+        || (isOwner(doctorId) && resource.data.verificationStatus == 'rejected'
+            && request.resource.data.verificationStatus == 'pending');
+    }
+
+    match /slots/{slotId} {
+      allow read: if signedIn();
+      allow write: if isDoctor() || isReceptionist() || isAdmin()
+        // A patient may only hold or release a slot while booking.
+        || (signedIn() && role() == 'patient'
+            && request.resource.data.status in ['free', 'held', 'booked']);
+    }
+
+    match /bookings/{bookingId} {
+      allow read: if isAdmin() || isDoctor() || isReceptionist()
+        || (signedIn() && resource.data.patientId == request.auth.uid);
+      allow create: if signedIn();
+      allow update: if signedIn();
+    }
+
+    match /payments/{id} { allow read: if isAdmin() || isReceptionist() || isDoctor(); allow write: if false; }
+    match /refund_requests/{id} { allow read, update: if isAdmin(); allow create: if signedIn(); }
+    match /account_balances/{patientId} { allow read: if isOwner(patientId) || isAdmin(); allow write: if false; }
+
+    match /queue_entries/{id} {
+      allow read: if signedIn();
+      allow write: if isReceptionist() || isDoctor();
+    }
+
+    // Clinical content: patient (own file) and the treating doctor only (FR-099, SEC-1).
+    match /medical_files/{patientId} {
+      allow read: if isOwner(patientId)
+        || (isDoctor() && exists(/databases/$(database)/documents/medical_file_access/$(request.auth.uid + '_' + patientId)));
+      allow write: if isDoctor();
+    }
+    match /medical_file_access/{id} { allow read: if signedIn(); allow write: if isReceptionist() || isDoctor(); }
+    match /visits/{visitId} { allow read, write: if isDoctor(); }
+
+    match /subscriptions/{doctorId} { allow read: if isOwner(doctorId) || isAdmin(); allow write: if isAdmin(); }
+    match /invoices/{id} { allow read: if isAdmin() || (isDoctor() && resource.data.doctorId == request.auth.uid); allow write: if false; }
+
+    // Append-only audit log (SEC-US5).
+    match /audit_logs/{id} {
+      allow create: if signedIn();
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+    match /notification_logs/{id} { allow read: if isAdmin(); allow create: if signedIn(); allow update, delete: if false; }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}

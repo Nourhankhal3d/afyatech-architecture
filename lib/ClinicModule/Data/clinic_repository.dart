@@ -1,0 +1,33 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class ClinicRepository {
+  ClinicRepository([FirebaseFirestore? db]) : _db = db ?? FirebaseFirestore.instance;
+
+  final FirebaseFirestore _db;
+
+  CollectionReference<Map<String, dynamic>> get _branches => _db.collection('branches');
+  CollectionReference<Map<String, dynamic>> get _doctorBranches => _db.collection('doctor_branches');
+  CollectionReference<Map<String, dynamic>> get _ratings => _db.collection('ratings');
+
+  Future<void> saveBranch(String branchId, Map<String, dynamic> data) =>
+      _branches.doc(branchId).set(data, SetOptions(merge: true));
+
+  Future<Map<String, dynamic>?> getBranch(String branchId) async =>
+      (await _branches.doc(branchId).get()).data();
+
+  /// DoctorBranch holds price, duration and payment methods (FR-018 to FR-021).
+  Future<void> saveDoctorBranch(String doctorId, String branchId, Map<String, dynamic> data) =>
+      _doctorBranches.doc('${doctorId}_$branchId').set(data, SetOptions(merge: true));
+
+  Future<Map<String, dynamic>?> getDoctorBranch(String doctorId, String branchId) async =>
+      (await _doctorBranches.doc('${doctorId}_$branchId').get()).data();
+
+  /// One rating per visit, so editing a rating overwrites it (FR-108, FR-109).
+  Future<void> saveRating(String visitId, Map<String, dynamic> data) =>
+      _ratings.doc(visitId).set(data, SetOptions(merge: true));
+
+  Future<List<int>> scoresOf(String doctorId) async {
+    final snap = await _ratings.where('doctorId', isEqualTo: doctorId).get();
+    return [for (final d in snap.docs) (d.data()['score'] as num).toInt()];
+  }
+}
