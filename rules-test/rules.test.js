@@ -244,9 +244,10 @@ describe('slots', () => {
   });
   test('a patient frees the slot only together with cancelling his or her own booking', async () => {
     const cancel = (uid) => {
-      const b = writeBatch(as(uid));
-      b.update(doc(as(uid), 'bookings/bk-conf'), { status: 'cancelled' });
-      b.update(doc(as(uid), 'slots/slotBookedP1'), { status: 'free', bookingId: deleteField() });
+      const db = as(uid);
+      const b = writeBatch(db);
+      b.update(doc(db, 'bookings/bk-conf'), { status: 'cancelled' });
+      b.update(doc(db, 'slots/slotBookedP1'), { status: 'free', bookingId: deleteField() });
       return b.commit();
     };
     await assertFails(cancel('p2'));

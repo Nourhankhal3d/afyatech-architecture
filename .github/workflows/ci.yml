@@ -33,8 +33,8 @@ jobs:
       - id: format
         continue-on-error: true
         run: |
-          dart format --set-exit-if-changed . > ci-format.log 2>&1
-          code=$?
+          code=0
+          dart format --set-exit-if-changed . > ci-format.log 2>&1 || code=$?
           git diff > ci-format.patch
           exit $code
       - id: analyze
