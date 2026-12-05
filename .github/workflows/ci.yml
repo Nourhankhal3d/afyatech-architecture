@@ -96,6 +96,8 @@ jobs:
             echo "npm install: ${{ steps.install.outcome }}"
             echo "tsc build: ${{ steps.build.outcome }}"
             echo "unit tests: ${{ steps.test.outcome }}"
+            echo; echo "===== failed tests (not ok, with context) ====="
+            grep -n -B3 -A30 "^ *not ok" ci-test.log | head -200
             for f in ci-install ci-build ci-test; do
               echo; echo "===== $f (last 30000 bytes) ====="; tail -c 30000 $f.log 2>/dev/null
             done
@@ -137,6 +139,8 @@ jobs:
             echo "rules job for $GITHUB_SHA"
             echo "npm install: ${{ steps.install.outcome }}"
             echo "emulator rules tests: ${{ steps.test.outcome }}"
+            echo; echo "===== failed tests (not ok, with context) ====="
+            grep -n -B3 -A30 "^ *not ok" ci-rules.log | head -300
             for f in ci-install ci-rules; do
               echo; echo "===== $f (last 40000 bytes) ====="; tail -c 40000 $f.log 2>/dev/null
             done
