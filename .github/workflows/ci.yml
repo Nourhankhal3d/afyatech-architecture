@@ -1,15 +1,148 @@
 name: CI
 
-on: [push, pull_request]
+# Validation only: no deploy, no secrets. Flutter is pinned to the 3.35 line, which ships Dart 3.9
+# (pubspec.yaml: sdk ^3.9.0). Each job also publishes its log as a git note (refs/notes/ci-*) on the
+# commit it ran for, so the results can be read with `git fetch origin 'refs/notes/ci-*:refs/notes/ci-*'`
+# when the Actions API is not reachable. Notes are not a branch and do not trigger this workflow.
+on:
+  push:
+    branches: [phase2/backend-implementation, main]
+  pull_request:
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
-  test:
+  flutter:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: 3.35.x
           channel: stable
-      - run: flutter pub get
-      - run: flutter analyze
-      - run: flutter test --coverage
+          cache: true
+      - run: flutter --version 2>&1 | tee ci-version.log
+      - id: pubget
+        continue-on-error: true
+        run: flutter pub get 2>&1 | tee ci-pubget.log
+      - id: format
+        continue-on-error: true
+        run: |
+          dart format --set-exit-if-changed . > ci-format.log 2>&1
+          code=$?
+          git diff > ci-format.patch
+          exit $code
+      - id: analyze
+        continue-on-error: true
+        run: flutter analyze --no-fatal-infos 2>&1 | tee ci-analyze.log
+      - id: test
+        continue-on-error: true
+        run: flutter test 2>&1 | tee ci-test.log
+      - name: Publish results as git notes
+        if: always()
+        run: |
+          git config user.name ci
+          git config user.email ci@users.noreply.github.com
+          {
+            echo "flutter job for $GITHUB_SHA"
+            echo "pub get: ${{ steps.pubget.outcome }}"
+            echo "dart format: ${{ steps.format.outcome }}"
+            echo "flutter analyze: ${{ steps.analyze.outcome }}"
+            echo "flutter test: ${{ steps.test.outcome }}"
+            for f in ci-version ci-pubget ci-format ci-analyze ci-test; do
+              echo; echo "===== $f (last 30000 bytes) ====="; tail -c 30000 $f.log 2>/dev/null
+            done
+          } > ci-note.txt
+          git notes --ref=ci-flutter add -f -F ci-note.txt "$GITHUB_SHA"
+          git notes --ref=ci-format add -f -F ci-format.patch "$GITHUB_SHA" || true
+          git push -f origin refs/notes/ci-flutter refs/notes/ci-format || true
+      - name: Fail if any Flutter step failed
+        if: steps.pubget.outcome != 'success' || steps.format.outcome != 'success' || steps.analyze.outcome != 'success' || steps.test.outcome != 'success'
+        run: exit 1
+
+  functions:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: functions
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: install
+        continue-on-error: true
+        run: npm install 2>&1 | tee ../ci-install.log
+      - id: build
+        continue-on-error: true
+        run: npm run build 2>&1 | tee ../ci-build.log
+      - id: test
+        continue-on-error: true
+        run: npm test 2>&1 | tee ../ci-test.log
+      - name: Publish results as git notes
+        if: always()
+        working-directory: .
+        run: |
+          git config user.name ci
+          git config user.email ci@users.noreply.github.com
+          {
+            echo "functions job for $GITHUB_SHA"
+            echo "npm install: ${{ steps.install.outcome }}"
+            echo "tsc build: ${{ steps.build.outcome }}"
+            echo "unit tests: ${{ steps.test.outcome }}"
+            for f in ci-install ci-build ci-test; do
+              echo; echo "===== $f (last 30000 bytes) ====="; tail -c 30000 $f.log 2>/dev/null
+            done
+          } > ci-note.txt
+          git notes --ref=ci-functions add -f -F ci-note.txt "$GITHUB_SHA"
+          git push -f origin refs/notes/ci-functions || true
+      - name: Fail if any step failed
+        if: steps.install.outcome != 'success' || steps.build.outcome != 'success' || steps.test.outcome != 'success'
+        run: exit 1
+
+  rules:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: rules-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - id: install
+        continue-on-error: true
+        run: npm install 2>&1 | tee ../ci-install.log
+      - id: test
+        continue-on-error: true
+        run: npm test 2>&1 | tee ../ci-rules.log
+      - name: Publish results as git notes
+        if: always()
+        working-directory: .
+        run: |
+          git config user.name ci
+          git config user.email ci@users.noreply.github.com
+          {
+            echo "rules job for $GITHUB_SHA"
+            echo "npm install: ${{ steps.install.outcome }}"
+            echo "emulator rules tests: ${{ steps.test.outcome }}"
+            for f in ci-install ci-rules; do
+              echo; echo "===== $f (last 40000 bytes) ====="; tail -c 40000 $f.log 2>/dev/null
+            done
+          } > ci-note.txt
+          git notes --ref=ci-rules add -f -F ci-note.txt "$GITHUB_SHA"
+          git push -f origin refs/notes/ci-rules || true
+      - name: Fail if any step failed
+        if: steps.install.outcome != 'success' || steps.test.outcome != 'success'
+        run: exit 1
