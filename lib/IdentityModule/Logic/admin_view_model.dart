@@ -16,11 +16,16 @@ class AdminViewModel extends ChangeNotifier {
   String? error;
   String? info;
 
-  Future<void> approve(String doctorId) => _run(() => _verification.approve(doctorId), 'Doctor approved.');
-  Future<void> reject(String doctorId) => _run(() => _verification.reject(doctorId), 'Doctor rejected.');
+  Future<void> approve(String doctorId) =>
+      _run(() => _verification.approve(doctorId), 'Doctor approved.');
+  Future<void> reject(String doctorId) =>
+      _run(() => _verification.reject(doctorId), 'Doctor rejected.');
 
   Future<void> provisionReceptionist(String email, List<String> branchIds) =>
-      _run(() => _staff.provisionReceptionist(email: email, branchIds: branchIds), 'Receptionist provisioned.');
+      _run(
+        () => _staff.provisionReceptionist(email: email, branchIds: branchIds),
+        'Receptionist provisioned.',
+      );
 
   Future<void> _run(Future<void> Function() action, String ok) async {
     busy = true;
@@ -35,7 +40,9 @@ class AdminViewModel extends ChangeNotifier {
     } on StateError {
       error = 'failedPrecondition';
     } catch (e) {
-      error = e.toString().contains('permission-denied') ? 'permissionDenied' : 'unknown';
+      error = e.toString().contains('permission-denied')
+          ? 'permissionDenied'
+          : 'unknown';
     } finally {
       busy = false;
       notifyListeners();

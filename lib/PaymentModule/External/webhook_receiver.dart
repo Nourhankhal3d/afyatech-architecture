@@ -10,7 +10,10 @@ class WebhookReceiver {
   final String _secret;
 
   bool isSignatureValid(String rawBody, String signatureHex) {
-    final expected = Hmac(sha256, utf8.encode(_secret)).convert(utf8.encode(rawBody)).toString();
+    final expected = Hmac(
+      sha256,
+      utf8.encode(_secret),
+    ).convert(utf8.encode(rawBody)).toString();
     return _constantTimeEquals(expected, signatureHex.toLowerCase());
   }
 

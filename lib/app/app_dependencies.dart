@@ -59,7 +59,13 @@ class AppDependencies {
     notifications = NotificationService(
       policy: const FallbackPolicy(),
       channels: const {},
-      log: ({required userId, required channel, required delivered, required attempt}) async {},
+      log:
+          ({
+            required userId,
+            required channel,
+            required delivered,
+            required attempt,
+          }) async {},
     );
   }
 

@@ -29,9 +29,16 @@ class RegisterViewModel extends ChangeNotifier {
     notifyListeners();
     try {
       final uid = await _auth.register(email, password);
-      await _users.save(uid, {'role': asDoctor ? 'doctor' : 'patient', 'name': name, 'email': email});
+      await _users.save(uid, {
+        'role': asDoctor ? 'doctor' : 'patient',
+        'name': name,
+        'email': email,
+      });
       if (asDoctor) {
-        await _verification.register(uid, {'name': name, if (specialty != null) 'specialty': specialty});
+        await _verification.register(uid, {
+          'name': name,
+          if (specialty != null) 'specialty': specialty,
+        });
       }
       done = true;
     } catch (e) {

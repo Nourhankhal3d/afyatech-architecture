@@ -24,7 +24,8 @@ class _BalanceScreenState extends State<BalanceScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _vm ??= BalanceViewModel(AppScope.of(context).balances)..listen(widget.session.uid);
+    _vm ??= BalanceViewModel(AppScope.of(context).balances)
+      ..listen(widget.session.uid);
   }
 
   @override
@@ -35,22 +36,39 @@ class _BalanceScreenState extends State<BalanceScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Balance')),
-        body: ListenableBuilder(
-          listenable: _vm!,
-          builder: (context, _) {
-            if (_vm!.error != null) return StateView.error('Could not load your balance.');
-            return ListView(padding: const EdgeInsets.all(16), children: [
-              AppCard(
-                color: AppColors.pastelGreen,
-                child: Column(children: [
+    appBar: AppBar(title: const Text('Balance')),
+    body: ListenableBuilder(
+      listenable: _vm!,
+      builder: (context, _) {
+        if (_vm!.error != null)
+          return StateView.error('Could not load your balance.');
+        return ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            AppCard(
+              color: AppColors.pastelGreen,
+              child: Column(
+                children: [
                   const Text('Account balance'),
-                  Text(formatMoney(_vm!.balancePiasters), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: AppColors.darkTeal)),
-                ]),
+                  Text(
+                    formatMoney(_vm!.balancePiasters),
+                    style: const TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.darkTeal,
+                    ),
+                  ),
+                ],
               ),
-              const AppCard(child: Text('Your balance is credited when you cancel an online-paid booking in time, and can pay a new booking. For a refund to the original payment method, open My bookings and choose Request refund.')),
-            ]);
-          },
-        ),
-      );
+            ),
+            const AppCard(
+              child: Text(
+                'Your balance is credited when you cancel an online-paid booking in time, and can pay a new booking. For a refund to the original payment method, open My bookings and choose Request refund.',
+              ),
+            ),
+          ],
+        );
+      },
+    ),
+  );
 }

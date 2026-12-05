@@ -10,7 +10,7 @@ class QrScannerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Scan QR code')),
-        body: const StateView.empty('QR check-in is not available yet.'),
-      );
+    appBar: AppBar(title: const Text('Scan QR code')),
+    body: const StateView.empty('QR check-in is not available yet.'),
+  );
 }

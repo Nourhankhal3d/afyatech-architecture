@@ -22,26 +22,26 @@ class PaymentViewModel extends ChangeNotifier {
   /// FR-038 / FR-044: asks the server for a checkout session. A repeat call after a failed
   /// payment starts a new attempt on the server.
   Future<void> pay(String bookingId) => _run(() async {
-        checkoutUrl = (await _service.startOnlinePayment(bookingId)).checkoutUrl;
-      });
+    checkoutUrl = (await _service.startOnlinePayment(bookingId)).checkoutUrl;
+  });
 
   /// FR-053. The UI shows the server's result; nothing is deducted locally.
   Future<void> payWithBalance(String bookingId) => _run(() async {
-        balancePiasters = await _service.payWithBalance(bookingId);
-        status = await _service.statusOf(bookingId);
-      });
+    balancePiasters = await _service.payWithBalance(bookingId);
+    status = await _service.statusOf(bookingId);
+  });
 
   /// Re-reads the payment the server wrote (after the patient returns from checkout).
   Future<void> refresh(String bookingId) => _run(() async {
-        status = await _service.statusOf(bookingId);
-      });
+    status = await _service.statusOf(bookingId);
+  });
 
   /// FR-040: receptionist records a clinic payment.
   Future<void> recordClinicPayment(String bookingId) => _run(() async {
-        await _service.recordClinicPayment(bookingId);
-        recorded = true;
-        status = await _service.statusOf(bookingId);
-      });
+    await _service.recordClinicPayment(bookingId);
+    recorded = true;
+    status = await _service.statusOf(bookingId);
+  });
 
   Future<void> _run(Future<void> Function() action) async {
     busy = true;

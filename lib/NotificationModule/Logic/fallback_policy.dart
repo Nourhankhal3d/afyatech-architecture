@@ -1,7 +1,11 @@
 class FallbackPolicy {
   const FallbackPolicy({
     this.channelOrder = const ['push', 'sms'],
-    this.retryDelays = const [Duration(seconds: 1), Duration(seconds: 3), Duration(seconds: 10)],
+    this.retryDelays = const [
+      Duration(seconds: 1),
+      Duration(seconds: 3),
+      Duration(seconds: 10),
+    ],
   });
 
   /// A new channel (for example WhatsApp) is added here and gets a client in External/.

@@ -10,7 +10,11 @@ import 'package:afyatech_architecture/app/widgets.dart';
 /// FR-031 to FR-036: doctor details, free slots, intake form, then the hold. The slot is held
 /// for 5 minutes; the next step is choosing how to pay (booking_payment_sheet.dart).
 class DoctorProfileScreen extends StatefulWidget {
-  const DoctorProfileScreen({super.key, required this.session, required this.doctorId});
+  const DoctorProfileScreen({
+    super.key,
+    required this.session,
+    required this.doctorId,
+  });
 
   final Session session;
   final String doctorId;
@@ -42,7 +46,12 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
       context: context,
       isScrollControlled: true,
       builder: (_) => Padding(
-        padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(context).viewInsets.bottom + 16),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          MediaQuery.of(context).viewInsets.bottom + 16,
+        ),
         child: IntakeFormWidget(onSubmit: (a) => Navigator.of(context).pop(a)),
       ),
     );
@@ -60,9 +69,14 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
       showSnack(context, errorText(_vm!.error!));
       return;
     }
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => BookingPaymentSheet(booking: _vm!.current!, doctorId: widget.doctorId),
-    ));
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BookingPaymentSheet(
+          booking: _vm!.current!,
+          doctorId: widget.doctorId,
+        ),
+      ),
+    );
   }
 
   @override
@@ -72,46 +86,77 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
       appBar: AppBar(title: const Text('Doctor')),
       body: ListenableBuilder(
         listenable: _vm!,
-        builder: (context, _) => Column(children: [
-          FutureBuilder<Map<String, dynamic>?>(
-            future: deps.doctors.get(widget.doctorId),
-            builder: (context, snap) {
-              final d = snap.data;
-              return Padding(
-                padding: const EdgeInsets.all(16),
-                child: AppCard(
-                  child: Row(children: [
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text((d?['name'] as String?) ?? 'Doctor', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                        Text((d?['specialty'] as String?) ?? ''),
-                      ]),
+        builder: (context, _) => Column(
+          children: [
+            FutureBuilder<Map<String, dynamic>?>(
+              future: deps.doctors.get(widget.doctorId),
+              builder: (context, snap) {
+                final d = snap.data;
+                return Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: AppCard(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                (d?['name'] as String?) ?? 'Doctor',
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Text((d?['specialty'] as String?) ?? ''),
+                            ],
+                          ),
+                        ),
+                        if (d?['consultationFeePiasters'] is int)
+                          Text(
+                            formatMoney(d!['consultationFeePiasters'] as int),
+                          ),
+                      ],
                     ),
-                    if (d?['consultationFeePiasters'] is int) Text(formatMoney(d!['consultationFeePiasters'] as int)),
-                  ]),
-                ),
-              );
-            },
-          ),
-          if (_vm!.busy) const LinearProgressIndicator(),
-          const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: Align(alignment: Alignment.centerLeft, child: Text('Available slots', style: TextStyle(fontWeight: FontWeight.bold)))),
-          Expanded(
-            child: StreamList<Map<String, dynamic>>(
-              stream: _slots!,
-              emptyText: 'No free slots right now.',
-              itemBuilder: (context, s) => AppCard(
-                child: Row(children: [
-                  Expanded(child: Text(formatDateTime(toDate(s['start'])!))),
-                  FilledButton(
-                    style: FilledButton.styleFrom(minimumSize: const Size(100, 40)),
-                    onPressed: _vm!.busy ? null : () => _book(s),
-                    child: const Text('Book'),
                   ),
-                ]),
+                );
+              },
+            ),
+            if (_vm!.busy) const LinearProgressIndicator(),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Available slots',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
               ),
             ),
-          ),
-        ]),
+            Expanded(
+              child: StreamList<Map<String, dynamic>>(
+                stream: _slots!,
+                emptyText: 'No free slots right now.',
+                itemBuilder: (context, s) => AppCard(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(formatDateTime(toDate(s['start'])!)),
+                      ),
+                      FilledButton(
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(100, 40),
+                        ),
+                        onPressed: _vm!.busy ? null : () => _book(s),
+                        child: const Text('Book'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

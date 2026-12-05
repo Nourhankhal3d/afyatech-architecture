@@ -12,11 +12,13 @@ class FakeVisits implements VisitRepository {
   @override
   Future<Map<String, dynamic>?> get(String id) async => data[id];
   @override
-  Future<void> update(String id, Map<String, dynamic> f) async => data[id]!.addAll(f);
+  Future<void> update(String id, Map<String, dynamic> f) async =>
+      data[id]!.addAll(f);
   @override
   Future<void> markCompleted(String id) async => completed.add(id);
   @override
-  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('${i.memberName}');
+  dynamic noSuchMethod(Invocation i) =>
+      throw UnimplementedError('${i.memberName}');
 }
 
 void main() {
@@ -36,11 +38,14 @@ void main() {
     expect(visits.completed, ['bk1']);
   });
 
-  test('the visit id is the booking id, so starting twice keeps one visit', () async {
-    final visits = FakeVisits();
-    final vm = VisitViewModel(VisitService(visits, (_) async => true));
-    await vm.start(bookingId: 'bk1', patientId: 'p1', doctorId: 'd1');
-    await vm.start(bookingId: 'bk1', patientId: 'p1', doctorId: 'd1');
-    expect(visits.data.keys, ['bk1']);
-  });
+  test(
+    'the visit id is the booking id, so starting twice keeps one visit',
+    () async {
+      final visits = FakeVisits();
+      final vm = VisitViewModel(VisitService(visits, (_) async => true));
+      await vm.start(bookingId: 'bk1', patientId: 'p1', doctorId: 'd1');
+      await vm.start(bookingId: 'bk1', patientId: 'p1', doctorId: 'd1');
+      expect(visits.data.keys, ['bk1']);
+    },
+  );
 }

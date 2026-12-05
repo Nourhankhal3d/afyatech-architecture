@@ -63,7 +63,8 @@ class BookingService {
   }
 
   /// FR-041 and FR-045: the server confirms the booking and creates the unpaid clinic payment.
-  Future<void> confirmPayAtClinic(String bookingId) => _backend.choosePayAtClinic(bookingId);
+  Future<void> confirmPayAtClinic(String bookingId) =>
+      _backend.choosePayAtClinic(bookingId);
 
   /// FR-046, FR-048: the rules allow a patient to change only `status`. The server trigger
   /// `onBookingCancelled` decides on the refund or balance credit.

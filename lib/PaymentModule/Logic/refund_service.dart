@@ -18,15 +18,15 @@ class RefundService {
     required String paymentId,
     required String patientId,
     required int amountPiasters,
-  }) =>
-      _payments.createRefundRequest(refundId, {
-        'paymentId': paymentId,
-        'patientId': patientId,
-        'amountPiasters': amountPiasters,
-        'status': 'pending',
-      });
+  }) => _payments.createRefundRequest(refundId, {
+    'paymentId': paymentId,
+    'patientId': patientId,
+    'amountPiasters': amountPiasters,
+    'status': 'pending',
+  });
 
   /// FR-055: administrators only; the server checks the role, calls the gateway and marks the
   /// request processed. Fails with `failed-precondition` until a payment gateway is configured.
-  Future<void> processRefund(String refundId) => _backend.processRefund(refundId);
+  Future<void> processRefund(String refundId) =>
+      _backend.processRefund(refundId);
 }

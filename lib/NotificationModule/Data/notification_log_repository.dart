@@ -2,7 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 class NotificationLogRepository {
   NotificationLogRepository([FirebaseFirestore? db])
-      : _logs = (db ?? FirebaseFirestore.instance).collection('notification_logs');
+    : _logs = (db ?? FirebaseFirestore.instance).collection(
+        'notification_logs',
+      );
 
   final CollectionReference<Map<String, dynamic>> _logs;
 
@@ -12,12 +14,11 @@ class NotificationLogRepository {
     required String channel,
     required bool delivered,
     required int attempt,
-  }) =>
-      _logs.add({
-        'userId': userId,
-        'channel': channel,
-        'delivered': delivered,
-        'attempt': attempt,
-        'at': FieldValue.serverTimestamp(),
-      });
+  }) => _logs.add({
+    'userId': userId,
+    'channel': channel,
+    'delivered': delivered,
+    'attempt': attempt,
+    'at': FieldValue.serverTimestamp(),
+  });
 }

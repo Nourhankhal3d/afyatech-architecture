@@ -16,16 +16,18 @@ class RefundViewModel extends ChangeNotifier {
     required String paymentId,
     required String patientId,
     required int amountPiasters,
-  }) =>
-      _run(() => _service.requestRefund(
-            refundId: paymentId, // the rules require refundId == paymentId
-            paymentId: paymentId,
-            patientId: patientId,
-            amountPiasters: amountPiasters,
-          ));
+  }) => _run(
+    () => _service.requestRefund(
+      refundId: paymentId, // the rules require refundId == paymentId
+      paymentId: paymentId,
+      patientId: patientId,
+      amountPiasters: amountPiasters,
+    ),
+  );
 
   /// Administrators only (checked by the server).
-  Future<void> process(String refundId) => _run(() => _service.processRefund(refundId));
+  Future<void> process(String refundId) =>
+      _run(() => _service.processRefund(refundId));
 
   Future<void> _run(Future<void> Function() action) async {
     busy = true;

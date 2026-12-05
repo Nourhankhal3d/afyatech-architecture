@@ -21,7 +21,8 @@ class FakePayments implements PaymentService {
   @override
   Future<bool> isPaid(String bookingId) async => paid;
   @override
-  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('${i.memberName}');
+  dynamic noSuchMethod(Invocation i) =>
+      throw UnimplementedError('${i.memberName}');
 }
 
 class FakeCheckIn implements CheckInService {
@@ -38,14 +39,26 @@ class FakeCheckIn implements CheckInService {
     expect(feePaid, isTrue);
     calls.add('$queueId:$bookingId');
     return QueueEntryModel(
-        id: bookingId, queueId: queueId, branchId: branchId, patientId: patientId,
-        queueType: QueueType.regular, status: QueueEntryStatus.waiting, checkedInAt: DateTime.utc(2026));
+      id: bookingId,
+      queueId: queueId,
+      branchId: branchId,
+      patientId: patientId,
+      queueType: QueueType.regular,
+      status: QueueEntryStatus.waiting,
+      checkedInAt: DateTime.utc(2026),
+    );
   }
 }
 
 final booking = Booking(
-  id: 'bk1', patientId: 'p1', doctorId: 'd1', branchId: 'b1', slotId: 's1',
-  slotStart: DateTime.utc(2026, 12, 7, 9), status: BookingStatus.confirmed, source: BookingSource.app,
+  id: 'bk1',
+  patientId: 'p1',
+  doctorId: 'd1',
+  branchId: 'b1',
+  slotId: 's1',
+  slotStart: DateTime.utc(2026, 12, 7, 9),
+  status: BookingStatus.confirmed,
+  source: BookingSource.app,
 );
 
 void main() {
@@ -64,7 +77,8 @@ void main() {
   });
 
   test('a refused payment record surfaces the server error', () async {
-    final pay = FakePayments()..failWith = BackendFailure.fromCode('permission-denied');
+    final pay = FakePayments()
+      ..failWith = BackendFailure.fromCode('permission-denied');
     final vm = BranchBookingsViewModel(pay, FakeCheckIn());
     await vm.recordPayment(booking);
     expect(vm.error, 'permissionDenied');

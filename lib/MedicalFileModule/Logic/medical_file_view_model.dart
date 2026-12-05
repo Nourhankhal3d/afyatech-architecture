@@ -20,7 +20,11 @@ class MedicalFileViewModel extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      file = await _service.open(actorId: actorId, actorRole: actorRole, patientId: patientId);
+      file = await _service.open(
+        actorId: actorId,
+        actorRole: actorRole,
+        patientId: patientId,
+      );
     } on AccessDeniedException catch (e) {
       file = null;
       error = e.message;

@@ -14,17 +14,33 @@ void main() {
 
   test('the first three months are free', () {
     final s = Subscription(doctorId: 'd', startDate: start);
-    expect(service.statusFor(s, DateTime(2026, 4, 14)), SubscriptionStatus.freePeriod);
+    expect(
+      service.statusFor(s, DateTime(2026, 4, 14)),
+      SubscriptionStatus.freePeriod,
+    );
   });
 
   test('access is suspended after the free period without payment', () {
     final s = Subscription(doctorId: 'd', startDate: start);
-    expect(service.statusFor(s, DateTime(2026, 4, 15)), SubscriptionStatus.suspended);
+    expect(
+      service.statusFor(s, DateTime(2026, 4, 15)),
+      SubscriptionStatus.suspended,
+    );
   });
 
   test('a paid month is active and then expires', () {
-    final s = Subscription(doctorId: 'd', startDate: start, paidUntil: DateTime(2026, 5, 15));
-    expect(service.statusFor(s, DateTime(2026, 5, 1)), SubscriptionStatus.active);
-    expect(service.statusFor(s, DateTime(2026, 5, 15)), SubscriptionStatus.suspended);
+    final s = Subscription(
+      doctorId: 'd',
+      startDate: start,
+      paidUntil: DateTime(2026, 5, 15),
+    );
+    expect(
+      service.statusFor(s, DateTime(2026, 5, 1)),
+      SubscriptionStatus.active,
+    );
+    expect(
+      service.statusFor(s, DateTime(2026, 5, 15)),
+      SubscriptionStatus.suspended,
+    );
   });
 }

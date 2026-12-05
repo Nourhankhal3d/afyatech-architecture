@@ -33,33 +33,49 @@ class _RefundRequestsScreenState extends State<RefundRequestsScreen> {
 
   Future<void> _process(String id) async {
     await _vm!.process(id);
-    if (mounted) showSnack(context, _vm!.error == null ? 'Refund processed.' : errorText(_vm!.error!));
+    if (mounted)
+      showSnack(
+        context,
+        _vm!.error == null ? 'Refund processed.' : errorText(_vm!.error!),
+      );
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Refund requests')),
-        body: ListenableBuilder(
-          listenable: _vm!,
-          builder: (context, _) => Column(children: [
-            if (_vm!.busy) const LinearProgressIndicator(),
-            Expanded(
-              child: StreamList<Map<String, dynamic>>(
-                stream: _stream!,
-                emptyText: 'No pending refund requests.',
-                itemBuilder: (context, r) => AppCard(
-                  child: Row(children: [
-                    Expanded(child: Text(formatMoney((r['amountPiasters'] as num).toInt()))),
+    appBar: AppBar(title: const Text('Refund requests')),
+    body: ListenableBuilder(
+      listenable: _vm!,
+      builder: (context, _) => Column(
+        children: [
+          if (_vm!.busy) const LinearProgressIndicator(),
+          Expanded(
+            child: StreamList<Map<String, dynamic>>(
+              stream: _stream!,
+              emptyText: 'No pending refund requests.',
+              itemBuilder: (context, r) => AppCard(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        formatMoney((r['amountPiasters'] as num).toInt()),
+                      ),
+                    ),
                     FilledButton(
-                      style: FilledButton.styleFrom(minimumSize: const Size(110, 40)),
-                      onPressed: _vm!.busy ? null : () => _process(r['id'] as String),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(110, 40),
+                      ),
+                      onPressed: _vm!.busy
+                          ? null
+                          : () => _process(r['id'] as String),
                       child: const Text('Process'),
                     ),
-                  ]),
+                  ],
                 ),
               ),
             ),
-          ]),
-        ),
-      );
+          ),
+        ],
+      ),
+    ),
+  );
 }

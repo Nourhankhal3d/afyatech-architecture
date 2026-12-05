@@ -21,14 +21,29 @@ class _BranchesScreenState extends State<BranchesScreen> {
       context: context,
       builder: (c) => AlertDialog(
         title: const Text('New branch'),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: name, decoration: const InputDecoration(labelText: 'Name')),
-          const SizedBox(height: 8),
-          TextField(controller: address, decoration: const InputDecoration(labelText: 'Address')),
-        ]),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: name,
+              decoration: const InputDecoration(labelText: 'Name'),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: address,
+              decoration: const InputDecoration(labelText: 'Address'),
+            ),
+          ],
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Create')),
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Create'),
+          ),
         ],
       ),
     );
@@ -40,7 +55,10 @@ class _BranchesScreenState extends State<BranchesScreen> {
     if (n.isEmpty) return showSnack(context, 'The name is required.');
     try {
       final clinics = AppScope.of(context).clinics;
-      await clinics.saveBranch(clinics.newBranchId(), {'name': n, 'address': a});
+      await clinics.saveBranch(clinics.newBranchId(), {
+        'name': n,
+        'address': a,
+      });
       if (mounted) showSnack(context, 'Branch created.');
     } catch (_) {
       if (mounted) showSnack(context, errorText('permissionDenied'));
@@ -49,12 +67,20 @@ class _BranchesScreenState extends State<BranchesScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Branches')),
-        floatingActionButton: FloatingActionButton(onPressed: _add, child: const Icon(Icons.add)),
-        body: StreamList<Map<String, dynamic>>(
-          stream: _stream ??= AppScope.of(context).clinics.watchBranches(),
-          emptyText: 'No branches yet.',
-          itemBuilder: (context, b) => AppCard(child: ListTile(title: Text((b['name'] as String?) ?? ''), subtitle: Text((b['address'] as String?) ?? ''))),
+    appBar: AppBar(title: const Text('Branches')),
+    floatingActionButton: FloatingActionButton(
+      onPressed: _add,
+      child: const Icon(Icons.add),
+    ),
+    body: StreamList<Map<String, dynamic>>(
+      stream: _stream ??= AppScope.of(context).clinics.watchBranches(),
+      emptyText: 'No branches yet.',
+      itemBuilder: (context, b) => AppCard(
+        child: ListTile(
+          title: Text((b['name'] as String?) ?? ''),
+          subtitle: Text((b['address'] as String?) ?? ''),
         ),
-      );
+      ),
+    ),
+  );
 }

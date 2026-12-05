@@ -12,10 +12,11 @@ class AuthViewModel extends ChangeNotifier {
   String? uid;
 
   Future<void> signIn(String email, String password) => _run(() async {
-        uid = await _auth.signIn(email, password);
-      });
+    uid = await _auth.signIn(email, password);
+  });
 
-  Future<void> sendPasswordReset(String email) => _run(() => _auth.sendPasswordReset(email));
+  Future<void> sendPasswordReset(String email) =>
+      _run(() => _auth.sendPasswordReset(email));
 
   Future<void> _run(Future<void> Function() action) async {
     busy = true;

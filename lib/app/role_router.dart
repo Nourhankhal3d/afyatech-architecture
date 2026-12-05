@@ -20,18 +20,25 @@ class RoleRouter extends StatelessWidget {
     return StreamBuilder<String?>(
       stream: deps.auth.uidChanges,
       builder: (context, snap) {
-        if (snap.connectionState == ConnectionState.waiting) return const Scaffold(body: StateView.loading());
+        if (snap.connectionState == ConnectionState.waiting)
+          return const Scaffold(body: StateView.loading());
         final uid = snap.data;
         if (uid == null) return const LoginScreen();
         return FutureBuilder<Map<String, dynamic>?>(
           key: ValueKey(uid),
           future: deps.users.get(uid),
           builder: (context, user) {
-            if (user.connectionState != ConnectionState.done) return const Scaffold(body: StateView.loading());
-            if (user.hasError) return _Blocked(message: errorText(user.error!), deps: deps);
+            if (user.connectionState != ConnectionState.done)
+              return const Scaffold(body: StateView.loading());
+            if (user.hasError)
+              return _Blocked(message: errorText(user.error!), deps: deps);
             final session = Session.fromUser(uid, user.data);
             if (session == null) {
-              return _Blocked(message: 'This account has no role yet. Contact an administrator.', deps: deps);
+              return _Blocked(
+                message:
+                    'This account has no role yet. Contact an administrator.',
+                deps: deps,
+              );
             }
             return switch (session.role) {
               'patient' => PatientHomeScreen(session: session),
@@ -55,13 +62,18 @@ class _Blocked extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('AfyaTech')),
-        body: Column(children: [
-          Expanded(child: StateView.error(message)),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: FilledButton(onPressed: deps.auth.signOut, child: const Text('Sign out')),
+    appBar: AppBar(title: const Text('AfyaTech')),
+    body: Column(
+      children: [
+        Expanded(child: StateView.error(message)),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: FilledButton(
+            onPressed: deps.auth.signOut,
+            child: const Text('Sign out'),
           ),
-        ]),
-      );
+        ),
+      ],
+    ),
+  );
 }

@@ -35,8 +35,9 @@ class _VisitScreenState extends State<VisitScreen> {
     super.dispose();
   }
 
-  String _msg(String key) =>
-      key == 'payment_required' ? 'The payment must be recorded before the visit is completed.' : errorText(key);
+  String _msg(String key) => key == 'payment_required'
+      ? 'The payment must be recorded before the visit is completed.'
+      : errorText(key);
 
   @override
   Widget build(BuildContext context) {
@@ -48,21 +49,47 @@ class _VisitScreenState extends State<VisitScreen> {
         builder: (context, _) {
           final vm = _vm!;
           if (vm.completed) return const StateView.empty('Visit completed.');
-          return ListView(padding: const EdgeInsets.all(16), children: [
-            if (vm.busy) const LinearProgressIndicator(),
-            if (vm.error != null) AppCard(child: Text(_msg(vm.error!), style: const TextStyle(color: Colors.red))),
-            if (vm.info != null) AppCard(child: Text(vm.info!)),
-            if (!vm.started)
-              FilledButton(
-                onPressed: vm.busy ? null : () => vm.start(bookingId: id, patientId: widget.entry.patientId, doctorId: widget.session.uid),
-                child: const Text('Start visit'),
-              )
-            else ...[
-              AppCard(child: DiagnosisFormWidget(onSave: (t) => vm.saveDiagnosis(id, t))),
-              AppCard(child: PrescriptionFormWidget(onIssue: (m) => vm.issuePrescription(id, m))),
-              FilledButton(onPressed: vm.busy ? null : () => vm.complete(id), child: const Text('Complete visit')),
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              if (vm.busy) const LinearProgressIndicator(),
+              if (vm.error != null)
+                AppCard(
+                  child: Text(
+                    _msg(vm.error!),
+                    style: const TextStyle(color: Colors.red),
+                  ),
+                ),
+              if (vm.info != null) AppCard(child: Text(vm.info!)),
+              if (!vm.started)
+                FilledButton(
+                  onPressed: vm.busy
+                      ? null
+                      : () => vm.start(
+                          bookingId: id,
+                          patientId: widget.entry.patientId,
+                          doctorId: widget.session.uid,
+                        ),
+                  child: const Text('Start visit'),
+                )
+              else ...[
+                AppCard(
+                  child: DiagnosisFormWidget(
+                    onSave: (t) => vm.saveDiagnosis(id, t),
+                  ),
+                ),
+                AppCard(
+                  child: PrescriptionFormWidget(
+                    onIssue: (m) => vm.issuePrescription(id, m),
+                  ),
+                ),
+                FilledButton(
+                  onPressed: vm.busy ? null : () => vm.complete(id),
+                  child: const Text('Complete visit'),
+                ),
+              ],
             ],
-          ]);
+          );
         },
       ),
     );

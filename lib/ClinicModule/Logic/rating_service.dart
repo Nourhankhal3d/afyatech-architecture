@@ -15,7 +15,8 @@ class RatingService {
     required int score,
     String? comment,
   }) {
-    if (!isValid(score)) throw ArgumentError.value(score, 'score', 'must be between 1 and 5');
+    if (!isValid(score))
+      throw ArgumentError.value(score, 'score', 'must be between 1 and 5');
     return _clinics.saveRating(visitId, {
       'doctorId': doctorId,
       'patientId': patientId,
@@ -28,5 +29,6 @@ class RatingService {
       scores.isEmpty ? 0 : scores.reduce((a, b) => a + b) / scores.length;
 
   /// FR-110: average rating shown on the doctor profile.
-  Future<double> averageFor(String doctorId) async => average(await _clinics.scoresOf(doctorId));
+  Future<double> averageFor(String doctorId) async =>
+      average(await _clinics.scoresOf(doctorId));
 }

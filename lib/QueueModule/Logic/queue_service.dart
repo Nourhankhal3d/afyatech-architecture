@@ -15,9 +15,12 @@ class QueueService {
 
   /// Waiting patients in call order: priority first (FR-070), then by check-in time.
   List<QueueEntryModel> waiting(Iterable<QueueEntryModel> all) {
-    final list = all.where((e) => e.status == QueueEntryStatus.waiting).toList();
+    final list = all
+        .where((e) => e.status == QueueEntryStatus.waiting)
+        .toList();
     list.sort((a, b) {
-      if (a.queueType != b.queueType) return a.queueType == QueueType.priority ? -1 : 1;
+      if (a.queueType != b.queueType)
+        return a.queueType == QueueType.priority ? -1 : 1;
       return a.checkedInAt.compareTo(b.checkedInAt);
     });
     return list;
@@ -41,18 +44,24 @@ class QueueService {
   }
 
   /// FR-068.
-  DateTime? estimatedEntry(String entryId, Iterable<QueueEntryModel> all, DateTime now) {
+  DateTime? estimatedEntry(
+    String entryId,
+    Iterable<QueueEntryModel> all,
+    DateTime now,
+  ) {
     final ahead = patientsAhead(entryId, all);
     return ahead == null ? null : now.add(consultationDuration * ahead);
   }
 
   /// FR-082.
-  QueueEntryModel markLate(QueueEntryModel e) => e.copyWith(status: QueueEntryStatus.late);
+  QueueEntryModel markLate(QueueEntryModel e) =>
+      e.copyWith(status: QueueEntryStatus.late);
 
   /// FR-086 and FR-088: a late patient who confirms gets a new turn at the end of the
   /// regular queue. The caller checks presence at the clinic first (FR-087).
   QueueEntryModel rejoin(QueueEntryModel e, DateTime now) {
-    if (e.status != QueueEntryStatus.late) throw StateError('Only a late patient can rejoin');
+    if (e.status != QueueEntryStatus.late)
+      throw StateError('Only a late patient can rejoin');
     return e.copyWith(
       status: QueueEntryStatus.waiting,
       queueType: QueueType.regular,
@@ -61,7 +70,8 @@ class QueueService {
   }
 
   /// FR-092.
-  QueueEntryModel decline(QueueEntryModel e) => e.copyWith(status: QueueEntryStatus.removed);
+  QueueEntryModel decline(QueueEntryModel e) =>
+      e.copyWith(status: QueueEntryStatus.removed);
 
   /// FR-083 and FR-084: only a receptionist may do this, and a reason is required.
   QueueEntryModel moveToPriority(
@@ -69,8 +79,12 @@ class QueueService {
     required String reason,
     required String actorRole,
   }) {
-    if (actorRole != 'receptionist') throw StateError('Only a receptionist can move a patient to the priority queue');
-    if (reason.trim().isEmpty) throw ArgumentError.value(reason, 'reason', 'a reason is required');
+    if (actorRole != 'receptionist')
+      throw StateError(
+        'Only a receptionist can move a patient to the priority queue',
+      );
+    if (reason.trim().isEmpty)
+      throw ArgumentError.value(reason, 'reason', 'a reason is required');
     return e.copyWith(queueType: QueueType.priority);
   }
 

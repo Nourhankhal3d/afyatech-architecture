@@ -11,8 +11,13 @@ import 'package:afyatech_architecture/QueueModule/Logic/queue_service.dart';
 /// The patient's view of one queue (FR-066 to FR-069, FR-078, FR-092): position and wait come
 /// from the live queue; check-in and declining are rule-checked writes.
 class PatientQueueViewModel extends ChangeNotifier {
-  PatientQueueViewModel(this._repo, this._service, this._checkIn, this._isPaid, {DateTime Function()? now})
-      : _now = now ?? DateTime.now;
+  PatientQueueViewModel(
+    this._repo,
+    this._service,
+    this._checkIn,
+    this._isPaid, {
+    DateTime Function()? now,
+  }) : _now = now ?? DateTime.now;
 
   final QueueRepository _repo;
   final QueueService _service;
@@ -27,13 +32,18 @@ class PatientQueueViewModel extends ChangeNotifier {
 
   void listen(String queueId) {
     _sub?.cancel();
-    _sub = _repo.watchQueue(queueId).listen((e) {
-      entries = e;
-      notifyListeners();
-    }, onError: (Object _) {
-      error = 'unavailable';
-      notifyListeners();
-    });
+    _sub = _repo
+        .watchQueue(queueId)
+        .listen(
+          (e) {
+            entries = e;
+            notifyListeners();
+          },
+          onError: (Object _) {
+            error = 'unavailable';
+            notifyListeners();
+          },
+        );
   }
 
   QueueEntryModel? mine(String bookingId) {
@@ -44,8 +54,10 @@ class PatientQueueViewModel extends ChangeNotifier {
   }
 
   int? positionOf(String bookingId) => _service.positionOf(bookingId, entries);
-  int? patientsAhead(String bookingId) => _service.patientsAhead(bookingId, entries);
-  DateTime? estimatedEntry(String bookingId) => _service.estimatedEntry(bookingId, entries, _now());
+  int? patientsAhead(String bookingId) =>
+      _service.patientsAhead(bookingId, entries);
+  DateTime? estimatedEntry(String bookingId) =>
+      _service.estimatedEntry(bookingId, entries, _now());
 
   /// FR-078 and FR-042: the fee must be recorded first; the server-written payment is read here
   /// and the rules check it again.
@@ -54,25 +66,25 @@ class PatientQueueViewModel extends ChangeNotifier {
     required String branchId,
     required String bookingId,
     required String patientId,
-  }) =>
-      _run(() async {
-        final paid = await _isPaid(bookingId);
-        if (!paid) {
-          error = 'payment_required';
-          return;
-        }
-        await _checkIn.checkIn(
-          queueId: queueId,
-          branchId: branchId,
-          bookingId: bookingId,
-          patientId: patientId,
-          feePaid: true,
-        );
-      });
+  }) => _run(() async {
+    final paid = await _isPaid(bookingId);
+    if (!paid) {
+      error = 'payment_required';
+      return;
+    }
+    await _checkIn.checkIn(
+      queueId: queueId,
+      branchId: branchId,
+      bookingId: bookingId,
+      patientId: patientId,
+      feePaid: true,
+    );
+  });
 
   /// FR-092: a late patient may decline; the rules allow only late -> removed for the owner.
-  Future<void> decline(String bookingId) =>
-      _run(() => _repo.update(bookingId, {'status': QueueEntryStatus.removed.name}));
+  Future<void> decline(String bookingId) => _run(
+    () => _repo.update(bookingId, {'status': QueueEntryStatus.removed.name}),
+  );
 
   Future<void> _run(Future<void> Function() action) async {
     busy = true;
@@ -83,7 +95,9 @@ class PatientQueueViewModel extends ChangeNotifier {
     } on BackendFailure catch (e) {
       error = e.errorKey;
     } catch (e) {
-      error = e.toString().contains('permission-denied') ? 'permissionDenied' : 'unknown';
+      error = e.toString().contains('permission-denied')
+          ? 'permissionDenied'
+          : 'unknown';
     } finally {
       busy = false;
       notifyListeners();

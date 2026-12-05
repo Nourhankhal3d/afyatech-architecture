@@ -7,12 +7,24 @@ class ScheduleService {
 
   /// FR-027 and FR-028: splits a session into complete slots only,
   /// without a shorter final slot.
-  List<TimeRange> splitSession(DateTime start, DateTime end, Duration slotDuration) {
+  List<TimeRange> splitSession(
+    DateTime start,
+    DateTime end,
+    Duration slotDuration,
+  ) {
     if (slotDuration <= Duration.zero) {
-      throw ArgumentError.value(slotDuration, 'slotDuration', 'must be positive');
+      throw ArgumentError.value(
+        slotDuration,
+        'slotDuration',
+        'must be positive',
+      );
     }
     final slots = <TimeRange>[];
-    for (var s = start; !s.add(slotDuration).isAfter(end); s = s.add(slotDuration)) {
+    for (
+      var s = start;
+      !s.add(slotDuration).isAfter(end);
+      s = s.add(slotDuration)
+    ) {
       slots.add((start: s, end: s.add(slotDuration)));
     }
     return slots;

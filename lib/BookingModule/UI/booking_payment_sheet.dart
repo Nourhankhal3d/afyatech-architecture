@@ -11,7 +11,11 @@ import 'package:afyatech_architecture/app/widgets.dart';
 /// request to the server; this screen shows what the server returned and the booking/payment
 /// status it reads back. Nothing is confirmed locally.
 class BookingPaymentSheet extends StatefulWidget {
-  const BookingPaymentSheet({super.key, required this.booking, required this.doctorId});
+  const BookingPaymentSheet({
+    super.key,
+    required this.booking,
+    required this.doctorId,
+  });
 
   final Booking booking;
   final String doctorId;
@@ -39,7 +43,11 @@ class _BookingPaymentSheetState extends State<BookingPaymentSheet> {
     super.dispose();
   }
 
-  Future<void> _run(Future<void> Function() action, String Function() error, String okText) async {
+  Future<void> _run(
+    Future<void> Function() action,
+    String Function() error,
+    String okText,
+  ) async {
     await action();
     if (!mounted) return;
     final e = error();
@@ -62,31 +70,68 @@ class _BookingPaymentSheetState extends State<BookingPaymentSheet> {
               if (status == BookingStatus.confirmed) {
                 return const StateView.empty('Your booking is confirmed.');
               }
-              if (status == BookingStatus.expired || status == BookingStatus.cancelled) {
-                return const StateView.error('This booking is no longer active. Book again.');
+              if (status == BookingStatus.expired ||
+                  status == BookingStatus.cancelled) {
+                return const StateView.error(
+                  'This booking is no longer active. Book again.',
+                );
               }
-              return ListView(padding: const EdgeInsets.all(16), children: [
-                const AppCard(child: Text('Your slot is held for 5 minutes. Choose how to pay.')),
-                if (busy) const LinearProgressIndicator(),
-                FilledButton(
-                  onPressed: busy ? null : () => _run(() => _pay!.pay(id), () => _pay!.error ?? '', 'Checkout started.'),
-                  child: const Text('Pay online'),
-                ),
-                if (_pay!.checkoutUrl != null)
-                  AppCard(child: SelectableText('Complete the payment here: ${_pay!.checkoutUrl}')),
-                const SizedBox(height: 8),
-                FilledButton(
-                  onPressed: busy ? null : () => _run(() => _pay!.payWithBalance(id), () => _pay!.error ?? '', 'Paid from your balance.'),
-                  child: const Text('Pay with account balance'),
-                ),
-                if (_pay!.balancePiasters != null && _pay!.status == PaymentStatus.paid)
-                  AppCard(child: Text('Balance now: ${formatMoney(_pay!.balancePiasters!)}')),
-                const SizedBox(height: 8),
-                FilledButton(
-                  onPressed: busy ? null : () => _run(() => _book!.payAtClinic(id), () => _book!.error ?? '', 'Booking confirmed. Pay at the clinic.'),
-                  child: const Text('Pay at the clinic'),
-                ),
-              ]);
+              return ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  const AppCard(
+                    child: Text(
+                      'Your slot is held for 5 minutes. Choose how to pay.',
+                    ),
+                  ),
+                  if (busy) const LinearProgressIndicator(),
+                  FilledButton(
+                    onPressed: busy
+                        ? null
+                        : () => _run(
+                            () => _pay!.pay(id),
+                            () => _pay!.error ?? '',
+                            'Checkout started.',
+                          ),
+                    child: const Text('Pay online'),
+                  ),
+                  if (_pay!.checkoutUrl != null)
+                    AppCard(
+                      child: SelectableText(
+                        'Complete the payment here: ${_pay!.checkoutUrl}',
+                      ),
+                    ),
+                  const SizedBox(height: 8),
+                  FilledButton(
+                    onPressed: busy
+                        ? null
+                        : () => _run(
+                            () => _pay!.payWithBalance(id),
+                            () => _pay!.error ?? '',
+                            'Paid from your balance.',
+                          ),
+                    child: const Text('Pay with account balance'),
+                  ),
+                  if (_pay!.balancePiasters != null &&
+                      _pay!.status == PaymentStatus.paid)
+                    AppCard(
+                      child: Text(
+                        'Balance now: ${formatMoney(_pay!.balancePiasters!)}',
+                      ),
+                    ),
+                  const SizedBox(height: 8),
+                  FilledButton(
+                    onPressed: busy
+                        ? null
+                        : () => _run(
+                            () => _book!.payAtClinic(id),
+                            () => _book!.error ?? '',
+                            'Booking confirmed. Pay at the clinic.',
+                          ),
+                    child: const Text('Pay at the clinic'),
+                  ),
+                ],
+              );
             },
           );
         },

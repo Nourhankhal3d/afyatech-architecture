@@ -37,17 +37,18 @@ class BookingModel {
   final Map<String, dynamic> intake;
 
   Map<String, dynamic> toMap() => {
-        'patientId': patientId,
-        'doctorId': doctorId,
-        'branchId': branchId,
-        'slotId': slotId,
-        'slotStart': Timestamp.fromDate(slotStart),
-        'status': status.name,
-        'source': source.name,
-        'intake': intake,
-      };
+    'patientId': patientId,
+    'doctorId': doctorId,
+    'branchId': branchId,
+    'slotId': slotId,
+    'slotStart': Timestamp.fromDate(slotStart),
+    'status': status.name,
+    'source': source.name,
+    'intake': intake,
+  };
 
-  factory BookingModel.fromMap(String id, Map<String, dynamic> m) => BookingModel(
+  factory BookingModel.fromMap(String id, Map<String, dynamic> m) =>
+      BookingModel(
         id: id,
         patientId: m['patientId'] as String,
         doctorId: m['doctorId'] as String,

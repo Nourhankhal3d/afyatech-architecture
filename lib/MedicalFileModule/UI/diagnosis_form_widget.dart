@@ -24,8 +24,15 @@ class _DiagnosisFormWidgetState extends State<DiagnosisFormWidget> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        TextField(controller: _text, maxLines: 4, decoration: const InputDecoration(labelText: 'Diagnosis')),
-        FilledButton(onPressed: () => widget.onSave(_text.text.trim()), child: const Text('Save')),
+        TextField(
+          controller: _text,
+          maxLines: 4,
+          decoration: const InputDecoration(labelText: 'Diagnosis'),
+        ),
+        FilledButton(
+          onPressed: () => widget.onSave(_text.text.trim()),
+          child: const Text('Save'),
+        ),
       ],
     );
   }

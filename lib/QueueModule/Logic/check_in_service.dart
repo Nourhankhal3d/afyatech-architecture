@@ -2,7 +2,8 @@ import 'package:afyatech_architecture/QueueModule/Data/queue_entry_model.dart';
 import 'package:afyatech_architecture/QueueModule/Data/queue_repository.dart';
 
 class CheckInService {
-  CheckInService(this._repo, {DateTime Function()? now}) : _now = now ?? DateTime.now;
+  CheckInService(this._repo, {DateTime Function()? now})
+    : _now = now ?? DateTime.now;
 
   final QueueRepository _repo;
   final DateTime Function() _now;
@@ -19,7 +20,8 @@ class CheckInService {
     required bool feePaid,
     bool priority = false,
   }) async {
-    if (!feePaid) throw StateError('The consultation fee must be recorded before check-in');
+    if (!feePaid)
+      throw StateError('The consultation fee must be recorded before check-in');
     final entry = QueueEntryModel(
       id: bookingId,
       queueId: queueId,
@@ -31,7 +33,9 @@ class CheckInService {
     );
     final stored = await _repo.checkIn(entry);
     if (stored.patientId != patientId) {
-      throw StateError('Booking $bookingId is already checked in by another patient');
+      throw StateError(
+        'Booking $bookingId is already checked in by another patient',
+      );
     }
     return stored;
   }

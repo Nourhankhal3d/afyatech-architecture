@@ -4,7 +4,8 @@ import 'package:firebase_storage/firebase_storage.dart';
 
 /// Thin wrapper over Firebase Storage (External layer, IdentityModule).
 class StorageClient {
-  StorageClient([FirebaseStorage? storage]) : _storage = storage ?? FirebaseStorage.instance;
+  StorageClient([FirebaseStorage? storage])
+    : _storage = storage ?? FirebaseStorage.instance;
 
   final FirebaseStorage _storage;
 

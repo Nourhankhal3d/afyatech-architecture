@@ -26,7 +26,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     super.didChangeDependencies();
     if (_vm == null) {
       final d = AppScope.of(context);
-      _vm = SubscriptionViewModel(d.subscriptionService, d.invoices)..load(widget.session.uid);
+      _vm = SubscriptionViewModel(d.subscriptionService, d.invoices)
+        ..load(widget.session.uid);
     }
   }
 
@@ -38,24 +39,39 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Subscription')),
-        body: ListenableBuilder(
-          listenable: _vm!,
-          builder: (context, _) {
-            final vm = _vm!;
-            if (vm.busy) return const StateView.loading();
-            if (vm.error != null) return StateView.error('Could not load the subscription.');
-            final text = switch (vm.status) {
-              null => 'No subscription has been created for your account yet.',
-              SubscriptionStatus.freePeriod => 'Free period: your first three months are free.',
-              SubscriptionStatus.active => 'Active: your subscription is paid.',
-              SubscriptionStatus.suspended => 'Suspended: the free period ended and no payment is recorded.',
-            };
-            return ListView(padding: const EdgeInsets.all(16), children: [
-              AppCard(child: Text(text, style: const TextStyle(fontWeight: FontWeight.bold))),
-              const AppCard(child: Text('Online payment of the monthly fee is not available yet.')),
-            ]);
-          },
-        ),
-      );
+    appBar: AppBar(title: const Text('Subscription')),
+    body: ListenableBuilder(
+      listenable: _vm!,
+      builder: (context, _) {
+        final vm = _vm!;
+        if (vm.busy) return const StateView.loading();
+        if (vm.error != null)
+          return StateView.error('Could not load the subscription.');
+        final text = switch (vm.status) {
+          null => 'No subscription has been created for your account yet.',
+          SubscriptionStatus.freePeriod =>
+            'Free period: your first three months are free.',
+          SubscriptionStatus.active => 'Active: your subscription is paid.',
+          SubscriptionStatus.suspended =>
+            'Suspended: the free period ended and no payment is recorded.',
+        };
+        return ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            AppCard(
+              child: Text(
+                text,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            const AppCard(
+              child: Text(
+                'Online payment of the monthly fee is not available yet.',
+              ),
+            ),
+          ],
+        );
+      },
+    ),
+  );
 }

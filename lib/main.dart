@@ -21,12 +21,12 @@ class AfyaTechApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppScope(
-        dependencies: dependencies,
-        child: MaterialApp(
-          title: 'AfyaTech',
-          theme: buildAppTheme(),
-          debugShowCheckedModeBanner: false,
-          home: const RoleRouter(),
-        ),
-      );
+    dependencies: dependencies,
+    child: MaterialApp(
+      title: 'AfyaTech',
+      theme: buildAppTheme(),
+      debugShowCheckedModeBanner: false,
+      home: const RoleRouter(),
+    ),
+  );
 }

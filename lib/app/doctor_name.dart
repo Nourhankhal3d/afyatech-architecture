@@ -11,8 +11,10 @@ class DoctorName extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FutureBuilder<Map<String, dynamic>?>(
-        future: AppScope.of(context).doctors.get(doctorId),
-        builder: (context, snap) =>
-            Text((snap.data?['name'] as String?) ?? 'Doctor', style: style ?? const TextStyle(fontWeight: FontWeight.bold)),
-      );
+    future: AppScope.of(context).doctors.get(doctorId),
+    builder: (context, snap) => Text(
+      (snap.data?['name'] as String?) ?? 'Doctor',
+      style: style ?? const TextStyle(fontWeight: FontWeight.bold),
+    ),
+  );
 }

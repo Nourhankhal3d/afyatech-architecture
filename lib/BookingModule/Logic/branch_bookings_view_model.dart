@@ -19,24 +19,24 @@ class BranchBookingsViewModel extends ChangeNotifier {
   String? info;
 
   Future<void> recordPayment(Booking b) => _run(() async {
-        await _payments.recordClinicPayment(b.id);
-        info = 'Payment recorded.';
-      });
+    await _payments.recordClinicPayment(b.id);
+    info = 'Payment recorded.';
+  });
 
   Future<void> checkIn(Booking b) => _run(() async {
-        if (!await _payments.isPaid(b.id)) {
-          error = 'payment_required';
-          return;
-        }
-        await _checkIn.checkIn(
-          queueId: '${b.doctorId}_${b.branchId}',
-          branchId: b.branchId,
-          bookingId: b.id,
-          patientId: b.patientId,
-          feePaid: true,
-        );
-        info = 'Patient checked in.';
-      });
+    if (!await _payments.isPaid(b.id)) {
+      error = 'payment_required';
+      return;
+    }
+    await _checkIn.checkIn(
+      queueId: '${b.doctorId}_${b.branchId}',
+      branchId: b.branchId,
+      bookingId: b.id,
+      patientId: b.patientId,
+      feePaid: true,
+    );
+    info = 'Patient checked in.';
+  });
 
   Future<void> _run(Future<void> Function() action) async {
     busy = true;
@@ -50,7 +50,9 @@ class BranchBookingsViewModel extends ChangeNotifier {
     } on StateError {
       error = 'failedPrecondition';
     } catch (e) {
-      error = e.toString().contains('permission-denied') ? 'permissionDenied' : 'unknown';
+      error = e.toString().contains('permission-denied')
+          ? 'permissionDenied'
+          : 'unknown';
     } finally {
       busy = false;
       notifyListeners();

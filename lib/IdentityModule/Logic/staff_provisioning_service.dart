@@ -8,6 +8,8 @@ class StaffProvisioningService {
 
   final BackendFunctionsClient _backend;
 
-  Future<void> provisionReceptionist({required String email, required List<String> branchIds}) =>
-      _backend.provisionReceptionist(email, branchIds);
+  Future<void> provisionReceptionist({
+    required String email,
+    required List<String> branchIds,
+  }) => _backend.provisionReceptionist(email, branchIds);
 }

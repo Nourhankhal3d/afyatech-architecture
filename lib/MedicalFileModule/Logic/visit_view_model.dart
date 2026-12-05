@@ -16,26 +16,38 @@ class VisitViewModel extends ChangeNotifier {
   String? error;
   String? info;
 
-  Future<void> start({required String bookingId, required String patientId, required String doctorId}) =>
-      _run(() async {
-        await _service.start(visitId: bookingId, bookingId: bookingId, patientId: patientId, doctorId: doctorId);
-        started = true;
-      });
+  Future<void> start({
+    required String bookingId,
+    required String patientId,
+    required String doctorId,
+  }) => _run(() async {
+    await _service.start(
+      visitId: bookingId,
+      bookingId: bookingId,
+      patientId: patientId,
+      doctorId: doctorId,
+    );
+    started = true;
+  });
 
-  Future<void> saveDiagnosis(String visitId, String diagnosis) => _run(() async {
+  Future<void> saveDiagnosis(String visitId, String diagnosis) =>
+      _run(() async {
         await _service.recordDiagnosis(visitId, diagnosis);
         info = 'Diagnosis saved.';
       });
 
-  Future<void> issuePrescription(String visitId, List<Map<String, dynamic>> medications) => _run(() async {
-        await _service.issuePrescription(visitId, medications);
-        info = 'Prescription saved.';
-      });
+  Future<void> issuePrescription(
+    String visitId,
+    List<Map<String, dynamic>> medications,
+  ) => _run(() async {
+    await _service.issuePrescription(visitId, medications);
+    info = 'Prescription saved.';
+  });
 
   Future<void> complete(String visitId) => _run(() async {
-        await _service.complete(visitId);
-        completed = true;
-      });
+    await _service.complete(visitId);
+    completed = true;
+  });
 
   Future<void> _run(Future<void> Function() action) async {
     busy = true;
@@ -47,9 +59,13 @@ class VisitViewModel extends ChangeNotifier {
     } on BackendFailure catch (e) {
       error = e.errorKey;
     } on StateError catch (e) {
-      error = e.message.contains('payment') ? 'payment_required' : 'failedPrecondition';
+      error = e.message.contains('payment')
+          ? 'payment_required'
+          : 'failedPrecondition';
     } catch (e) {
-      error = e.toString().contains('permission-denied') ? 'permissionDenied' : 'unknown';
+      error = e.toString().contains('permission-denied')
+          ? 'permissionDenied'
+          : 'unknown';
     } finally {
       busy = false;
       notifyListeners();

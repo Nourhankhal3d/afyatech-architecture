@@ -46,7 +46,8 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
     await _vm!.sendPasswordReset(email);
-    if (mounted && _vm!.error == null) showSnack(context, 'Password reset email sent.');
+    if (mounted && _vm!.error == null)
+      showSnack(context, 'Password reset email sent.');
   }
 
   @override
@@ -56,42 +57,64 @@ class _LoginScreenState extends State<LoginScreen> {
       appBar: AppBar(title: const Text('AfyaTech')),
       body: ListenableBuilder(
         listenable: vm,
-        builder: (context, _) => ListView(padding: const EdgeInsets.all(24), children: [
-          Form(
-            key: _form,
-            child: Column(children: [
-              TextFormField(
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(labelText: 'Email'),
-                validator: (v) => (v == null || !v.contains('@')) ? 'Enter a valid email' : null,
+        builder: (context, _) => ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            Form(
+              key: _form,
+              child: Column(
+                children: [
+                  TextFormField(
+                    controller: _email,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: const InputDecoration(labelText: 'Email'),
+                    validator: (v) => (v == null || !v.contains('@'))
+                        ? 'Enter a valid email'
+                        : null,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _password,
+                    obscureText: true,
+                    decoration: const InputDecoration(labelText: 'Password'),
+                    validator: (v) => (v == null || v.length < 6)
+                        ? 'At least 6 characters'
+                        : null,
+                  ),
+                ],
               ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _password,
-                obscureText: true,
-                decoration: const InputDecoration(labelText: 'Password'),
-                validator: (v) => (v == null || v.length < 6) ? 'At least 6 characters' : null,
-              ),
-            ]),
-          ),
-          if (vm.error != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Text('Could not sign in. Check your email and password.',
-                  style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: vm.busy ? null : _submit,
-            child: vm.busy ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Sign in'),
-          ),
-          TextButton(onPressed: vm.busy ? null : _reset, child: const Text('Forgot password?')),
-          TextButton(
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RegisterScreen())),
-            child: const Text('Create an account'),
-          ),
-        ]),
+            if (vm.error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(
+                  'Could not sign in. Check your email and password.',
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: vm.busy ? null : _submit,
+              child: vm.busy
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Sign in'),
+            ),
+            TextButton(
+              onPressed: vm.busy ? null : _reset,
+              child: const Text('Forgot password?'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const RegisterScreen()),
+              ),
+              child: const Text('Create an account'),
+            ),
+          ],
+        ),
       ),
     );
   }

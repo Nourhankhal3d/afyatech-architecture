@@ -13,7 +13,10 @@ class ReportViewModel extends ChangeNotifier {
   String? error;
   bool busy = false;
 
-  Future<void> load({required DateTime day, required List<String> branchIds}) async {
+  Future<void> load({
+    required DateTime day,
+    required List<String> branchIds,
+  }) async {
     busy = true;
     error = null;
     report = null;

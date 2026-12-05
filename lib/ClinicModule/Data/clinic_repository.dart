@@ -1,13 +1,17 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class ClinicRepository {
-  ClinicRepository([FirebaseFirestore? db]) : _db = db ?? FirebaseFirestore.instance;
+  ClinicRepository([FirebaseFirestore? db])
+    : _db = db ?? FirebaseFirestore.instance;
 
   final FirebaseFirestore _db;
 
-  CollectionReference<Map<String, dynamic>> get _branches => _db.collection('branches');
-  CollectionReference<Map<String, dynamic>> get _doctorBranches => _db.collection('doctor_branches');
-  CollectionReference<Map<String, dynamic>> get _ratings => _db.collection('ratings');
+  CollectionReference<Map<String, dynamic>> get _branches =>
+      _db.collection('branches');
+  CollectionReference<Map<String, dynamic>> get _doctorBranches =>
+      _db.collection('doctor_branches');
+  CollectionReference<Map<String, dynamic>> get _ratings =>
+      _db.collection('ratings');
 
   String newBranchId() => _branches.doc().id;
 
@@ -18,11 +22,18 @@ class ClinicRepository {
       (await _branches.doc(branchId).get()).data();
 
   /// DoctorBranch holds price, duration and payment methods (FR-018 to FR-021).
-  Future<void> saveDoctorBranch(String doctorId, String branchId, Map<String, dynamic> data) =>
-      _doctorBranches.doc('${doctorId}_$branchId').set(data, SetOptions(merge: true));
+  Future<void> saveDoctorBranch(
+    String doctorId,
+    String branchId,
+    Map<String, dynamic> data,
+  ) => _doctorBranches
+      .doc('${doctorId}_$branchId')
+      .set(data, SetOptions(merge: true));
 
-  Future<Map<String, dynamic>?> getDoctorBranch(String doctorId, String branchId) async =>
-      (await _doctorBranches.doc('${doctorId}_$branchId').get()).data();
+  Future<Map<String, dynamic>?> getDoctorBranch(
+    String doctorId,
+    String branchId,
+  ) async => (await _doctorBranches.doc('${doctorId}_$branchId').get()).data();
 
   /// One rating per visit, so editing a rating overwrites it (FR-108, FR-109).
   Future<void> saveRating(String visitId, Map<String, dynamic> data) =>
@@ -34,7 +45,10 @@ class ClinicRepository {
   }
 
   /// Branch list for pickers (readable by any signed-in user; written by an administrator).
-  Stream<List<Map<String, dynamic>>> watchBranches() => _branches
-      .snapshots()
-      .map((s) => [for (final d in s.docs) {'id': d.id, ...d.data()}]);
+  Stream<List<Map<String, dynamic>>> watchBranches() =>
+      _branches.snapshots().map(
+        (s) => [
+          for (final d in s.docs) {'id': d.id, ...d.data()},
+        ],
+      );
 }

@@ -8,7 +8,10 @@ import 'package:afyatech_architecture/PaymentModule/External/webhook_receiver.da
 void main() {
   const secret = 's3cret';
   const body = '{"bookingId":"b1","status":"paid"}';
-  final signature = Hmac(sha256, utf8.encode(secret)).convert(utf8.encode(body)).toString();
+  final signature = Hmac(
+    sha256,
+    utf8.encode(secret),
+  ).convert(utf8.encode(body)).toString();
   final receiver = WebhookReceiver(secret);
 
   test('accepts a correctly signed callback', () {
@@ -16,7 +19,13 @@ void main() {
   });
 
   test('rejects a modified body', () {
-    expect(receiver.isSignatureValid('{"bookingId":"b1","status":"failed"}', signature), isFalse);
+    expect(
+      receiver.isSignatureValid(
+        '{"bookingId":"b1","status":"failed"}',
+        signature,
+      ),
+      isFalse,
+    );
   });
 
   test('rejects a wrong or empty signature', () {

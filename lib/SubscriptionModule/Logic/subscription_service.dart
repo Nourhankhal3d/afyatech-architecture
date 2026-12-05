@@ -14,13 +14,16 @@ class SubscriptionService {
   /// FR-117.
   static const freeMonths = 3;
 
-  static DateTime _addMonths(DateTime d, int months) => DateTime(d.year, d.month + months, d.day);
+  static DateTime _addMonths(DateTime d, int months) =>
+      DateTime(d.year, d.month + months, d.day);
 
   /// FR-117 to FR-119 and FR-122.
   SubscriptionStatus statusFor(Subscription s, DateTime now) {
-    if (now.isBefore(_addMonths(s.startDate, freeMonths))) return SubscriptionStatus.freePeriod;
+    if (now.isBefore(_addMonths(s.startDate, freeMonths)))
+      return SubscriptionStatus.freePeriod;
     final paidUntil = s.paidUntil;
-    if (paidUntil != null && now.isBefore(paidUntil)) return SubscriptionStatus.active;
+    if (paidUntil != null && now.isBefore(paidUntil))
+      return SubscriptionStatus.active;
     return SubscriptionStatus.suspended;
   }
 

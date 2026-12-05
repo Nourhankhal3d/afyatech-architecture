@@ -16,15 +16,17 @@ class PaymentService {
 
   /// FR-038, FR-044. Only the booking id is sent; the fee comes from the doctor's record on the
   /// server. Fails with `failed-precondition` until a payment gateway is configured.
-  Future<({String reference, Uri checkoutUrl})> startOnlinePayment(String bookingId) =>
-      _backend.startPayment(bookingId);
+  Future<({String reference, Uri checkoutUrl})> startOnlinePayment(
+    String bookingId,
+  ) => _backend.startPayment(bookingId);
 
   /// FR-053: the server deducts the balance and confirms the booking; returns the new balance.
   Future<int> payWithBalance(String bookingId) async =>
       (await _backend.payWithBalance(bookingId)).balancePiasters;
 
   /// FR-040: a receptionist of the booking's branch records the payment taken at the clinic.
-  Future<void> recordClinicPayment(String bookingId) => _backend.recordClinicPayment(bookingId);
+  Future<void> recordClinicPayment(String bookingId) =>
+      _backend.recordClinicPayment(bookingId);
 
   /// Reads the server-written payment. Used by the UI to refresh after checkout, and for FR-042
   /// (check-in) and FR-043 (complete visit).
@@ -33,5 +35,6 @@ class PaymentService {
     return PaymentStatus.values.where((s) => s.name == raw).firstOrNull;
   }
 
-  Future<bool> isPaid(String bookingId) async => await statusOf(bookingId) == PaymentStatus.paid;
+  Future<bool> isPaid(String bookingId) async =>
+      await statusOf(bookingId) == PaymentStatus.paid;
 }

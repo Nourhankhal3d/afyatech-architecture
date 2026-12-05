@@ -26,14 +26,20 @@ class _IntakeFormWidgetState extends State<IntakeFormWidget> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        TextField(controller: _reason, decoration: const InputDecoration(labelText: 'Reason for visit')),
+        TextField(
+          controller: _reason,
+          decoration: const InputDecoration(labelText: 'Reason for visit'),
+        ),
         CheckboxListTile(
           value: _urgent,
           onChanged: (v) => setState(() => _urgent = v ?? false),
           title: const Text('Urgent symptoms'),
         ),
         FilledButton(
-          onPressed: () => widget.onSubmit({'reason': _reason.text.trim(), 'urgent': _urgent}),
+          onPressed: () => widget.onSubmit({
+            'reason': _reason.text.trim(),
+            'urgent': _urgent,
+          }),
           child: const Text('Continue'),
         ),
       ],

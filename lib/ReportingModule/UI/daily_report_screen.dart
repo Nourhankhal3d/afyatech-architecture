@@ -41,52 +41,107 @@ class _DailyReportScreenState extends State<DailyReportScreen> {
   }
 
   Future<void> _pick() async {
-    final p = await showDatePicker(context: context, initialDate: _day, firstDate: DateTime(2024), lastDate: DateTime.now());
+    final p = await showDatePicker(
+      context: context,
+      initialDate: _day,
+      firstDate: DateTime(2024),
+      lastDate: DateTime.now(),
+    );
     if (p != null) setState(() => _day = p);
   }
 
   void _load() => _vm!.load(
-        day: _day,
-        branchIds: _fixedBranches ? widget.session.branchIds : _selected.toList(),
-      );
+    day: _day,
+    branchIds: _fixedBranches ? widget.session.branchIds : _selected.toList(),
+  );
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Daily report')),
-        body: ListenableBuilder(
-          listenable: _vm!,
-          builder: (context, _) {
-            final vm = _vm!;
-            return ListView(padding: const EdgeInsets.all(16), children: [
-              AppCard(child: Row(children: [
-                Expanded(child: Text('Day: ${_day.year}-${_day.month.toString().padLeft(2, '0')}-${_day.day.toString().padLeft(2, '0')}')),
-                TextButton(onPressed: _pick, child: const Text('Change')),
-              ])),
-              if (!_fixedBranches)
-                StreamBuilder<List<Map<String, dynamic>>>(
-                  stream: _branches,
-                  builder: (context, snap) {
-                    if (!snap.hasData) return const SizedBox.shrink();
-                    return AppCard(child: Wrap(spacing: 8, children: [
-                      for (final b in snap.data!)
-                        FilterChip(
-                          label: Text((b['name'] as String?) ?? b['id'] as String),
-                          selected: _selected.contains(b['id']),
-                          onSelected: (v) => setState(() => v ? _selected.add(b['id'] as String) : _selected.remove(b['id'])),
-                        ),
-                    ]));
-                  },
+    appBar: AppBar(title: const Text('Daily report')),
+    body: ListenableBuilder(
+      listenable: _vm!,
+      builder: (context, _) {
+        final vm = _vm!;
+        return ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            AppCard(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Day: ${_day.year}-${_day.month.toString().padLeft(2, '0')}-${_day.day.toString().padLeft(2, '0')}',
+                    ),
+                  ),
+                  TextButton(onPressed: _pick, child: const Text('Change')),
+                ],
+              ),
+            ),
+            if (!_fixedBranches)
+              StreamBuilder<List<Map<String, dynamic>>>(
+                stream: _branches,
+                builder: (context, snap) {
+                  if (!snap.hasData) return const SizedBox.shrink();
+                  return AppCard(
+                    child: Wrap(
+                      spacing: 8,
+                      children: [
+                        for (final b in snap.data!)
+                          FilterChip(
+                            label: Text(
+                              (b['name'] as String?) ?? b['id'] as String,
+                            ),
+                            selected: _selected.contains(b['id']),
+                            onSelected: (v) => setState(
+                              () => v
+                                  ? _selected.add(b['id'] as String)
+                                  : _selected.remove(b['id']),
+                            ),
+                          ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            FilledButton(
+              onPressed: vm.busy ? null : _load,
+              child: const Text('Show report'),
+            ),
+            if (vm.busy)
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+            if (vm.error != null)
+              AppCard(
+                child: Text(
+                  errorText(vm.error!),
+                  style: const TextStyle(color: Colors.red),
                 ),
-              FilledButton(onPressed: vm.busy ? null : _load, child: const Text('Show report')),
-              if (vm.busy) const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator())),
-              if (vm.error != null) AppCard(child: Text(errorText(vm.error!), style: const TextStyle(color: Colors.red))),
-              if (vm.report != null) ...[
-                AppCard(child: ListTile(title: const Text('Bookings'), trailing: Text('${vm.report!.bookings}'))),
-                AppCard(child: ListTile(title: const Text('Attendance'), trailing: Text('${vm.report!.attendance}'))),
-                AppCard(child: ListTile(title: const Text('Payments'), trailing: Text('${vm.report!.payments}'))),
-              ],
-            ]);
-          },
-        ),
-      );
+              ),
+            if (vm.report != null) ...[
+              AppCard(
+                child: ListTile(
+                  title: const Text('Bookings'),
+                  trailing: Text('${vm.report!.bookings}'),
+                ),
+              ),
+              AppCard(
+                child: ListTile(
+                  title: const Text('Attendance'),
+                  trailing: Text('${vm.report!.attendance}'),
+                ),
+              ),
+              AppCard(
+                child: ListTile(
+                  title: const Text('Payments'),
+                  trailing: Text('${vm.report!.payments}'),
+                ),
+              ),
+            ],
+          ],
+        );
+      },
+    ),
+  );
 }

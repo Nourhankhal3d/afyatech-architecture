@@ -11,7 +11,9 @@ class NotificationCenterScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Notifications')),
-        body: const StateView.empty('Notifications are not available yet. They need a push and SMS provider to be set up.'),
-      );
+    appBar: AppBar(title: const Text('Notifications')),
+    body: const StateView.empty(
+      'Notifications are not available yet. They need a push and SMS provider to be set up.',
+    ),
+  );
 }

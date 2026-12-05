@@ -10,7 +10,9 @@ class TravelTimeWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final arrival = TimeOfDay.fromDateTime(estimate.expectedArrival).format(context);
+    final arrival = TimeOfDay.fromDateTime(
+      estimate.expectedArrival,
+    ).format(context);
     final approx = estimate.approximate ? ' (approximate)' : '';
     return ListTile(
       leading: const Icon(Icons.directions_car),

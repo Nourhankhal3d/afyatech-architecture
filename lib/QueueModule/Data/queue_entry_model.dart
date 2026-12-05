@@ -33,29 +33,29 @@ class QueueEntryModel {
     QueueEntryStatus? status,
     DateTime? checkedInAt,
     DateTime? calledAt,
-  }) =>
-      QueueEntryModel(
-        id: id,
-        queueId: queueId,
-        branchId: branchId,
-        patientId: patientId,
-        queueType: queueType ?? this.queueType,
-        status: status ?? this.status,
-        checkedInAt: checkedInAt ?? this.checkedInAt,
-        calledAt: calledAt ?? this.calledAt,
-      );
+  }) => QueueEntryModel(
+    id: id,
+    queueId: queueId,
+    branchId: branchId,
+    patientId: patientId,
+    queueType: queueType ?? this.queueType,
+    status: status ?? this.status,
+    checkedInAt: checkedInAt ?? this.checkedInAt,
+    calledAt: calledAt ?? this.calledAt,
+  );
 
   Map<String, dynamic> toMap() => {
-        'queueId': queueId,
-        'branchId': branchId,
-        'patientId': patientId,
-        'queueType': queueType.name,
-        'status': status.name,
-        'checkedInAt': Timestamp.fromDate(checkedInAt),
-        'calledAt': calledAt == null ? null : Timestamp.fromDate(calledAt!),
-      };
+    'queueId': queueId,
+    'branchId': branchId,
+    'patientId': patientId,
+    'queueType': queueType.name,
+    'status': status.name,
+    'checkedInAt': Timestamp.fromDate(checkedInAt),
+    'calledAt': calledAt == null ? null : Timestamp.fromDate(calledAt!),
+  };
 
-  factory QueueEntryModel.fromMap(String id, Map<String, dynamic> m) => QueueEntryModel(
+  factory QueueEntryModel.fromMap(String id, Map<String, dynamic> m) =>
+      QueueEntryModel(
         id: id,
         queueId: m['queueId'] as String,
         branchId: m['branchId'] as String,

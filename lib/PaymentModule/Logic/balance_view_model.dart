@@ -16,14 +16,19 @@ class BalanceViewModel extends ChangeNotifier {
 
   void listen(String patientId) {
     _sub?.cancel();
-    _sub = _repo.watch(patientId).listen((v) {
-      balancePiasters = v;
-      error = null;
-      notifyListeners();
-    }, onError: (Object e) {
-      error = 'balance_unavailable';
-      notifyListeners();
-    });
+    _sub = _repo
+        .watch(patientId)
+        .listen(
+          (v) {
+            balancePiasters = v;
+            error = null;
+            notifyListeners();
+          },
+          onError: (Object e) {
+            error = 'balance_unavailable';
+            notifyListeners();
+          },
+        );
   }
 
   @override

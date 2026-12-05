@@ -24,7 +24,12 @@ class _PrescriptionFormWidgetState extends State<PrescriptionFormWidget> {
 
   void _add() {
     if (_name.text.trim().isEmpty) return;
-    setState(() => _medications.add({'name': _name.text.trim(), 'dosage': _dosage.text.trim()}));
+    setState(
+      () => _medications.add({
+        'name': _name.text.trim(),
+        'dosage': _dosage.text.trim(),
+      }),
+    );
     _name.clear();
     _dosage.clear();
   }
@@ -34,16 +39,30 @@ class _PrescriptionFormWidgetState extends State<PrescriptionFormWidget> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (final m in _medications) ListTile(title: Text('${m['name']}'), subtitle: Text('${m['dosage']}')),
-        TextField(controller: _name, decoration: const InputDecoration(labelText: 'Medication')),
-        TextField(controller: _dosage, decoration: const InputDecoration(labelText: 'Dosage')),
-        Row(children: [
-          TextButton(onPressed: _add, child: const Text('Add')),
-          FilledButton(
-            onPressed: _medications.isEmpty ? null : () => widget.onIssue(List.of(_medications)),
-            child: const Text('Issue prescription'),
+        for (final m in _medications)
+          ListTile(
+            title: Text('${m['name']}'),
+            subtitle: Text('${m['dosage']}'),
           ),
-        ]),
+        TextField(
+          controller: _name,
+          decoration: const InputDecoration(labelText: 'Medication'),
+        ),
+        TextField(
+          controller: _dosage,
+          decoration: const InputDecoration(labelText: 'Dosage'),
+        ),
+        Row(
+          children: [
+            TextButton(onPressed: _add, child: const Text('Add')),
+            FilledButton(
+              onPressed: _medications.isEmpty
+                  ? null
+                  : () => widget.onIssue(List.of(_medications)),
+              child: const Text('Issue prescription'),
+            ),
+          ],
+        ),
       ],
     );
   }

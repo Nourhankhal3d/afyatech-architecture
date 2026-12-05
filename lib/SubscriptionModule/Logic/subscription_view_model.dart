@@ -7,7 +7,11 @@ import 'package:afyatech_architecture/SubscriptionModule/Logic/subscription_serv
 
 /// FR-122 (status) and FR-123 (invoices): read-only views of what the server wrote.
 class SubscriptionViewModel extends ChangeNotifier {
-  SubscriptionViewModel(this._service, this._invoices, {DateTime Function()? now}) : _now = now ?? DateTime.now;
+  SubscriptionViewModel(
+    this._service,
+    this._invoices, {
+    DateTime Function()? now,
+  }) : _now = now ?? DateTime.now;
 
   final SubscriptionService _service;
   final InvoiceRepository _invoices;
@@ -32,13 +36,18 @@ class SubscriptionViewModel extends ChangeNotifier {
       notifyListeners();
     }
     await _sub?.cancel();
-    _sub = _invoices.watchFor(doctorId).listen((i) {
-      invoices = i;
-      notifyListeners();
-    }, onError: (Object e) {
-      error = 'invoices_unavailable';
-      notifyListeners();
-    });
+    _sub = _invoices
+        .watchFor(doctorId)
+        .listen(
+          (i) {
+            invoices = i;
+            notifyListeners();
+          },
+          onError: (Object e) {
+            error = 'invoices_unavailable';
+            notifyListeners();
+          },
+        );
   }
 
   @override

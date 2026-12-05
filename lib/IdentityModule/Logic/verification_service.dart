@@ -11,7 +11,10 @@ class VerificationService {
   final DoctorRepository _doctors;
 
   static const _allowed = {
-    VerificationStatus.pending: {VerificationStatus.approved, VerificationStatus.rejected},
+    VerificationStatus.pending: {
+      VerificationStatus.approved,
+      VerificationStatus.rejected,
+    },
     VerificationStatus.rejected: {VerificationStatus.pending},
     VerificationStatus.approved: <VerificationStatus>{},
   };
@@ -21,11 +24,17 @@ class VerificationService {
 
   /// FR-005 to FR-007: a newly registered doctor always starts as pending.
   Future<void> register(String doctorId, Map<String, dynamic> data) =>
-      _doctors.save(doctorId, {...data, 'verificationStatus': VerificationStatus.pending.name});
+      _doctors.save(doctorId, {
+        ...data,
+        'verificationStatus': VerificationStatus.pending.name,
+      });
 
-  Future<void> approve(String doctorId) => _move(doctorId, VerificationStatus.approved); // FR-009
-  Future<void> reject(String doctorId) => _move(doctorId, VerificationStatus.rejected); // FR-010
-  Future<void> resubmit(String doctorId) => _move(doctorId, VerificationStatus.pending); // FR-012
+  Future<void> approve(String doctorId) =>
+      _move(doctorId, VerificationStatus.approved); // FR-009
+  Future<void> reject(String doctorId) =>
+      _move(doctorId, VerificationStatus.rejected); // FR-010
+  Future<void> resubmit(String doctorId) =>
+      _move(doctorId, VerificationStatus.pending); // FR-012
 
   Future<void> _move(String doctorId, VerificationStatus to) async {
     final current = await _doctors.getStatus(doctorId);

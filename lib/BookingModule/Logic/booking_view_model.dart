@@ -81,6 +81,7 @@ class BookingViewModel extends ChangeNotifier {
   static String _key(Object e) => e is BackendFailure
       ? e.errorKey
       : e is FirebaseException
-          ? e.code // for example permission-denied or unauthenticated from Firestore
-          : BackendFailureKind.unknown.name;
+      ? e
+            .code // for example permission-denied or unauthenticated from Firestore
+      : BackendFailureKind.unknown.name;
 }

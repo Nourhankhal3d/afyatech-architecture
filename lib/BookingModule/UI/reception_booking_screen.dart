@@ -12,7 +12,9 @@ class ReceptionBookingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Book for a patient')),
-        body: const StateView.empty('Booking for a patient is not available yet: patient lookup is not defined.'),
-      );
+    appBar: AppBar(title: const Text('Book for a patient')),
+    body: const StateView.empty(
+      'Booking for a patient is not available yet: patient lookup is not defined.',
+    ),
+  );
 }

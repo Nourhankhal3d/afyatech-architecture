@@ -9,7 +9,9 @@ class MonitoringScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Monitoring')),
-        body: const StateView.empty('System monitoring is not available yet. It needs a Cloud Monitoring integration.'),
-      );
+    appBar: AppBar(title: const Text('Monitoring')),
+    body: const StateView.empty(
+      'System monitoring is not available yet. It needs a Cloud Monitoring integration.',
+    ),
+  );
 }

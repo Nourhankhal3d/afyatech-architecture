@@ -19,16 +19,20 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Invoices')),
-        body: StreamList<Map<String, dynamic>>(
-          stream: _stream ??= AppScope.of(context).invoices.watchFor(widget.session.uid),
-          emptyText: 'You have no invoices yet.',
-          itemBuilder: (context, i) => AppCard(
-            child: ListTile(
-              title: Text(formatMoney((i['amountPiasters'] as num).toInt())),
-              subtitle: Text('${toDate(i['periodStart']) != null ? formatDateTime(toDate(i['periodStart'])!) : ''} → ${toDate(i['periodEnd']) != null ? formatDateTime(toDate(i['periodEnd'])!) : ''}'),
-            ),
+    appBar: AppBar(title: const Text('Invoices')),
+    body: StreamList<Map<String, dynamic>>(
+      stream: _stream ??= AppScope.of(
+        context,
+      ).invoices.watchFor(widget.session.uid),
+      emptyText: 'You have no invoices yet.',
+      itemBuilder: (context, i) => AppCard(
+        child: ListTile(
+          title: Text(formatMoney((i['amountPiasters'] as num).toInt())),
+          subtitle: Text(
+            '${toDate(i['periodStart']) != null ? formatDateTime(toDate(i['periodStart'])!) : ''} → ${toDate(i['periodEnd']) != null ? formatDateTime(toDate(i['periodEnd'])!) : ''}',
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

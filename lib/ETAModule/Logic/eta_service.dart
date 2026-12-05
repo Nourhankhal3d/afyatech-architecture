@@ -16,8 +16,11 @@ class TravelEstimate {
 }
 
 class ETAService {
-  ETAService(this._maps, {DateTime Function()? now, this.timeout = const Duration(seconds: 3)})
-      : _now = now ?? DateTime.now;
+  ETAService(
+    this._maps, {
+    DateTime Function()? now,
+    this.timeout = const Duration(seconds: 3),
+  }) : _now = now ?? DateTime.now;
 
   final MapsClient _maps;
   final DateTime Function() _now;
@@ -39,10 +42,18 @@ class ETAService {
   }) async {
     try {
       final travel = await _maps
-          .travelTime(fromLat: fromLat, fromLng: fromLng, toLat: toLat, toLng: toLng)
+          .travelTime(
+            fromLat: fromLat,
+            fromLng: fromLng,
+            toLat: toLat,
+            toLng: toLng,
+          )
           .timeout(timeout);
       final total = travel + buffer;
-      return _last[bookingId] = TravelEstimate(travelTime: total, expectedArrival: _now().add(total));
+      return _last[bookingId] = TravelEstimate(
+        travelTime: total,
+        expectedArrival: _now().add(total),
+      );
     } catch (_) {
       final last = _last[bookingId];
       if (last == null) rethrow;

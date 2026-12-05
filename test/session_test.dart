@@ -7,7 +7,10 @@ void main() {
     expect(Session.fromUser('u', {'role': 'Patient'})!.role, 'patient');
   });
   test('branches come from the server record only', () {
-    final s = Session.fromUser('u', {'role': 'receptionist', 'branchIds': ['b1', 3, 'b2']})!;
+    final s = Session.fromUser('u', {
+      'role': 'receptionist',
+      'branchIds': ['b1', 3, 'b2'],
+    })!;
     expect(s.branchIds, ['b1', 'b2']);
   });
   test('a user without a role has no session', () {

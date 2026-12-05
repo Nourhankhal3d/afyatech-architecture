@@ -13,18 +13,30 @@ void main() {
   final nine = DateTime(2026, 12, 7, 9);
 
   test('splits a session into complete slots', () {
-    final slots = service.splitSession(nine, DateTime(2026, 12, 7, 10), const Duration(minutes: 20));
+    final slots = service.splitSession(
+      nine,
+      DateTime(2026, 12, 7, 10),
+      const Duration(minutes: 20),
+    );
     expect(slots.length, 3);
     expect(slots.last.end, DateTime(2026, 12, 7, 10));
   });
 
   test('creates no shorter final slot', () {
-    final slots = service.splitSession(nine, DateTime(2026, 12, 7, 10), const Duration(minutes: 25));
+    final slots = service.splitSession(
+      nine,
+      DateTime(2026, 12, 7, 10),
+      const Duration(minutes: 25),
+    );
     expect(slots.length, 2);
     expect(slots.last.end, DateTime(2026, 12, 7, 9, 50));
   });
 
   test('rejects a zero duration', () {
-    expect(() => service.splitSession(nine, DateTime(2026, 12, 7, 10), Duration.zero), throwsArgumentError);
+    expect(
+      () =>
+          service.splitSession(nine, DateTime(2026, 12, 7, 10), Duration.zero),
+      throwsArgumentError,
+    );
   });
 }

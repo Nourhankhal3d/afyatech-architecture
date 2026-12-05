@@ -33,21 +33,22 @@ class VisitService {
     required String bookingId,
     required String patientId,
     required String doctorId,
-  }) =>
-      _visits.save(visitId, {
-        'bookingId': bookingId,
-        'patientId': patientId,
-        'doctorId': doctorId,
-        'status': 'open',
-      });
+  }) => _visits.save(visitId, {
+    'bookingId': bookingId,
+    'patientId': patientId,
+    'doctorId': doctorId,
+    'status': 'open',
+  });
 
   /// FR-105 (optional).
   Future<void> recordDiagnosis(String visitId, String diagnosis) =>
       _visits.update(visitId, {'diagnosis': diagnosis});
 
   /// FR-106 (optional).
-  Future<void> issuePrescription(String visitId, List<Map<String, dynamic>> medications) =>
-      _visits.update(visitId, {'prescription': medications});
+  Future<void> issuePrescription(
+    String visitId,
+    List<Map<String, dynamic>> medications,
+  ) => _visits.update(visitId, {'prescription': medications});
 
   /// FR-107 and FR-043: a visit cannot be completed before the payment is recorded.
   Future<void> complete(String visitId) async {
@@ -55,15 +56,19 @@ class VisitService {
     if (visit == null) throw StateError('Visit $visitId not found');
     final bookingId = visit['bookingId'] as String;
     if (!await _isPaymentRecorded(bookingId)) {
-      throw StateError('The payment must be recorded before the visit is completed');
+      throw StateError(
+        'The payment must be recorded before the visit is completed',
+      );
     }
     await _visits.markCompleted(visitId);
-    _completed.add(VisitCompleted(
-      visitId: visitId,
-      bookingId: bookingId,
-      patientId: visit['patientId'] as String,
-      doctorId: visit['doctorId'] as String,
-    ));
+    _completed.add(
+      VisitCompleted(
+        visitId: visitId,
+        bookingId: bookingId,
+        patientId: visit['patientId'] as String,
+        doctorId: visit['doctorId'] as String,
+      ),
+    );
   }
 
   void dispose() => _completed.close();

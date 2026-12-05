@@ -12,12 +12,11 @@ class AuditService {
     required String patientId,
     required String action,
     required bool allowed,
-  }) =>
-      _logs.append({
-        'actorId': actorId,
-        'actorRole': actorRole,
-        'patientId': patientId,
-        'action': action,
-        'allowed': allowed,
-      });
+  }) => _logs.append({
+    'actorId': actorId,
+    'actorRole': actorRole,
+    'patientId': patientId,
+    'action': action,
+    'allowed': allowed,
+  });
 }

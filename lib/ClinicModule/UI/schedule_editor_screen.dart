@@ -25,26 +25,41 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
   bool _busy = false;
   Stream<List<Map<String, dynamic>>>? _branches;
 
-  DateTime _at(TimeOfDay t) => DateTime(_day.year, _day.month, _day.day, t.hour, t.minute);
+  DateTime _at(TimeOfDay t) =>
+      DateTime(_day.year, _day.month, _day.day, t.hour, t.minute);
 
   Future<void> _generate() async {
     final start = _at(_from);
     final end = _at(_to);
     if (_branch == null) return showSnack(context, 'Choose a branch.');
-    if (!end.isAfter(start)) return showSnack(context, 'The session must end after it starts.');
-    if (start.isBefore(DateTime.now())) return showSnack(context, 'The session must be in the future.');
+    if (!end.isAfter(start))
+      return showSnack(context, 'The session must end after it starts.');
+    if (start.isBefore(DateTime.now()))
+      return showSnack(context, 'The session must be in the future.');
     setState(() => _busy = true);
     try {
       final n = await AppScope.of(context).scheduleService.generateSlots(
-            doctorId: widget.session.uid,
-            branchId: _branch!,
-            sessionStart: start,
-            sessionEnd: end,
-            slotDuration: Duration(minutes: _minutes),
-          );
-      if (mounted) showSnack(context, '$n slots in this session (existing slots were kept).');
+        doctorId: widget.session.uid,
+        branchId: _branch!,
+        sessionStart: start,
+        sessionEnd: end,
+        slotDuration: Duration(minutes: _minutes),
+      );
+      if (mounted)
+        showSnack(
+          context,
+          '$n slots in this session (existing slots were kept).',
+        );
     } catch (e) {
-      if (mounted) showSnack(context, errorText(e.toString().contains('permission-denied') ? 'permissionDenied' : 'unknown'));
+      if (mounted)
+        showSnack(
+          context,
+          errorText(
+            e.toString().contains('permission-denied')
+                ? 'permissionDenied'
+                : 'unknown',
+          ),
+        );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -55,54 +70,95 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
     _branches ??= AppScope.of(context).clinics.watchBranches();
     return Scaffold(
       appBar: AppBar(title: const Text('Schedule')),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        StreamBuilder<List<Map<String, dynamic>>>(
-          stream: _branches,
-          builder: (context, snap) {
-            if (snap.hasError) return StateView.error(errorText(snap.error!));
-            if (!snap.hasData) return const StateView.loading();
-            if (snap.data!.isEmpty) return const StateView.empty('No branches exist yet. An administrator creates them.');
-            return DropdownButtonFormField<String>(
-              initialValue: _branch,
-              decoration: const InputDecoration(labelText: 'Branch'),
-              items: [for (final b in snap.data!) DropdownMenuItem(value: b['id'] as String, child: Text((b['name'] as String?) ?? b['id'] as String))],
-              onChanged: (v) => setState(() => _branch = v),
-            );
-          },
-        ),
-        const SizedBox(height: 12),
-        AppCard(child: Column(children: [
-          ListTile(
-            title: Text('Day: ${_day.year}-${_day.month.toString().padLeft(2, '0')}-${_day.day.toString().padLeft(2, '0')}'),
-            trailing: const Icon(Icons.calendar_today),
-            onTap: () async {
-              final p = await showDatePicker(context: context, initialDate: _day, firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 365)));
-              if (p != null) setState(() => _day = p);
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          StreamBuilder<List<Map<String, dynamic>>>(
+            stream: _branches,
+            builder: (context, snap) {
+              if (snap.hasError) return StateView.error(errorText(snap.error!));
+              if (!snap.hasData) return const StateView.loading();
+              if (snap.data!.isEmpty)
+                return const StateView.empty(
+                  'No branches exist yet. An administrator creates them.',
+                );
+              return DropdownButtonFormField<String>(
+                initialValue: _branch,
+                decoration: const InputDecoration(labelText: 'Branch'),
+                items: [
+                  for (final b in snap.data!)
+                    DropdownMenuItem(
+                      value: b['id'] as String,
+                      child: Text((b['name'] as String?) ?? b['id'] as String),
+                    ),
+                ],
+                onChanged: (v) => setState(() => _branch = v),
+              );
             },
           ),
-          ListTile(
-            title: Text('From: ${_from.format(context)}'),
-            onTap: () async {
-              final t = await showTimePicker(context: context, initialTime: _from);
-              if (t != null) setState(() => _from = t);
-            },
+          const SizedBox(height: 12),
+          AppCard(
+            child: Column(
+              children: [
+                ListTile(
+                  title: Text(
+                    'Day: ${_day.year}-${_day.month.toString().padLeft(2, '0')}-${_day.day.toString().padLeft(2, '0')}',
+                  ),
+                  trailing: const Icon(Icons.calendar_today),
+                  onTap: () async {
+                    final p = await showDatePicker(
+                      context: context,
+                      initialDate: _day,
+                      firstDate: DateTime.now(),
+                      lastDate: DateTime.now().add(const Duration(days: 365)),
+                    );
+                    if (p != null) setState(() => _day = p);
+                  },
+                ),
+                ListTile(
+                  title: Text('From: ${_from.format(context)}'),
+                  onTap: () async {
+                    final t = await showTimePicker(
+                      context: context,
+                      initialTime: _from,
+                    );
+                    if (t != null) setState(() => _from = t);
+                  },
+                ),
+                ListTile(
+                  title: Text('To: ${_to.format(context)}'),
+                  onTap: () async {
+                    final t = await showTimePicker(
+                      context: context,
+                      initialTime: _to,
+                    );
+                    if (t != null) setState(() => _to = t);
+                  },
+                ),
+                DropdownButtonFormField<int>(
+                  initialValue: _minutes,
+                  decoration: const InputDecoration(labelText: 'Slot length'),
+                  items: [
+                    for (final m in const [10, 15, 20, 30, 45, 60])
+                      DropdownMenuItem(value: m, child: Text('$m minutes')),
+                  ],
+                  onChanged: (v) => setState(() => _minutes = v ?? 15),
+                ),
+              ],
+            ),
           ),
-          ListTile(
-            title: Text('To: ${_to.format(context)}'),
-            onTap: () async {
-              final t = await showTimePicker(context: context, initialTime: _to);
-              if (t != null) setState(() => _to = t);
-            },
+          FilledButton(
+            onPressed: _busy ? null : _generate,
+            child: _busy
+                ? const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Text('Generate slots'),
           ),
-          DropdownButtonFormField<int>(
-            initialValue: _minutes,
-            decoration: const InputDecoration(labelText: 'Slot length'),
-            items: [for (final m in const [10, 15, 20, 30, 45, 60]) DropdownMenuItem(value: m, child: Text('$m minutes'))],
-            onChanged: (v) => setState(() => _minutes = v ?? 15),
-          ),
-        ])),
-        FilledButton(onPressed: _busy ? null : _generate, child: _busy ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Generate slots')),
-      ]),
+        ],
+      ),
     );
   }
 }

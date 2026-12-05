@@ -16,16 +16,20 @@ class _AuditLogScreenState extends State<AuditLogScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Audit log')),
-        body: StreamList<Map<String, dynamic>>(
-          stream: _stream ??= AppScope.of(context).auditLogs.watchRecent(),
-          emptyText: 'The audit log is empty.',
-          itemBuilder: (context, e) => AppCard(
-            child: ListTile(
-              title: Text('${e['action'] ?? ''}${e['allowed'] == false ? ' (denied)' : ''}'),
-              subtitle: Text('${e['actorRole'] ?? e['actorId'] ?? ''} • ${toDate(e['at']) != null ? formatDateTime(toDate(e['at'])!) : ''}'),
-            ),
+    appBar: AppBar(title: const Text('Audit log')),
+    body: StreamList<Map<String, dynamic>>(
+      stream: _stream ??= AppScope.of(context).auditLogs.watchRecent(),
+      emptyText: 'The audit log is empty.',
+      itemBuilder: (context, e) => AppCard(
+        child: ListTile(
+          title: Text(
+            '${e['action'] ?? ''}${e['allowed'] == false ? ' (denied)' : ''}',
+          ),
+          subtitle: Text(
+            '${e['actorRole'] ?? e['actorId'] ?? ''} • ${toDate(e['at']) != null ? formatDateTime(toDate(e['at'])!) : ''}',
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

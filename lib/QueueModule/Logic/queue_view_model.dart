@@ -12,7 +12,13 @@ import 'package:afyatech_architecture/QueueModule/Data/queue_repository.dart';
 import 'package:afyatech_architecture/QueueModule/Logic/queue_service.dart';
 
 class QueueViewModel extends ChangeNotifier {
-  QueueViewModel(this._repo, this._service, this._notifications, this._files, this._backend);
+  QueueViewModel(
+    this._repo,
+    this._service,
+    this._notifications,
+    this._files,
+    this._backend,
+  );
 
   final QueueRepository _repo;
   final QueueService _service;
@@ -41,7 +47,9 @@ class QueueViewModel extends ChangeNotifier {
   /// It is an event, not a dependency of MedicalFile on Queue, so the Uses graph has no cycle.
   void consume(Stream<VisitCompleted> events) {
     _visitSub?.cancel();
-    _visitSub = events.listen((v) => _repo.update(v.bookingId, {'status': QueueEntryStatus.done.name}));
+    _visitSub = events.listen(
+      (v) => _repo.update(v.bookingId, {'status': QueueEntryStatus.done.name}),
+    );
   }
 
   /// FR-081, FR-074, FR-098: call the next patient, send the 'your turn' alert
@@ -67,13 +75,24 @@ class QueueViewModel extends ChangeNotifier {
   }
 
   /// FR-082: a receptionist marks a waiting patient late. The rules limit this to the branch.
-  Future<void> markLate(QueueEntryModel e) =>
-      _write(() => _repo.update(e.id, {'status': _service.markLate(e).status.name}));
+  Future<void> markLate(QueueEntryModel e) => _write(
+    () => _repo.update(e.id, {'status': _service.markLate(e).status.name}),
+  );
 
   /// FR-083, FR-084: priority queue, receptionist only, with a reason. The reason is validated
   /// by QueueService; it is not stored (the data model has no field for it).
-  Future<void> moveToPriority(QueueEntryModel e, {required String reason, required String actorRole}) =>
-      _write(() => _repo.update(e.id, {'queueType': _service.moveToPriority(e, reason: reason, actorRole: actorRole).queueType.name}));
+  Future<void> moveToPriority(
+    QueueEntryModel e, {
+    required String reason,
+    required String actorRole,
+  }) => _write(
+    () => _repo.update(e.id, {
+      'queueType': _service
+          .moveToPriority(e, reason: reason, actorRole: actorRole)
+          .queueType
+          .name,
+    }),
+  );
 
   Future<void> _write(Future<void> Function() action) async {
     busy = true;
@@ -88,7 +107,9 @@ class QueueViewModel extends ChangeNotifier {
     } on ArgumentError {
       error = 'invalidArgument';
     } catch (ex) {
-      error = ex.toString().contains('permission-denied') ? 'permissionDenied' : 'unknown';
+      error = ex.toString().contains('permission-denied')
+          ? 'permissionDenied'
+          : 'unknown';
     } finally {
       busy = false;
       notifyListeners();
@@ -98,12 +119,18 @@ class QueueViewModel extends ChangeNotifier {
   /// FR-086 to FR-088: a receptionist returns a late patient to the queue. The server checks the
   /// role and branch, and writes the new status and `checkedInAt`; the list refreshes from the
   /// queue stream. [presentAtClinic] is the receptionist's own check.
-  Future<void> rejoinLate(String entryId, {required bool presentAtClinic}) async {
+  Future<void> rejoinLate(
+    String entryId, {
+    required bool presentAtClinic,
+  }) async {
     busy = true;
     error = null;
     notifyListeners();
     try {
-      await _backend.rejoinLatePatient(entryId, presentAtClinic: presentAtClinic);
+      await _backend.rejoinLatePatient(
+        entryId,
+        presentAtClinic: presentAtClinic,
+      );
     } on BackendFailure catch (e) {
       error = e.errorKey;
     } catch (_) {

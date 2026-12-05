@@ -19,22 +19,62 @@ class PatientHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    void open(Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+    void open(Widget screen) => Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => screen));
     return Scaffold(
-      appBar: AppBar(title: const Text('AfyaTech'), actions: [
-        IconButton(
-          tooltip: 'Sign out',
-          icon: const Icon(Icons.logout),
-          onPressed: AppScope.of(context).auth.signOut,
-        ),
-      ]),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        _Tile('Find a doctor', 'Search and book', Icons.search, AppColors.pastelBlue, () => open(DoctorSearchScreen(session: session))),
-        _Tile('My bookings', 'Upcoming, history, check-in, cancel', Icons.event, AppColors.pastelGreen, () => open(MyBookingsScreen(session: session))),
-        _Tile('Balance and refunds', 'Account balance and refund requests', Icons.account_balance_wallet, AppColors.pastelPink, () => open(BalanceScreen(session: session))),
-        _Tile('Medical file', 'Your records', Icons.folder_shared, AppColors.pastelBlue, () => open(MedicalFileScreen(session: session, patientId: session.uid))),
-        _Tile('Notifications', 'Alerts', Icons.notifications, AppColors.pastelGreen, () => open(const NotificationCenterScreen())),
-      ]),
+      appBar: AppBar(
+        title: const Text('AfyaTech'),
+        actions: [
+          IconButton(
+            tooltip: 'Sign out',
+            icon: const Icon(Icons.logout),
+            onPressed: AppScope.of(context).auth.signOut,
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          _Tile(
+            'Find a doctor',
+            'Search and book',
+            Icons.search,
+            AppColors.pastelBlue,
+            () => open(DoctorSearchScreen(session: session)),
+          ),
+          _Tile(
+            'My bookings',
+            'Upcoming, history, check-in, cancel',
+            Icons.event,
+            AppColors.pastelGreen,
+            () => open(MyBookingsScreen(session: session)),
+          ),
+          _Tile(
+            'Balance and refunds',
+            'Account balance and refund requests',
+            Icons.account_balance_wallet,
+            AppColors.pastelPink,
+            () => open(BalanceScreen(session: session)),
+          ),
+          _Tile(
+            'Medical file',
+            'Your records',
+            Icons.folder_shared,
+            AppColors.pastelBlue,
+            () => open(
+              MedicalFileScreen(session: session, patientId: session.uid),
+            ),
+          ),
+          _Tile(
+            'Notifications',
+            'Alerts',
+            Icons.notifications,
+            AppColors.pastelGreen,
+            () => open(const NotificationCenterScreen()),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -50,21 +90,39 @@ class _Tile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => InkWell(
-        borderRadius: BorderRadius.circular(24),
-        onTap: onTap,
-        child: AppCard(
-          color: color,
-          child: Row(children: [
-            Icon(icon, color: AppColors.darkTeal, size: 32),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.textDark)),
-                Text(subtitle, style: const TextStyle(fontSize: 12, color: AppColors.textLight)),
-              ]),
+    borderRadius: BorderRadius.circular(24),
+    onTap: onTap,
+    child: AppCard(
+      color: color,
+      child: Row(
+        children: [
+          Icon(icon, color: AppColors.darkTeal, size: 32),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: AppColors.textDark,
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textLight,
+                  ),
+                ),
+              ],
             ),
-            const Icon(Icons.chevron_right),
-          ]),
-        ),
-      );
+          ),
+          const Icon(Icons.chevron_right),
+        ],
+      ),
+    ),
+  );
 }

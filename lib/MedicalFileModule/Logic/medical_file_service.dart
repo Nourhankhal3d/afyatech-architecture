@@ -32,7 +32,10 @@ class MedicalFileService {
       action: 'open_medical_file',
       allowed: allowed,
     );
-    if (!allowed) throw const AccessDeniedException('Not allowed to read this medical file');
+    if (!allowed)
+      throw const AccessDeniedException(
+        'Not allowed to read this medical file',
+      );
     return _files.getFile(patientId);
   }
 
@@ -41,13 +44,15 @@ class MedicalFileService {
     required String doctorId,
     required String patientId,
     required String bookingId,
-  }) =>
-      _files.grantAccess(doctorId, patientId, bookingId);
+  }) => _files.grantAccess(doctorId, patientId, bookingId);
 
-  Future<bool> _canRead(String actorId, String actorRole, String patientId) async =>
-      switch (actorRole) {
-        'patient' => actorId == patientId,
-        'doctor' => await _files.hasAccess(actorId, patientId),
-        _ => false,
-      };
+  Future<bool> _canRead(
+    String actorId,
+    String actorRole,
+    String patientId,
+  ) async => switch (actorRole) {
+    'patient' => actorId == patientId,
+    'doctor' => await _files.hasAccess(actorId, patientId),
+    _ => false,
+  };
 }

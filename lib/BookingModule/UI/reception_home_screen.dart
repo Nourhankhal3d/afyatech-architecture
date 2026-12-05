@@ -19,32 +19,87 @@ class ReceptionHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    void open(Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+    void open(Widget screen) => Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => screen));
     return Scaffold(
-      appBar: AppBar(title: const Text('Reception'), actions: [IconButton(icon: const Icon(Icons.logout), tooltip: 'Sign out', onPressed: AppScope.of(context).auth.signOut)]),
+      appBar: AppBar(
+        title: const Text('Reception'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Sign out',
+            onPressed: AppScope.of(context).auth.signOut,
+          ),
+        ],
+      ),
       body: session.branchIds.isEmpty
-          ? const StateView.empty('No branch is assigned to your account. Contact an administrator.')
-          : ListView(padding: const EdgeInsets.all(16), children: [
-              _tile('Today\'s bookings: payment and check-in', Icons.how_to_reg, AppColors.pastelGreen,
-                  () => open(BranchChooser(title: 'Choose a branch', onlyIds: session.branchIds, builder: (b) => BranchBookingsScreen(session: session, branchId: b)))),
-              _tile('Queue', Icons.people, AppColors.pastelBlue,
-                  () => open(BranchChooser(title: 'Choose a branch', onlyIds: session.branchIds, builder: (b) => LiveDashboardScreen(session: session, branchId: b)))),
-              _tile('Daily report', Icons.bar_chart, AppColors.pastelGreen, () => open(DailyReportScreen(session: session))),
-            ]),
+          ? const StateView.empty(
+              'No branch is assigned to your account. Contact an administrator.',
+            )
+          : ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                _tile(
+                  'Today\'s bookings: payment and check-in',
+                  Icons.how_to_reg,
+                  AppColors.pastelGreen,
+                  () => open(
+                    BranchChooser(
+                      title: 'Choose a branch',
+                      onlyIds: session.branchIds,
+                      builder: (b) =>
+                          BranchBookingsScreen(session: session, branchId: b),
+                    ),
+                  ),
+                ),
+                _tile(
+                  'Queue',
+                  Icons.people,
+                  AppColors.pastelBlue,
+                  () => open(
+                    BranchChooser(
+                      title: 'Choose a branch',
+                      onlyIds: session.branchIds,
+                      builder: (b) =>
+                          LiveDashboardScreen(session: session, branchId: b),
+                    ),
+                  ),
+                ),
+                _tile(
+                  'Daily report',
+                  Icons.bar_chart,
+                  AppColors.pastelGreen,
+                  () => open(DailyReportScreen(session: session)),
+                ),
+              ],
+            ),
     );
   }
 
-  Widget _tile(String title, IconData icon, Color color, VoidCallback onTap) => InkWell(
+  Widget _tile(String title, IconData icon, Color color, VoidCallback onTap) =>
+      InkWell(
         borderRadius: BorderRadius.circular(24),
         onTap: onTap,
         child: AppCard(
           color: color,
-          child: Row(children: [
-            Icon(icon, color: AppColors.darkTeal, size: 30),
-            const SizedBox(width: 16),
-            Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.textDark))),
-            const Icon(Icons.chevron_right),
-          ]),
+          child: Row(
+            children: [
+              Icon(icon, color: AppColors.darkTeal, size: 30),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: AppColors.textDark,
+                  ),
+                ),
+              ),
+              const Icon(Icons.chevron_right),
+            ],
+          ),
         ),
       );
 }

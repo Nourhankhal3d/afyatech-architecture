@@ -45,28 +45,55 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
       context: context,
       builder: (c) => AlertDialog(
         title: const Text('Cancel this booking?'),
-        content: const Text('An eligible online fee is credited to your balance by the system.'),
+        content: const Text(
+          'An eligible online fee is credited to your balance by the system.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Keep')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Cancel booking')),
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Keep'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Cancel booking'),
+          ),
         ],
       ),
     );
     if (ok != true) return;
     await _vm!.cancel(b.id);
-    if (mounted) showSnack(context, _vm!.error == null ? 'Booking cancelled.' : errorText(_vm!.error!));
+    if (mounted)
+      showSnack(
+        context,
+        _vm!.error == null ? 'Booking cancelled.' : errorText(_vm!.error!),
+      );
   }
 
   Future<void> _requestRefund(Booking b) async {
     final payment = await AppScope.of(context).payments.get(b.id);
     if (!mounted) return;
     final amount = payment?['amountPiasters'];
-    if (payment?['status'] != 'paid' || payment?['method'] != 'online' || amount is! int) {
-      showSnack(context, 'Only a paid online fee can be refunded to the original method.');
+    if (payment?['status'] != 'paid' ||
+        payment?['method'] != 'online' ||
+        amount is! int) {
+      showSnack(
+        context,
+        'Only a paid online fee can be refunded to the original method.',
+      );
       return;
     }
-    await _refunds!.request(paymentId: b.id, patientId: widget.session.uid, amountPiasters: amount);
-    if (mounted) showSnack(context, _refunds!.error == null ? 'Refund requested.' : errorText(_refunds!.error!));
+    await _refunds!.request(
+      paymentId: b.id,
+      patientId: widget.session.uid,
+      amountPiasters: amount,
+    );
+    if (mounted)
+      showSnack(
+        context,
+        _refunds!.error == null
+            ? 'Refund requested.'
+            : errorText(_refunds!.error!),
+      );
   }
 
   @override
@@ -76,31 +103,62 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
       appBar: AppBar(title: const Text('My bookings')),
       body: StreamList<Booking>(
         stream: _stream ??= deps.bookings.watchForPatient(widget.session.uid),
-        transform: (l) => [...l]..sort((a, b) => b.slotStart.compareTo(a.slotStart)),
+        transform: (l) =>
+            [...l]..sort((a, b) => b.slotStart.compareTo(a.slotStart)),
         emptyText: 'You have no bookings yet.',
         itemBuilder: (context, b) {
-          final active = b.status == BookingStatus.paymentPending || b.status == BookingStatus.confirmed;
+          final active =
+              b.status == BookingStatus.paymentPending ||
+              b.status == BookingStatus.confirmed;
           return AppCard(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              DoctorName(b.doctorId),
-              Text(formatDateTime(b.slotStart)),
-              Text('Status: ${b.status.name}'),
-              Wrap(spacing: 8, children: [
-                if (b.status == BookingStatus.paymentPending)
-                  TextButton(
-                    onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BookingPaymentSheet(booking: b, doctorId: b.doctorId))),
-                    child: const Text('Pay'),
-                  ),
-                if (b.status == BookingStatus.confirmed)
-                  TextButton(
-                    onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QueueStatusScreen(session: widget.session, booking: b))),
-                    child: const Text('Check in / queue'),
-                  ),
-                if (active) TextButton(onPressed: () => _cancel(b), child: const Text('Cancel')),
-                if (b.status == BookingStatus.confirmed || b.status == BookingStatus.cancelled)
-                  TextButton(onPressed: () => _requestRefund(b), child: const Text('Request refund')),
-              ]),
-            ]),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DoctorName(b.doctorId),
+                Text(formatDateTime(b.slotStart)),
+                Text('Status: ${b.status.name}'),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    if (b.status == BookingStatus.paymentPending)
+                      TextButton(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => BookingPaymentSheet(
+                              booking: b,
+                              doctorId: b.doctorId,
+                            ),
+                          ),
+                        ),
+                        child: const Text('Pay'),
+                      ),
+                    if (b.status == BookingStatus.confirmed)
+                      TextButton(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => QueueStatusScreen(
+                              session: widget.session,
+                              booking: b,
+                            ),
+                          ),
+                        ),
+                        child: const Text('Check in / queue'),
+                      ),
+                    if (active)
+                      TextButton(
+                        onPressed: () => _cancel(b),
+                        child: const Text('Cancel'),
+                      ),
+                    if (b.status == BookingStatus.confirmed ||
+                        b.status == BookingStatus.cancelled)
+                      TextButton(
+                        onPressed: () => _requestRefund(b),
+                        child: const Text('Request refund'),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           );
         },
       ),
