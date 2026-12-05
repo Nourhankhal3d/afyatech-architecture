@@ -14,6 +14,8 @@ class FakeRepo implements BookingRepository {
   Future<void> holdSlot(Booking b) async => held.add(b);
   @override
   Future<void> cancel(String bookingId) async => cancelled.add(bookingId);
+  @override
+  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('${i.memberName}');
 }
 
 class FakeBackend implements BackendFunctionsClient {

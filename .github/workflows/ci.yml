@@ -60,6 +60,12 @@ jobs:
           } > ci-note.txt
           git notes --ref=ci-flutter add -f -F ci-note.txt "$GITHUB_SHA"
           git push -f origin refs/notes/ci-flutter || true
+          if [ -s ci-format.patch ] && [ "$GITHUB_REF_NAME" = "phase2/backend-implementation" ]; then
+            git checkout -q -B fmt-tmp
+            git add -A -- lib test
+            git commit -q -m "style: dart format (applied by CI) [skip ci]" || true
+            git push origin HEAD:phase2/backend-implementation || echo "format push failed"
+          fi
           if [ -s ci-format.patch ]; then
             git notes --ref=ci-format add -f -F ci-format.patch "$GITHUB_SHA"
             git push -f origin refs/notes/ci-format || true
