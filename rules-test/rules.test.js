@@ -35,7 +35,10 @@ beforeEach(async () => {
     const db = ctx.firestore();
     const put = (path, data) => setDoc(doc(db, path), data);
     for (const [id, role] of [['p1', 'patient'], ['pL', 'Patient'], ['p2', 'patient'], ['d1', 'doctor'], ['d2', 'doctor'],
-      ['dp', 'doctor'], ['r1', 'receptionist'], ['a1', 'administrator']]) await put(`users/${id}`, { role });
+      ['dp', 'doctor'], ['r0', 'receptionist'], ['a1', 'administrator']]) await put(`users/${id}`, { role });
+    // receptionists work at the branches in branchIds; r0 has none
+    await put('users/r1', { role: 'receptionist', branchIds: ['b1'] });
+    await put('users/r2', { role: 'receptionist', branchIds: ['b2'] });
     await put('doctors/d1', { verificationStatus: 'approved' });
     await put('doctors/d2', { verificationStatus: 'approved' });
     await put('doctors/dp', { verificationStatus: 'pending' });
@@ -94,6 +97,13 @@ describe('role compatibility', () => {
   });
   test('a user cannot change his or her own role', async () => {
     await assertFails(updateDoc(doc(as('p1'), 'users/p1'), { role: 'administrator' }));
+  });
+  test('a user cannot change his or her own branches, and cannot self-register with them', async () => {
+    await assertFails(updateDoc(doc(as('r1'), 'users/r1'), { branchIds: ['b1', 'b2'] }));
+    await assertFails(updateDoc(doc(as('p1'), 'users/p1'), { branchIds: ['b1'] }));
+    await assertFails(setDoc(doc(as('new5'), 'users/new5'), { role: 'patient', branchIds: ['b1'] }));
+    await assertSucceeds(updateDoc(doc(as('p1'), 'users/p1'), { displayName: 'Nour' }));
+    await assertSucceeds(updateDoc(doc(as('pL'), 'users/pL'), { displayName: 'Legacy' }));
   });
   test('an unauthenticated client can do nothing', async () => {
     await assertFails(getDoc(doc(anon(), 'slots/slotFree1')));
@@ -172,7 +182,7 @@ describe('bookings', () => {
     await assertSucceeds(getDocs(query(bookings('d1'), where('doctorId', '==', 'd1'))));
     await assertFails(getDocs(query(bookings('d1'), where('doctorId', '==', 'd2'))));
     await assertFails(getDocs(bookings('d1')));
-    await assertSucceeds(getDocs(bookings('r1')));
+    await assertSucceeds(getDocs(query(bookings('r1'), where('branchId', '==', 'b1'))));
   });
   test('a patient cannot confirm his or her own unpaid booking', async () => {
     await assertFails(updateDoc(doc(as('p1'), 'bookings/bk-pending'), { status: 'confirmed' }));
@@ -508,7 +518,7 @@ describe('payment reads', () => {
   test('receptionists and administrators read any payment; list queries are scoped', async () => {
     await assertSucceeds(getDoc(doc(as('r1'), 'payments/bk-conf')));
     await assertSucceeds(getDoc(doc(as('a1'), 'payments/bk-conf')));
-    await assertSucceeds(getDocs(collection(as('r1'), 'payments')));
+    await assertSucceeds(getDocs(query(collection(as('r1'), 'payments'), where('branchId', '==', 'b1'))));
     await assertSucceeds(getDocs(query(collection(as('d1'), 'payments'), where('doctorId', '==', 'd1'))));
     await assertFails(getDocs(collection(as('d1'), 'payments')));
     await assertFails(getDocs(query(collection(as('d1'), 'payments'), where('doctorId', '==', 'd2'))));
@@ -531,7 +541,7 @@ describe('daily report queries (ReportRepository.countForDay)', () => {
     await assertFails(getCountFromServer(query(collection(d1, 'payments'), where('branchId', 'in', ['b1']), where('status', '==', 'paid'))));
   });
   test('a receptionist counts a whole branch; a patient cannot', async () => {
-    await assertSucceeds(getCountFromServer(query(collection(as('r1'), 'bookings'), where('branchId', 'in', ['b1']), ...day())));
+    await assertSucceeds(getCountFromServer(query(collection(as('r1'), 'bookings'), where('branchId', '==', 'b1'), ...day())));
     await assertFails(getCountFromServer(query(collection(as('p1'), 'bookings'), where('branchId', 'in', ['b1']), ...day())));
   });
 });
@@ -565,5 +575,45 @@ describe('missing documents', () => {
     await assertFails(getDocs(query(collection(as('d1'), 'medical_file_access'), where('doctorId', '==', 'd2'))));
     await assertSucceeds(getDocs(query(collection(as('p1'), 'visits'), where('patientId', '==', 'p1'))));
     await assertFails(getDocs(collection(as('d1'), 'visits')));
+  });
+});
+
+describe('receptionist branch scope (FR-116)', () => {
+  test('a receptionist reads bookings and payments of his or her own branch only', async () => {
+    await assertSucceeds(getDoc(doc(as('r1'), 'bookings/bk-conf')));
+    await assertSucceeds(getDoc(doc(as('r1'), 'payments/bk-conf')));
+    for (const u of ['r2', 'r0']) {
+      await assertFails(getDoc(doc(as(u), 'bookings/bk-conf')));
+      await assertFails(getDoc(doc(as(u), 'payments/bk-conf')));
+    }
+  });
+  test('an unprovisioned receptionist (no branches) and an administrator', async () => {
+    await assertFails(updateDoc(doc(as('r0'), 'bookings/bk-clinic'), { status: 'confirmed' }));
+    await assertSucceeds(getDoc(doc(as('a1'), 'bookings/bk-conf')));
+  });
+  test('list queries of a receptionist are limited to a branch of his or hers', async () => {
+    const bookings = (uid) => collection(as(uid), 'bookings');
+    await assertSucceeds(getDocs(query(bookings('r1'), where('branchId', '==', 'b1'))));
+    await assertFails(getDocs(query(bookings('r1'), where('branchId', '==', 'b2'))));
+    await assertFails(getDocs(query(bookings('r2'), where('branchId', '==', 'b1'))));
+    await assertFails(getDocs(bookings('r1')));
+    await assertFails(getDocs(collection(as('r1'), 'payments')));
+  });
+  test('a receptionist of another branch cannot confirm or cancel a booking there', async () => {
+    await assertSucceeds(updateDoc(doc(as('r1'), 'bookings/bk-clinic'), { status: 'confirmed' }));
+    await assertFails(updateDoc(doc(as('r2'), 'bookings/bk-clinic'), { status: 'confirmed' }));
+    await assertFails(updateDoc(doc(as('r2'), 'bookings/bk-conf'), { status: 'cancelled' }));
+  });
+  test('a receptionist of another branch cannot create a reception booking or hold a slot there', async () => {
+    const data = newBooking({ patientId: 'p2', source: 'reception', slotId: 'slotFreeRec' });
+    await assertFails(hold(as('r2'), 'n1', data, 'slotFreeRec'));
+    await assertSucceeds(hold(as('r1'), 'n1', data, 'slotFreeRec'));
+  });
+  test('a receptionist of another branch cannot touch the queue there', async () => {
+    const entry = { queueId: 'd1_b1', branchId: 'b1', patientId: 'p1', queueType: 'regular', status: 'waiting', checkedInAt: serverTimestamp(), calledAt: null };
+    await assertFails(updateDoc(doc(as('r2'), 'queue_entries/bk-wait'), { queueType: 'priority' }));
+    await assertFails(updateDoc(doc(as('r2'), 'queue_entries/bk-late'), { status: 'waiting', checkedInAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(as('r2'), 'queue_entries/bk-conf'), entry));
+    await assertSucceeds(setDoc(doc(as('r1'), 'queue_entries/bk-conf'), entry));
   });
 });

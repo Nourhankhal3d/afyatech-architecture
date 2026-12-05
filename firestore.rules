@@ -30,6 +30,14 @@ service cloud.firestore {
     function isReceptionist() { return signedIn() && role() == 'receptionist'; }
     function isAdmin() { return signedIn() && role() == 'administrator'; }
 
+    // A receptionist works at the branches stored on users/{uid}.branchIds, set by the trusted
+    // provisioning function (functions/src/staff.ts). A receptionist without branchIds, or at
+    // another branch, gets nothing (FR-116). Administrators are not branch-limited.
+    function myBranches() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.branchIds;
+    }
+    function inMyBranch(branchId) { return isReceptionist() && branchId in myBranches(); }
+
     // A doctor may act on patient data only after an administrator approved the account (SEC-3).
     function isApprovedDoctor() {
       return isDoctor()
@@ -58,9 +66,12 @@ service cloud.firestore {
       // Only patient and doctor accounts can be self-registered. Receptionist and
       // administrator accounts are provisioned by trusted code. "Patient" (legacy) is accepted.
       allow create: if isOwner(uid) && request.resource.data.role is string
-        && request.resource.data.role.lower() in ['patient', 'doctor'];
-      // A user can never change his or her own role.
-      allow update: if isOwner(uid) && request.resource.data.role == resource.data.role;
+        && request.resource.data.role.lower() in ['patient', 'doctor']
+        && !request.resource.data.keys().hasAny(['branchIds', 'provisionedBy', 'provisionedAt']);
+      // A user can never change his or her own role or branches (those are set by trusted code).
+      allow update: if isOwner(uid)
+        && !request.resource.data.diff(resource.data).affectedKeys()
+             .hasAny(['role', 'branchIds', 'provisionedBy', 'provisionedAt']);
     }
 
     match /doctors/{doctorId} {
@@ -92,17 +103,17 @@ service cloud.firestore {
       return d.diff(old).affectedKeys().hasOnly(['status', 'bookingId'])
         && (
           // free -> held: together with creating the booking that holds it (same transaction).
-          ((isPatient() || isReceptionist())
+          ((isPatient() || inMyBranch(old.branchId))
             && old.status == 'free' && d.status == 'held'
             && d.bookingId is string
             && !exists(bookingPath(d.bookingId))
             && existsAfter(bookingPath(d.bookingId))
             && getAfter(bookingPath(d.bookingId)).data.slotId == slotId
-            && (isReceptionist()
+            && (inMyBranch(old.branchId)
                 || getAfter(bookingPath(d.bookingId)).data.patientId == request.auth.uid))
           // held -> booked: a receptionist confirming a reception booking. Online bookings are
           // confirmed by trusted server code only.
-          || (isReceptionist()
+          || (inMyBranch(old.branchId)
               && old.status == 'held' && d.status == 'booked'
               && d.bookingId == old.bookingId
               && getAfter(bookingPath(old.bookingId)).data.status == 'confirmed'
@@ -111,7 +122,7 @@ service cloud.firestore {
           || (old.status in ['held', 'booked'] && d.status == 'free'
               && !('bookingId' in d)
               && getAfter(bookingPath(old.bookingId)).data.status == 'cancelled'
-              && (isReceptionist()
+              && (inMyBranch(old.branchId)
                   || (isPatient() && get(bookingPath(old.bookingId)).data.patientId == request.auth.uid)))
         );
     }
@@ -163,6 +174,7 @@ service cloud.firestore {
       return bookingShapeOk()
         && d.patientId is string
         && d.source == 'reception'
+        && inMyBranch(d.branchId)
         && bookingMatchesSlot(bookingId);
     }
 
@@ -177,7 +189,8 @@ service cloud.firestore {
     // A receptionist can cancel, or confirm a reception (pay-at-clinic) booking. An online
     // booking is never confirmed by a client: only after a verified payment, by server code.
     function receptionistUpdateOk() {
-      return resource.data.status in ['paymentPending', 'confirmed']
+      return inMyBranch(resource.data.branchId)
+        && resource.data.status in ['paymentPending', 'confirmed']
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
         && (request.resource.data.status == 'cancelled'
             || (request.resource.data.status == 'confirmed'
@@ -192,12 +205,15 @@ service cloud.firestore {
       // readable by its patient, its doctor, a receptionist or an administrator only.
       allow get: if signedIn()
         && (resource == null
-            || isAdmin() || isReceptionist()
+            || isAdmin() || inMyBranch(resource.data.branchId)
             || resource.data.patientId == request.auth.uid
             || (isDoctor() && resource.data.doctorId == request.auth.uid));
       // list: a query must itself be limited to the caller's own bookings (a doctor adds
       // where doctorId == uid; the daily report does, see ReportRepository).
-      allow list: if isAdmin() || isReceptionist()
+      // A receptionist's list query must be limited to one of his or her branches; if Firestore
+      // cannot prove that for a query, the query is refused (fail closed) and the report callable
+      // (getDailyReport) is used instead.
+      allow list: if isAdmin() || inMyBranch(resource.data.branchId)
         || (isDoctor() && resource.data.doctorId == request.auth.uid)
         || (signedIn() && resource.data.patientId == request.auth.uid);
       allow create: if (isPatient() && patientBookingOk(bookingId))
@@ -214,10 +230,10 @@ service cloud.firestore {
     // check also works when no payment exists yet and the answer is "not found"). Payment status
     // is written by trusted server code only.
     match /payments/{id} {
-      allow get: if isAdmin() || isReceptionist()
+      allow get: if isAdmin() || inMyBranch(get(bookingPath(id)).data.branchId)
         || (signedIn() && get(bookingPath(id)).data.patientId == request.auth.uid)
         || (isDoctor() && get(bookingPath(id)).data.doctorId == request.auth.uid);
-      allow list: if isAdmin() || isReceptionist()
+      allow list: if isAdmin() || inMyBranch(resource.data.branchId)
         || (isDoctor() && resource.data.doctorId == request.auth.uid);
       allow write: if false;
     }
@@ -278,13 +294,14 @@ service cloud.firestore {
     }
 
     function receptionCheckInOk(entryId) {
-      return queueShapeOk() && entryMatchesBooking(entryId);
+      return queueShapeOk() && inMyBranch(request.resource.data.branchId) && entryMatchesBooking(entryId);
     }
 
     // Receptionist: call-order and late handling (priority, rejoin after late, no-show).
     function receptionistQueueUpdateOk() {
       let changed = request.resource.data.diff(resource.data).affectedKeys();
-      return changed.hasOnly(['status', 'queueType', 'checkedInAt', 'calledAt'])
+      return inMyBranch(resource.data.branchId)
+        && changed.hasOnly(['status', 'queueType', 'checkedInAt', 'calledAt'])
         && request.resource.data.status in ['waiting', 'called', 'late', 'noShow', 'removed', 'done']
         && request.resource.data.queueType in ['regular', 'priority']
         && (!changed.hasAny(['checkedInAt']) || request.resource.data.checkedInAt == request.time)
