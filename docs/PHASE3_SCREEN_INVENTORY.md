@@ -1,8 +1,9 @@
 # Phase 3: screen inventory and status
 
-Written without a Flutter or Dart SDK. **No screen below has been compiled, analyzed or run**, so
-none is marked "fully implemented and functional" (class A). "B" means: written, wired to the
-existing services/view models/Cloud Functions, not yet verified at runtime.
+The Dart code was checked in CI only (Flutter 3.35.7, commit 18b8d3b): pub get, format, analyze
+(0 errors/warnings) and 45 unit tests pass. **No screen has been run on a device or emulator and
+there are no widget tests**, so none is marked "fully implemented and functional" (class A).
+"B" means: compiles, wired to the existing services/view models/Cloud Functions, not verified at runtime.
 
 Classes: A fully implemented and functional · B UI implemented, backend integration present but
 unverified · C skeleton or not built · D required screen that is missing · E partial · X blocked
