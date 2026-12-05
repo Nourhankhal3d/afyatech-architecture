@@ -456,12 +456,39 @@ describe('logs', () => {
   });
 });
 
+describe('subscriptions and invoices are read-only for their owner (FR-122, FR-123)', () => {
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'subscriptions/d1'), { doctorId: 'd1', startDate: now(), paidUntil: null });
+      await setDoc(doc(db, 'invoices/inv1'), { doctorId: 'd1', amountPiasters: 50000 });
+    });
+  });
+  test('a doctor reads only his or her own subscription and invoices', async () => {
+    await assertSucceeds(getDoc(doc(as('d1'), 'subscriptions/d1')));
+    await assertSucceeds(getDoc(doc(as('d1'), 'invoices/inv1')));
+    await assertSucceeds(getDocs(query(collection(as('d1'), 'invoices'), where('doctorId', '==', 'd1'))));
+    await assertFails(getDoc(doc(as('d2'), 'subscriptions/d1')));
+    await assertFails(getDoc(doc(as('d2'), 'invoices/inv1')));
+    await assertFails(getDoc(doc(as('p1'), 'invoices/inv1')));
+    await assertFails(getDoc(doc(as('r1'), 'subscriptions/d1')));
+  });
+  test('a doctor cannot create, extend or delete a subscription or an invoice', async () => {
+    await assertFails(setDoc(doc(as('d1'), 'subscriptions/d1'), { doctorId: 'd1', startDate: now(), paidUntil: later(DAY * 365) }));
+    await assertFails(updateDoc(doc(as('d1'), 'subscriptions/d1'), { paidUntil: later(DAY * 365) }));
+    await assertFails(setDoc(doc(as('d1'), 'invoices/inv2'), { doctorId: 'd1', amountPiasters: 1 }));
+    await assertFails(deleteDoc(doc(as('d1'), 'invoices/inv1')));
+  });
+});
+
 describe('money and refunds stay server-side', () => {
   test('no client writes payments, balances or invoices', async () => {
     for (const u of ['p1', 'r1', 'd1', 'a1']) {
       await assertFails(setDoc(doc(as(u), 'payments/bk-conf'), { status: 'paid' }));
       await assertFails(updateDoc(doc(as(u), 'payments/bk-unpaid'), { status: 'paid' }));
       await assertFails(setDoc(doc(as(u), 'account_balances/p1'), { balance: 999999 }));
+      await assertFails(setDoc(doc(as(u), 'account_balances/p1'), { amountPiasters: 999999 }));
+      await assertFails(updateDoc(doc(as(u), 'account_balances/p1'), { amountPiasters: 0 }));
       await assertFails(setDoc(doc(as(u), 'invoices/i1'), { doctorId: 'd1' }));
     }
   });

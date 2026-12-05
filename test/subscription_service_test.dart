@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:afyatech_architecture/SubscriptionModule/Data/invoice_repository.dart';
 import 'package:afyatech_architecture/SubscriptionModule/Data/subscription_repository.dart';
 import 'package:afyatech_architecture/SubscriptionModule/Logic/subscription_service.dart';
 
@@ -9,13 +8,8 @@ class _Subs implements SubscriptionRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
-class _Invoices implements InvoiceRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
-}
-
 void main() {
-  final service = SubscriptionService(_Subs(), _Invoices());
+  final service = SubscriptionService(_Subs());
   final start = DateTime(2026, 1, 15);
 
   test('the first three months are free', () {

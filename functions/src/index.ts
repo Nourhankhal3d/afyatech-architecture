@@ -8,6 +8,7 @@ import { onDocumentUpdated } from 'firebase-functions/v2/firestore';
 import { HttpsError, onCall, onRequest } from 'firebase-functions/v2/https';
 import type { CallableRequest } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
+import { payWithBalance } from './balance.ts';
 import { confirmPayAtClinic, releaseExpiredHolds } from './booking.ts';
 import { FirestoreStore, fromFirestore } from './firestoreStore.ts';
 import type { PaymentGateway } from './gateway.ts';
@@ -76,6 +77,11 @@ export const startPayment = onCall({ region }, async (request) => guard(async ()
   const actor = await actorOf(request);
   const s = await startOnlinePayment(deps(), getGateway(), actor, str(request, 'bookingId'));
   return { reference: s.reference, checkoutUrl: s.checkoutUrl };
+}));
+
+export const payWithBalanceFn = onCall({ region }, async (request) => guard(async () => {
+  const r = await payWithBalance(deps(), await actorOf(request), str(request, 'bookingId'));
+  return { status: r.status, balancePiasters: r.balancePiasters };
 }));
 
 export const choosePayAtClinic = onCall({ region }, async (request) => guard(async () => {

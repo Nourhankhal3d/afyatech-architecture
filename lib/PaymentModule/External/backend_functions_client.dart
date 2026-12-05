@@ -33,6 +33,14 @@ class BackendFunctionsClient {
     return (reference: r['reference'] as String, checkoutUrl: Uri.parse(r['checkoutUrl'] as String));
   }
 
+  /// FR-053: pays the whole fee of the patient's own booking from the account balance. The server
+  /// checks ownership, hold, fee and balance, deducts and confirms in one transaction. A repeat
+  /// call returns `already_paid` and deducts nothing.
+  Future<({String status, int balancePiasters})> payWithBalance(String bookingId) async {
+    final r = await _call('payWithBalanceFn', {'bookingId': bookingId});
+    return (status: r['status'] as String, balancePiasters: (r['balancePiasters'] as num).toInt());
+  }
+
   /// FR-041, FR-045: the patient (or a receptionist of the branch) chooses payment at the clinic.
   Future<void> choosePayAtClinic(String bookingId) =>
       _call('choosePayAtClinic', {'bookingId': bookingId});

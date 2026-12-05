@@ -1,10 +1,10 @@
 # Server-side operations required for Phase 2
 
 **Implementation status (see `functions/README.md`):** operations 1 to 7, 9 (no-show and rejoin),
-10, 11 (verification and server events) and 13 are implemented in `functions/` and covered by 55
-tests that were run. Not implemented: operation 8 (invoices and subscriptions), paying with the
-account balance (FR-053), the late-patient prompt notification (FR-085, needs push/SMS clients),
-and a concrete payment gateway. The Flutter calls to the functions are wired (see `functions/README.md`, "Flutter clients"); they are not compiled or run. `functions/src/index.ts` and
+10, 11 (verification and server events) and 13 are implemented in `functions/`, plus paying with the
+balance (FR-053, `payWithBalanceFn`); 68 tests were run. Not implemented: operation 8 (subscriptions
+and invoice creation: FR-117 to FR-121 lack decisions, see `functions/README.md`), the late-patient
+prompt notification (FR-085, no push/SMS provider), and a concrete payment gateway. The Flutter calls to the functions are wired (see `functions/README.md`, "Flutter clients"); they are not compiled or run. `functions/src/index.ts` and
 the Firestore rules changes were not compiled or run.
 
 `firestore.rules` deliberately does not let a client do the operations below. Trusted code

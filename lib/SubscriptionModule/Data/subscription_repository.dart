@@ -20,6 +20,7 @@ class Subscription {
       );
 }
 
+/// Read-only: `subscriptions` is written by an administrator or trusted server code, not by the doctor.
 class SubscriptionRepository {
   SubscriptionRepository([FirebaseFirestore? db])
       : _subs = (db ?? FirebaseFirestore.instance).collection('subscriptions');
@@ -30,6 +31,4 @@ class SubscriptionRepository {
     final data = (await _subs.doc(doctorId).get()).data();
     return data == null ? null : Subscription.fromMap(data);
   }
-
-  Future<void> save(Subscription s) => _subs.doc(s.doctorId).set(s.toMap());
 }

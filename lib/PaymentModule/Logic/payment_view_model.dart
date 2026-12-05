@@ -16,10 +16,19 @@ class PaymentViewModel extends ChangeNotifier {
   bool recorded = false;
   PaymentStatus? status;
 
+  /// Balance after a successful FR-053 payment, as returned by the server.
+  int? balancePiasters;
+
   /// FR-038 / FR-044: asks the server for a checkout session. A repeat call after a failed
   /// payment starts a new attempt on the server.
   Future<void> pay(String bookingId) => _run(() async {
         checkoutUrl = (await _service.startOnlinePayment(bookingId)).checkoutUrl;
+      });
+
+  /// FR-053. The UI shows the server's result; nothing is deducted locally.
+  Future<void> payWithBalance(String bookingId) => _run(() async {
+        balancePiasters = await _service.payWithBalance(bookingId);
+        status = await _service.statusOf(bookingId);
       });
 
   /// Re-reads the payment the server wrote (after the patient returns from checkout).

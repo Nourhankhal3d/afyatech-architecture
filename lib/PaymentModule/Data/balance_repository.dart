@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 /// Read-only: the balance is credited by `onBookingCancelled` on the server. Amounts are integer
-/// piasters. Paying with the balance (FR-053) has no backend function yet, so it is not offered.
+/// piasters. Paying with the balance goes through `payWithBalanceFn` (FR-053).
 class BalanceRepository {
   BalanceRepository([FirebaseFirestore? db]) : _db = db ?? FirebaseFirestore.instance;
 
@@ -11,4 +11,10 @@ class BalanceRepository {
 
   Future<int> get(String patientId) async =>
       ((await _balances.doc(patientId).get()).data()?['amountPiasters'] as num?)?.toInt() ?? 0;
+
+  /// FR-052: live balance for the patient's own screen.
+  Stream<int> watch(String patientId) => _balances
+      .doc(patientId)
+      .snapshots()
+      .map((d) => (d.data()?['amountPiasters'] as num?)?.toInt() ?? 0);
 }

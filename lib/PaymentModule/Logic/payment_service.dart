@@ -19,6 +19,10 @@ class PaymentService {
   Future<({String reference, Uri checkoutUrl})> startOnlinePayment(String bookingId) =>
       _backend.startPayment(bookingId);
 
+  /// FR-053: the server deducts the balance and confirms the booking; returns the new balance.
+  Future<int> payWithBalance(String bookingId) async =>
+      (await _backend.payWithBalance(bookingId)).balancePiasters;
+
   /// FR-040: a receptionist of the booking's branch records the payment taken at the clinic.
   Future<void> recordClinicPayment(String bookingId) => _backend.recordClinicPayment(bookingId);
 
