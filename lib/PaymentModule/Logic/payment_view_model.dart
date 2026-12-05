@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:afyatech_architecture/PaymentModule/External/backend_failure.dart';
 import 'package:afyatech_architecture/PaymentModule/Logic/payment_service.dart';
 
 class PaymentViewModel extends ChangeNotifier {
@@ -8,30 +9,41 @@ class PaymentViewModel extends ChangeNotifier {
   final PaymentService _service;
 
   Uri? checkoutUrl;
+
+  /// Stable error key (see [BackendFailure.errorKey]) or null.
   String? error;
   bool busy = false;
-  int _attempt = 0;
+  bool recorded = false;
+  PaymentStatus? status;
 
-  Future<void> pay({
-    required String bookingId,
-    required String doctorId,
-    required String branchId,
-    required int amountPiasters,
-  }) async {
+  /// FR-038 / FR-044: asks the server for a checkout session. A repeat call after a failed
+  /// payment starts a new attempt on the server.
+  Future<void> pay(String bookingId) => _run(() async {
+        checkoutUrl = (await _service.startOnlinePayment(bookingId)).checkoutUrl;
+      });
+
+  /// Re-reads the payment the server wrote (after the patient returns from checkout).
+  Future<void> refresh(String bookingId) => _run(() async {
+        status = await _service.statusOf(bookingId);
+      });
+
+  /// FR-040: receptionist records a clinic payment.
+  Future<void> recordClinicPayment(String bookingId) => _run(() async {
+        await _service.recordClinicPayment(bookingId);
+        recorded = true;
+        status = await _service.statusOf(bookingId);
+      });
+
+  Future<void> _run(Future<void> Function() action) async {
     busy = true;
     error = null;
     notifyListeners();
     try {
-      final session = await _service.startOnlinePayment(
-        bookingId: bookingId,
-        doctorId: doctorId,
-        branchId: branchId,
-        amountPiasters: amountPiasters,
-        attempt: ++_attempt,
-      );
-      checkoutUrl = session.checkoutUrl;
-    } catch (e) {
-      error = e.toString();
+      await action();
+    } on BackendFailure catch (e) {
+      error = e.errorKey;
+    } catch (_) {
+      error = BackendFailureKind.unknown.name;
     } finally {
       busy = false;
       notifyListeners();

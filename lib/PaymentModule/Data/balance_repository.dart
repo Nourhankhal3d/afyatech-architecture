@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-/// Amounts are integer piasters to avoid floating point errors.
+/// Read-only: the balance is credited by `onBookingCancelled` on the server. Amounts are integer
+/// piasters. Paying with the balance (FR-053) has no backend function yet, so it is not offered.
 class BalanceRepository {
   BalanceRepository([FirebaseFirestore? db]) : _db = db ?? FirebaseFirestore.instance;
 
@@ -10,20 +11,4 @@ class BalanceRepository {
 
   Future<int> get(String patientId) async =>
       ((await _balances.doc(patientId).get()).data()?['amountPiasters'] as num?)?.toInt() ?? 0;
-
-  Future<void> credit(String patientId, int amountPiasters) => _balances.doc(patientId).set({
-        'amountPiasters': FieldValue.increment(amountPiasters),
-        'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-
-  /// FR-053: pay with the balance. Fails when the balance is too low.
-  Future<void> debit(String patientId, int amountPiasters) => _db.runTransaction((tx) async {
-        final ref = _balances.doc(patientId);
-        final current = ((await tx.get(ref)).data()?['amountPiasters'] as num?)?.toInt() ?? 0;
-        if (current < amountPiasters) throw StateError('Insufficient balance');
-        tx.set(ref, {
-          'amountPiasters': current - amountPiasters,
-          'updatedAt': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
-      });
 }

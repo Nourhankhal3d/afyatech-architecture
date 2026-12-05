@@ -1,4 +1,4 @@
-import 'package:afyatech_architecture/ReportingModule/Data/report_repository.dart';
+import 'package:afyatech_architecture/PaymentModule/External/backend_functions_client.dart';
 
 class DailyReport {
   const DailyReport({
@@ -15,32 +15,22 @@ class DailyReport {
 }
 
 class ReportService {
-  ReportService(this._repo);
+  ReportService(this._backend);
 
-  final ReportRepository _repo;
+  final BackendFunctionsClient _backend;
 
-  /// FR-112 to FR-116. [permittedBranchIds] are the branches of the doctor's own clinics or the
-  /// receptionist's workplace; asking for any other branch is refused.
-  ///
-  /// A doctor must pass his or her own [doctorId] (FR-115): the figures then cover that doctor's
-  /// own bookings, queue entries and payments only. This is also what the Security Rules allow a
-  /// doctor to query. A receptionist or an administrator leaves it null.
-  Future<DailyReport> dailyReport({
-    required DateTime day,
-    required List<String> permittedBranchIds,
-    List<String>? requestedBranchIds,
-    String? doctorId,
-  }) async {
-    final branches = requestedBranchIds ?? permittedBranchIds;
-    if (branches.isEmpty || branches.any((b) => !permittedBranchIds.contains(b))) {
-      throw StateError('Report requested for a branch outside the permitted scope');
-    }
-    final bookings = await _repo.countForDay(
-        collection: 'bookings', dateField: 'slotStart', branchIds: branches, day: day, doctorId: doctorId);
-    final attendance = await _repo.countForDay(
-        collection: 'queue_entries', dateField: 'checkedInAt', branchIds: branches, day: day, status: 'done', doctorId: doctorId);
-    final payments = await _repo.countForDay(
-        collection: 'payments', dateField: 'paidAt', branchIds: branches, day: day, status: 'paid', doctorId: doctorId);
-    return DailyReport(day: day, bookings: bookings, attendance: attendance, payments: payments);
+  /// FR-112 to FR-116. The server (`getDailyReport`) decides which branches the caller may see
+  /// and, for a doctor, limits the figures to his or her own records (FR-115); a branch outside
+  /// the caller's scope is refused with `permission-denied`. Nothing is counted in the client.
+  Future<DailyReport> dailyReport({required DateTime day, required List<String> branchIds}) async {
+    final r = await _backend.dailyReport(
+      _isoDay(day),
+      branchIds,
+      utcOffsetMinutes: day.timeZoneOffset.inMinutes,
+    );
+    return DailyReport(day: day, bookings: r.bookings, attendance: r.attendance, payments: r.payments);
   }
+
+  static String _isoDay(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 }

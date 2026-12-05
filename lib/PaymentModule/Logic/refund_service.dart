@@ -1,19 +1,14 @@
-import 'package:afyatech_architecture/PaymentModule/Data/balance_repository.dart';
 import 'package:afyatech_architecture/PaymentModule/Data/payment_repository.dart';
-import 'package:afyatech_architecture/PaymentModule/External/payment_adapter.dart';
+import 'package:afyatech_architecture/PaymentModule/External/backend_functions_client.dart';
 
-/// Whether a cancellation is eligible is decided by the caller with CancellationPolicy
-/// (BookingModule), so PaymentModule has no dependency on BookingModule.
+/// Whether a cancellation is eligible, the balance credit and the gateway refund are decided on
+/// the server (`onBookingCancelled`, `processRefundFn`). The client only files a request and, for
+/// an administrator, asks the server to process it.
 class RefundService {
-  RefundService(this._balances, this._payments, this._adapter);
+  RefundService(this._payments, this._backend);
 
-  final BalanceRepository _balances;
   final PaymentRepository _payments;
-  final PaymentAdapter _adapter;
-
-  /// FR-050 and FR-051: credit an eligible online fee to the patient's balance.
-  Future<void> creditToBalance(String patientId, int amountPiasters) =>
-      _balances.credit(patientId, amountPiasters);
+  final BackendFunctionsClient _backend;
 
   /// FR-054: the patient asks for a refund to the original payment method. The Security Rules
   /// require [refundId] to equal [paymentId] (one request per payment) and the payment to belong
@@ -24,26 +19,14 @@ class RefundService {
     required String patientId,
     required int amountPiasters,
   }) =>
-      _payments.saveRefundRequest(refundId, {
+      _payments.createRefundRequest(refundId, {
         'paymentId': paymentId,
         'patientId': patientId,
         'amountPiasters': amountPiasters,
         'status': 'pending',
       });
 
-  /// FR-055: an administrator processes the request through the gateway adapter.
-  Future<void> processRefund(String refundId) async {
-    final request = await _payments.getRefundRequest(refundId);
-    if (request == null) throw StateError('Refund request $refundId not found');
-    if (request['status'] != 'pending') return;
-    final payment = await _payments.get(request['paymentId'] as String);
-    final reference = payment?['reference'] as String?;
-    if (reference == null) throw StateError('Payment has no gateway reference');
-    await _adapter.refund(
-      paymentReference: reference,
-      amountPiasters: (request['amountPiasters'] as num).toInt(),
-      idempotencyKey: 'refund-$refundId',
-    );
-    await _payments.saveRefundRequest(refundId, {'status': 'processed'});
-  }
+  /// FR-055: administrators only; the server checks the role, calls the gateway and marks the
+  /// request processed. Fails with `failed-precondition` until a payment gateway is configured.
+  Future<void> processRefund(String refundId) => _backend.processRefund(refundId);
 }

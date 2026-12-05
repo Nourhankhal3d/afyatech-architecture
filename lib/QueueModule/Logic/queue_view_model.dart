@@ -5,17 +5,23 @@ import 'package:flutter/foundation.dart';
 import 'package:afyatech_architecture/MedicalFileModule/Logic/medical_file_service.dart';
 import 'package:afyatech_architecture/MedicalFileModule/Logic/visit_service.dart';
 import 'package:afyatech_architecture/NotificationModule/Logic/notification_service.dart';
+import 'package:afyatech_architecture/PaymentModule/External/backend_failure.dart';
+import 'package:afyatech_architecture/PaymentModule/External/backend_functions_client.dart';
 import 'package:afyatech_architecture/QueueModule/Data/queue_entry_model.dart';
 import 'package:afyatech_architecture/QueueModule/Data/queue_repository.dart';
 import 'package:afyatech_architecture/QueueModule/Logic/queue_service.dart';
 
 class QueueViewModel extends ChangeNotifier {
-  QueueViewModel(this._repo, this._service, this._notifications, this._files);
+  QueueViewModel(this._repo, this._service, this._notifications, this._files, this._backend);
 
   final QueueRepository _repo;
   final QueueService _service;
   final NotificationService _notifications;
   final MedicalFileService _files;
+  final BackendFunctionsClient _backend;
+
+  String? error;
+  bool busy = false;
 
   List<QueueEntryModel> entries = const [];
   StreamSubscription<List<QueueEntryModel>>? _sub;
@@ -55,6 +61,25 @@ class QueueViewModel extends ChangeNotifier {
       body: 'The doctor is ready to see you.',
       critical: true,
     );
+  }
+
+  /// FR-086 to FR-088: a receptionist returns a late patient to the queue. The server checks the
+  /// role and branch, and writes the new status and `checkedInAt`; the list refreshes from the
+  /// queue stream. [presentAtClinic] is the receptionist's own check.
+  Future<void> rejoinLate(String entryId, {required bool presentAtClinic}) async {
+    busy = true;
+    error = null;
+    notifyListeners();
+    try {
+      await _backend.rejoinLatePatient(entryId, presentAtClinic: presentAtClinic);
+    } on BackendFailure catch (e) {
+      error = e.errorKey;
+    } catch (_) {
+      error = BackendFailureKind.unknown.name;
+    } finally {
+      busy = false;
+      notifyListeners();
+    }
   }
 
   @override

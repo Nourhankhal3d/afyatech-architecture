@@ -56,12 +56,33 @@ To build and deploy later: `npm install`, `npm run build` (needs `typescript`), 
 the Firebase CLI after reviewing everything above. Set the secret first:
 `firebase functions:secrets:set PAYMENT_WEBHOOK_SECRET`.
 
-## Flutter clients
+## Flutter clients (integrated, not compiled)
 
-These Dart methods can no longer work from a client and must call the matching function instead
-(through `lib/PaymentModule/External/backend_functions_client.dart`, a new typed client over the `cloud_functions` package, now in `pubspec.yaml`; it is not compiled and the services below are **not yet rewired to it**):
-`BookingService.confirmAfterVerifiedPayment` / `confirmPayAtClinic` (use `choosePayAtClinic`),
-`PaymentService.startOnlinePayment` (`startPayment`), `PaymentService.recordClinicPayment`
-(`recordClinicPaymentFn`), `BookingService.releaseExpiredHolds` / `release` (scheduler),
-`RefundService.creditToBalance` and refund processing (`processRefundFn`, trigger),
-`SubscriptionService.onPaymentConfirmed` and invoices (not implemented yet).
+All client calls go through `lib/PaymentModule/External/backend_functions_client.dart`
+(`cloud_functions`, region `europe-west1`). Callable errors, including `unauthenticated`, are
+thrown as `BackendFailure` (`backend_failure.dart`); view models expose a stable `error` key.
+
+| Flutter call | Backend function | Notes |
+|---|---|---|
+| `PaymentService.startOnlinePayment(bookingId)` / `PaymentViewModel.pay` | `startPayment` | no amount sent; fails with `gateway_not_configured` until a gateway exists |
+| `BookingService.confirmPayAtClinic` / `BookingViewModel.payAtClinic` | `choosePayAtClinic` | |
+| `BookingService.createReceptionBooking` | hold (client write allowed by rules) then `choosePayAtClinic` | if the call fails the hold expires on the server |
+| `PaymentService.recordClinicPayment` / `PaymentViewModel.recordClinicPayment` | `recordClinicPaymentFn` | |
+| `RefundService.processRefund` / `RefundViewModel.process` | `processRefundFn` | admin only; needs a gateway |
+| `QueueViewModel.rejoinLate` | `rejoinLate` | |
+| `StaffProvisioningService.provisionReceptionist` | `provisionReceptionistFn` | admin only |
+| `ReportService.dailyReport` | `getDailyReport` | counting moved to the server; `ReportRepository` deleted |
+
+Removed with no fallback: `BookingRepository.confirm/release/findExpiredHolds`,
+`BookingService.confirmAfterVerifiedPayment/releaseHold/releaseExpiredHolds`,
+`PaymentService.handleCallback` (the webhook is `paymentWebhook`), all `payments` writes,
+`RefundService.creditToBalance`, `BalanceRepository.credit/debit`.
+
+Still client writes, because the rules allow them and the server reacts: hold a slot, cancel own
+booking (`onBookingCancelled` credits/refunds), check-in, queue call, doctor grant, visit
+completion (`onVisitUpdated` revokes the grant), refund request, own `open_medical_file` audit.
+
+Not integrated (no backend function exists, none invented): paying with the balance (FR-053),
+invoices and subscriptions (FR-117 to FR-122), the late-patient prompt notification (FR-085).
+`payment_adapter.dart` and `webhook_receiver.dart` remain as the port and signature check from
+the architecture; no Flutter flow uses them (the server has its own copy).

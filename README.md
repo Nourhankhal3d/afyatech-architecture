@@ -194,7 +194,7 @@ Four files of the code tree already exist by name in the old repository and are 
 
 ## Status and limits
 
-- Written without a Dart or Flutter SDK. It has not been compiled, analyzed or run; start with `flutter pub get`, `flutter analyze`, `flutter test`.
+- Written without a Dart or Flutter SDK. It has not been compiled, analyzed or run; start with `flutter pub get`, `flutter analyze`, `flutter test`. Booking, payment, refund, queue-rejoin, report and receptionist-provisioning services now call the Cloud Functions (`functions/README.md`).
 - `firestore.rules` was tightened in the security phase, but its tests (`rules-test/`) have not been run yet; run them on the Firebase Emulator first (`rules-test/README.md`). Roles are compared in lowercase, so the old app's `"Patient"` keeps working without a data migration.
 - No concrete payment, push, SMS, maps or monitoring client is included: Figure 6 lists only the ports (`PaymentAdapter`, `PushClient`, `SMSClient`, `MapsClient`, `CloudMonitoringClient`). A gateway is one class that implements `PaymentAdapter`.
 - Not covered because the documents give them no file: Access Control / RBAC as a class, Local Cache and Pending Actions, Cloud Tasks scheduling of `releaseExpiredHolds`, two-factor authentication, backups.

@@ -4,7 +4,7 @@
 10, 11 (verification and server events) and 13 are implemented in `functions/` and covered by 55
 tests that were run. Not implemented: operation 8 (invoices and subscriptions), paying with the
 account balance (FR-053), the late-patient prompt notification (FR-085, needs push/SMS clients),
-a concrete payment gateway, and the Flutter calls to the functions. `functions/src/index.ts` and
+and a concrete payment gateway. The Flutter calls to the functions are wired (see `functions/README.md`, "Flutter clients"); they are not compiled or run. `functions/src/index.ts` and
 the Firestore rules changes were not compiled or run.
 
 `firestore.rules` deliberately does not let a client do the operations below. Trusted code

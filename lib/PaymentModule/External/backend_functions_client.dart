@@ -1,13 +1,13 @@
 import 'package:cloud_functions/cloud_functions.dart';
 
+import 'package:afyatech_architecture/PaymentModule/External/backend_failure.dart';
+
 /// Calls the trusted backend (functions/src/index.ts, Phase 2) for the operations the Security
 /// Rules do not let a client do: confirming a booking, recording or starting a payment, refunds,
 /// late-patient rejoin and the scoped daily report. No secret or privileged logic lives here; the
 /// caller's identity and role are taken from Firebase Auth on the server.
 ///
-/// Not yet used by the services: `BookingService`, `PaymentService` and `RefundService` still
-/// contain the older client-side versions of these operations, which the rules now refuse. Moving
-/// them onto this client is the remaining Flutter integration (see functions/README.md).
+/// Every failure is thrown as a [BackendFailure] (callable errors, including unauthenticated).
 /// Not compiled: written without a Flutter SDK.
 class BackendFunctionsClient {
   BackendFunctionsClient([FirebaseFunctions? functions])
@@ -19,8 +19,12 @@ class BackendFunctionsClient {
   final FirebaseFunctions _functions;
 
   Future<Map<String, dynamic>> _call(String name, Map<String, Object?> data) async {
-    final result = await _functions.httpsCallable(name).call<Map<Object?, Object?>>(data);
-    return Map<String, dynamic>.from(result.data);
+    try {
+      final result = await _functions.httpsCallable(name).call<Map<Object?, Object?>>(data);
+      return Map<String, dynamic>.from(result.data);
+    } on FirebaseFunctionsException catch (e) {
+      throw BackendFailure.fromCode(e.code, e.message);
+    }
   }
 
   /// FR-038, FR-044. The amount is the doctor's fee, decided by the server.

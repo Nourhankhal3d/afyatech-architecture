@@ -7,8 +7,9 @@ class SlotTakenException implements Exception {
   String toString() => 'SlotTakenException: the slot is no longer free';
 }
 
-/// Every state change is one Firestore transaction on the booking and its slot,
-/// so two patients cannot hold the same slot (REL-1).
+/// Holding and cancelling are one Firestore transaction on the booking and its slot, so two
+/// patients cannot hold the same slot (REL-1). Confirming and expiring are server-only (Cloud
+/// Functions), so they are not here.
 class BookingRepository {
   BookingRepository([FirebaseFirestore? db]) : _db = db ?? FirebaseFirestore.instance;
 
@@ -28,22 +29,6 @@ class BookingRepository {
         tx.set(_bookings.doc(b.id), {...b.toMap(), 'heldAt': FieldValue.serverTimestamp()});
       });
 
-  /// paymentPending -> confirmed. Repeating the call is harmless.
-  Future<void> confirm(String bookingId) => _db.runTransaction((tx) async {
-        final ref = _bookings.doc(bookingId);
-        final data = (await tx.get(ref)).data();
-        final status = data?['status'];
-        if (status == BookingStatus.confirmed.name) return;
-        if (status != BookingStatus.paymentPending.name) {
-          throw StateError('Booking $bookingId is $status and cannot be confirmed');
-        }
-        tx.update(ref, {'status': BookingStatus.confirmed.name});
-        tx.update(_slots.doc(data!['slotId'] as String), {'status': 'booked'});
-      });
-
-  /// paymentPending -> expired and the slot is freed. Ignored in any other state.
-  Future<void> release(String bookingId) => _end(bookingId, BookingStatus.expired, {BookingStatus.paymentPending});
-
   /// paymentPending | confirmed -> cancelled and the slot is freed (FR-046, FR-048).
   Future<void> cancel(String bookingId) =>
       _end(bookingId, BookingStatus.cancelled, {BookingStatus.paymentPending, BookingStatus.confirmed});
@@ -59,14 +44,4 @@ class BookingRepository {
           'bookingId': FieldValue.delete(),
         });
       });
-
-  /// Bookings still paymentPending whose hold started at or before [heldBefore] (server time),
-  /// that is `now - holdDuration`. Needs the (status, heldAt) index in firestore.indexes.json.
-  Future<List<Booking>> findExpiredHolds(DateTime heldBefore) async {
-    final snap = await _bookings
-        .where('status', isEqualTo: BookingStatus.paymentPending.name)
-        .where('heldAt', isLessThanOrEqualTo: Timestamp.fromDate(heldBefore))
-        .get();
-    return [for (final d in snap.docs) Booking.fromMap(d.id, d.data())];
-  }
 }
