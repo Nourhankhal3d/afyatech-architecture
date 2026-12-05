@@ -56,4 +56,11 @@ class BookingRepository {
       .doc(bookingId)
       .snapshots()
       .map((d) => d.data() == null ? null : Booking.fromMap(d.id, d.data()!));
+
+  /// A receptionist's list of one branch's bookings. The rules require the query to be limited
+  /// to a branch the receptionist works at.
+  Stream<List<Booking>> watchForBranch(String branchId) => _bookings
+      .where('branchId', isEqualTo: branchId)
+      .snapshots()
+      .map((s) => [for (final d in s.docs) Booking.fromMap(d.id, d.data())]);
 }

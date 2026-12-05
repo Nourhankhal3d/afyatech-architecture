@@ -8,6 +8,33 @@ Classes: A fully implemented and functional · B UI implemented, backend integra
 unverified · C skeleton or not built · D required screen that is missing · E partial · X blocked
 (honest message screen, nothing to show without a decision or provider).
 
+## Audit of the Phase 3 changes (second pass)
+
+Method: `git diff 21705e7 HEAD` (Phase 3 start vs after the first Phase 3 commit), file-by-file
+line counts, and a check of every constructor and method that the new screens call against the
+existing source.
+
+- **Before Phase 3:** 18 screen files, each a 15-line skeleton with a title (`git show 21705e7:<file>`),
+  plus four finished widgets (intake, diagnosis and prescription forms, travel-time widget). No route,
+  theme, `main.dart` or shared widget existed. So no working screen was replaced: the first Phase 3 commit
+  rewrote 16 skeletons and added 17 new files under `lib/` (screens, view models, app shell). The
+  57 changed files also include docs, rules, tests, indexes and repositories.
+- **Duplicates:** none by name or purpose. Overlaps that are intentional: `LiveDashboardScreen` serves the
+  doctor and the receptionist (one file, role-dependent actions); `QueueViewModel` (staff) and
+  `PatientQueueViewModel` (patient) use the same repository with different actions; `BranchChooser`
+  and the branch dropdown in the schedule editor both read `branches` (one lists to navigate,
+  one selects a value). The separate patient app (`MariamAbumajd/AfyaTech`) implements many patient
+  screens on another backend; it is a different codebase and was not touched or copied.
+- **Defect found and fixed (logic):** the queue screen offered "Record payment" for queue entries, but an
+  entry exists only after check-in, which itself needs the payment. The receptionist could never record
+  a clinic payment before check-in. Fixed with `BranchBookingsScreen` (confirmed bookings of the day,
+  record payment, then check in) and `BranchBookingsViewModel`; the button was removed from the queue.
+- **Skeleton screens made honest:** `reception_booking_screen.dart` and `qr_scanner_screen.dart` now
+  state why they are not built (they are not linked from any screen).
+- **Verified against the source:** all constructors and methods called by the new code
+  (`NotificationService`, `VisitService.start`, `MedicalFileViewModel.load`, `BookingViewModel`, repository
+  streams) match their definitions. This is a reading check, not a compile.
+
 ## What the repository had at the start of Phase 3
 
 No `main.dart`, routing, theme, localization or shared widgets; 18 one-title skeleton screens and
@@ -34,14 +61,15 @@ invented beyond a role-based home router.
 | Notifications | patient | NotificationModule/UI/notification_center_screen.dart | X | none | no per-user notification collection and no push/SMS provider |
 | Doctor home | doctor | ClinicModule/UI/doctor_home_screen.dart (new) | B | verification status | profile/settings, patient details |
 | Schedule editor | doctor | ClinicModule/UI/schedule_editor_screen.dart | B | `ScheduleService`, `branches` | edit/delete existing slots |
-| Live queue | doctor, receptionist | QueueModule/UI/live_dashboard_screen.dart | B | queue streams, call next, payment record, rejoin, late, priority | no-show is the server job only |
+| Live queue | doctor, receptionist | QueueModule/UI/live_dashboard_screen.dart | B | queue streams, call next, rejoin, late, priority | no-show is the server job only |
 | Visit | doctor | MedicalFileModule/UI/visit_screen.dart (new) | B | `VisitService`, diagnosis/prescription forms | |
 | Daily report | doctor, receptionist, admin | ReportingModule/UI/daily_report_screen.dart | B | `getDailyReport` | |
 | Subscription | doctor | SubscriptionModule/UI/subscription_screen.dart | E | `subscriptions` (read) | paying (FR-121): fee, flow and gateway undecided |
 | Invoices | doctor | SubscriptionModule/UI/invoices_screen.dart | B | `invoices` (read) | invoices are created by nothing yet |
 | Reception home | receptionist | BookingModule/UI/reception_home_screen.dart (new) | B | `users.branchIds` | |
-| Reception booking | receptionist | BookingModule/UI/reception_booking_screen.dart | C | `BookingService.createReceptionBooking` exists | patient lookup: staff cannot read `users`; needs a decision/rule |
-| QR scanner | patient/receptionist | QueueModule/UI/qr_scanner_screen.dart | C | | camera/QR package and the QR payload format are undecided |
+| Today's bookings (payment, check-in) | receptionist | BookingModule/UI/branch_bookings_screen.dart (new, second pass) | B | bookings by branch, `recordClinicPaymentFn`, `CheckInService` | lookup, create |
+| Reception booking | receptionist | BookingModule/UI/reception_booking_screen.dart | blocked (message screen) | `BookingService.createReceptionBooking` exists | patient lookup: staff cannot read `users`; needs a decision/rule |
+| QR scanner | patient/receptionist | QueueModule/UI/qr_scanner_screen.dart | blocked (message screen) | | camera/QR package and the QR payload format are undecided |
 | Admin console | admin | AuditModule/UI/admin_console_screen.dart | B | | user management, financial, subscription and invoice management |
 | Verification queue | admin | IdentityModule/UI/verification_queue_screen.dart | B | `VerificationService` | |
 | Add receptionist | admin | IdentityModule/UI/provision_receptionist_screen.dart (new) | B | `provisionReceptionistFn` | |
@@ -50,8 +78,7 @@ invented beyond a role-based home router.
 | Audit log | admin | AuditModule/UI/audit_log_screen.dart | B | `audit_logs` | filters |
 | Monitoring | admin | AuditModule/UI/monitoring_screen.dart | X | none | no Cloud Monitoring integration |
 
-Totals: 29 screens (18 original files + 11 new), 0 class A, 22 class B, 3 class E, 2 class C,
-2 class X. Helper: `app/branch_chooser.dart`. Widgets kept as they were: intake, diagnosis,
+Totals: 30 rows (the 18 original files, the role router and 11 new screens), 0 class A, 23 class B, 3 class E, 4 message-only screens (reception booking, QR scanner, notification center, monitoring), 0 plain skeletons. Helper: `app/branch_chooser.dart`. Widgets kept as they were: intake, diagnosis,
 prescription forms, `travel_time_widget.dart` (ETA needs a `MapsClient`, none exists).
 
 ## Required screens not built (class D) and why

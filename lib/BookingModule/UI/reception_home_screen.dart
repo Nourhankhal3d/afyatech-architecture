@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:afyatech_architecture/BookingModule/UI/branch_bookings_screen.dart';
 import 'package:afyatech_architecture/QueueModule/UI/live_dashboard_screen.dart';
 import 'package:afyatech_architecture/ReportingModule/UI/daily_report_screen.dart';
 import 'package:afyatech_architecture/app/app_colors.dart';
@@ -24,7 +25,9 @@ class ReceptionHomeScreen extends StatelessWidget {
       body: session.branchIds.isEmpty
           ? const StateView.empty('No branch is assigned to your account. Contact an administrator.')
           : ListView(padding: const EdgeInsets.all(16), children: [
-              _tile('Queue and payments', Icons.people, AppColors.pastelBlue,
+              _tile('Today\'s bookings: payment and check-in', Icons.how_to_reg, AppColors.pastelGreen,
+                  () => open(BranchChooser(title: 'Choose a branch', onlyIds: session.branchIds, builder: (b) => BranchBookingsScreen(session: session, branchId: b)))),
+              _tile('Queue', Icons.people, AppColors.pastelBlue,
                   () => open(BranchChooser(title: 'Choose a branch', onlyIds: session.branchIds, builder: (b) => LiveDashboardScreen(session: session, branchId: b)))),
               _tile('Daily report', Icons.bar_chart, AppColors.pastelGreen, () => open(DailyReportScreen(session: session))),
             ]),

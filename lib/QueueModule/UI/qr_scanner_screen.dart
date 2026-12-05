@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 
-/// Receptionist scans the patient QR card (FR-095 to FR-097).
-/// Skeleton: layout and data binding still to be built.
-class QRScannerScreen extends StatelessWidget {
-  const QRScannerScreen({super.key});
+import 'package:afyatech_architecture/app/widgets.dart';
+
+/// QR check-in. Not built: it needs a camera/QR package and a decision on what the QR code
+/// contains and who shows it; no requirement fixes either. Check-in works through the queue
+/// screen (patient) and BranchBookingsScreen (receptionist). Not linked from any screen.
+class QrScannerScreen extends StatelessWidget {
+  const QrScannerScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('QRScannerScreen')),
-      body: const Center(child: Text('QRScannerScreen')),
-    );
-  }
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Scan QR code')),
+        body: const StateView.empty('QR check-in is not available yet.'),
+      );
 }

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:afyatech_architecture/MedicalFileModule/UI/medical_file_screen.dart';
 import 'package:afyatech_architecture/MedicalFileModule/UI/visit_screen.dart';
-import 'package:afyatech_architecture/PaymentModule/Logic/payment_view_model.dart';
 import 'package:afyatech_architecture/QueueModule/Data/queue_entry_model.dart';
 import 'package:afyatech_architecture/QueueModule/Logic/queue_view_model.dart';
 import 'package:afyatech_architecture/app/app_dependencies.dart';
@@ -11,7 +10,8 @@ import 'package:afyatech_architecture/app/widgets.dart';
 
 /// Live queue for staff (FR-065, FR-081, FR-082 to FR-089).
 /// Doctor: one queue (`<doctorId>_<branchId>`), call next, open the file, start the visit.
-/// Receptionist: every queue of a branch, record clinic payment, mark late, priority, rejoin.
+/// Receptionist: every queue of a branch: mark late, priority, rejoin. Clinic payment and
+/// check-in happen before a patient is in the queue (see BranchBookingsScreen).
 class LiveDashboardScreen extends StatefulWidget {
   const LiveDashboardScreen({super.key, required this.session, required this.branchId});
 
@@ -24,7 +24,6 @@ class LiveDashboardScreen extends StatefulWidget {
 
 class _LiveDashboardScreenState extends State<LiveDashboardScreen> {
   QueueViewModel? _vm;
-  PaymentViewModel? _pay;
 
   bool get _isDoctor => widget.session.role == 'doctor';
 
@@ -34,7 +33,6 @@ class _LiveDashboardScreenState extends State<LiveDashboardScreen> {
     if (_vm != null) return;
     final d = AppScope.of(context);
     _vm = QueueViewModel(d.queue, d.queueService, d.notifications, d.medicalFiles, d.backend);
-    _pay = PaymentViewModel(d.paymentService);
     if (_isDoctor) {
       _vm!.listen('${widget.session.uid}_${widget.branchId}');
       _vm!.consume(d.visitService.visitCompleted);
@@ -51,7 +49,6 @@ class _LiveDashboardScreenState extends State<LiveDashboardScreen> {
   @override
   void dispose() {
     _vm?.dispose();
-    _pay?.dispose();
     super.dispose();
   }
 
@@ -91,11 +88,6 @@ class _LiveDashboardScreenState extends State<LiveDashboardScreen> {
     if (mounted) showSnack(context, _vm!.error == null ? 'Moved to the priority queue.' : errorText(_vm!.error!));
   }
 
-  Future<void> _recordPayment(QueueEntryModel e) async {
-    await _pay!.recordClinicPayment(e.id);
-    if (mounted) showSnack(context, _pay!.error == null ? 'Payment recorded.' : errorText(_pay!.error!));
-  }
-
   Widget _list(List<QueueEntryModel> all) {
     final vm = _vm!;
     final entries = [...all.where((e) => e.status != QueueEntryStatus.done && e.status != QueueEntryStatus.removed)]
@@ -119,7 +111,6 @@ class _LiveDashboardScreenState extends State<LiveDashboardScreen> {
                 ),
               ],
               if (!_isDoctor) ...[
-                TextButton(onPressed: () => _recordPayment(e), child: const Text('Record payment')),
                 if (e.status == QueueEntryStatus.waiting) TextButton(onPressed: () => vm.markLate(e), child: const Text('Mark late')),
                 if (e.status == QueueEntryStatus.waiting && e.queueType == QueueType.regular) TextButton(onPressed: () => _priority(e), child: const Text('Priority')),
                 if (e.status == QueueEntryStatus.late) TextButton(onPressed: () => _rejoin(e), child: const Text('Rejoin')),
@@ -146,10 +137,10 @@ class _LiveDashboardScreenState extends State<LiveDashboardScreen> {
             )
           : null,
       body: ListenableBuilder(
-        listenable: Listenable.merge([vm, _pay!]),
+        listenable: vm,
         builder: (context, _) {
           return Column(children: [
-            if (vm.busy || _pay!.busy) const LinearProgressIndicator(),
+            if (vm.busy) const LinearProgressIndicator(),
             if (vm.error != null) Padding(padding: const EdgeInsets.all(8), child: Text(errorText(vm.error!), style: const TextStyle(color: Colors.red))),
             Expanded(
               child: _isDoctor
