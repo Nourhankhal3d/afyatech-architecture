@@ -44,4 +44,16 @@ class BookingRepository {
           'bookingId': FieldValue.delete(),
         });
       });
+
+  /// The patient's own bookings (the rules allow a list query only for the caller's own).
+  Stream<List<Booking>> watchForPatient(String patientId) => _bookings
+      .where('patientId', isEqualTo: patientId)
+      .snapshots()
+      .map((s) => [for (final d in s.docs) Booking.fromMap(d.id, d.data())]);
+
+  /// Live view of one booking, so the UI shows the status the server wrote.
+  Stream<Booking?> watchOne(String bookingId) => _bookings
+      .doc(bookingId)
+      .snapshots()
+      .map((d) => d.data() == null ? null : Booking.fromMap(d.id, d.data()!));
 }

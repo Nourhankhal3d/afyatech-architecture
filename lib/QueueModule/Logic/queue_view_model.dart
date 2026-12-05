@@ -49,18 +49,50 @@ class QueueViewModel extends ChangeNotifier {
   Future<void> callNext({required String doctorId}) async {
     final entry = next;
     if (entry == null) return;
-    await _repo.callEntry(entry.id);
-    await _files.makeAvailableToDoctor(
-      doctorId: doctorId,
-      patientId: entry.patientId,
-      bookingId: entry.id,
-    );
-    await _notifications.send(
-      userId: entry.patientId,
-      title: 'Your turn',
-      body: 'The doctor is ready to see you.',
-      critical: true,
-    );
+    await _write(() async {
+      await _repo.callEntry(entry.id);
+      await _files.makeAvailableToDoctor(
+        doctorId: doctorId,
+        patientId: entry.patientId,
+        bookingId: entry.id,
+      );
+      // No push/SMS provider is configured yet, so this delivers nothing and returns false.
+      await _notifications.send(
+        userId: entry.patientId,
+        title: 'Your turn',
+        body: 'The doctor is ready to see you.',
+        critical: true,
+      );
+    });
+  }
+
+  /// FR-082: a receptionist marks a waiting patient late. The rules limit this to the branch.
+  Future<void> markLate(QueueEntryModel e) =>
+      _write(() => _repo.update(e.id, {'status': _service.markLate(e).status.name}));
+
+  /// FR-083, FR-084: priority queue, receptionist only, with a reason. The reason is validated
+  /// by QueueService; it is not stored (the data model has no field for it).
+  Future<void> moveToPriority(QueueEntryModel e, {required String reason, required String actorRole}) =>
+      _write(() => _repo.update(e.id, {'queueType': _service.moveToPriority(e, reason: reason, actorRole: actorRole).queueType.name}));
+
+  Future<void> _write(Future<void> Function() action) async {
+    busy = true;
+    error = null;
+    notifyListeners();
+    try {
+      await action();
+    } on BackendFailure catch (ex) {
+      error = ex.errorKey;
+    } on StateError {
+      error = 'failedPrecondition';
+    } on ArgumentError {
+      error = 'invalidArgument';
+    } catch (ex) {
+      error = ex.toString().contains('permission-denied') ? 'permissionDenied' : 'unknown';
+    } finally {
+      busy = false;
+      notifyListeners();
+    }
   }
 
   /// FR-086 to FR-088: a receptionist returns a late patient to the queue. The server checks the

@@ -192,6 +192,16 @@ Four files of the code tree already exist by name in the old repository and are 
 | `.github/workflows/ci.yml` | CI pipeline (TEST-1) |
 | `test/` | Unit tests for schedule splitting, queue rules, webhook signature, notification fallback, subscription status, cancellation policy, doctor verification, ETA fallback |
 
+## Phase 3 (frontend) progress
+
+Details and the full screen inventory: `docs/PHASE3_SCREEN_INVENTORY.md`.
+
+- **Built (unverified):** an app shell (`lib/main.dart`, `lib/app/`: theme with the AfyaTech colors, composition root, role router) and 25 of 29 screens for the four roles (22 complete, 3 partial), wired to the existing services, view models and Cloud Functions (booking, payment choice, balance payment, pay at clinic, refund request and processing, queue, check-in, visit, daily report, subscription/invoice reads, doctor verification, receptionist provisioning, branches, audit log).
+- **Not built:** 2 skeletons remain: reception booking (needs a patient lookup that the rules do not allow), QR scanner. Two screens (notification center, monitoring) only explain why they are empty (no provider). Profile/settings, user/financial/subscription management screens have no requirement or data model and were not invented.
+- **Not verified:** nothing in `lib/` has been compiled, analyzed or run (no Flutter SDK in the build environment); the Firestore rules and their emulator tests have not been run. The backend has 68 passing unit tests (`functions/test`).
+- **Needed to run the app:** platform folders and a Firebase project configuration (`google-services.json`, `GoogleService-Info.plist` or `flutterfire configure`), `flutter pub get`, a payment gateway for online payment and refunds, push/SMS providers.
+- **Known limitations:** English strings only (no localization/RTL setup in this repository); online payment shows the checkout URL as text (no `url_launcher`).
+
 ## Status and limits
 
 - Written without a Dart or Flutter SDK. It has not been compiled, analyzed or run; start with `flutter pub get`, `flutter analyze`, `flutter test`. Booking, payment, refund, queue-rejoin, report and receptionist-provisioning services now call the Cloud Functions (`functions/README.md`).

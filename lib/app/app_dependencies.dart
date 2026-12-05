@@ -1,0 +1,106 @@
+import 'package:flutter/widgets.dart';
+
+import 'package:afyatech_architecture/AuditModule/Data/audit_log_repository.dart';
+import 'package:afyatech_architecture/AuditModule/Logic/audit_service.dart';
+import 'package:afyatech_architecture/BookingModule/Data/booking_repository.dart';
+import 'package:afyatech_architecture/BookingModule/Logic/booking_service.dart';
+import 'package:afyatech_architecture/ClinicModule/Data/clinic_repository.dart';
+import 'package:afyatech_architecture/ClinicModule/Data/slot_repository.dart';
+import 'package:afyatech_architecture/ClinicModule/Logic/schedule_service.dart';
+import 'package:afyatech_architecture/IdentityModule/Data/doctor_repository.dart';
+import 'package:afyatech_architecture/IdentityModule/Data/user_repository.dart';
+import 'package:afyatech_architecture/IdentityModule/External/firebase_auth_client.dart';
+import 'package:afyatech_architecture/IdentityModule/Logic/staff_provisioning_service.dart';
+import 'package:afyatech_architecture/IdentityModule/Logic/verification_service.dart';
+import 'package:afyatech_architecture/MedicalFileModule/Data/medical_file_repository.dart';
+import 'package:afyatech_architecture/MedicalFileModule/Data/visit_repository.dart';
+import 'package:afyatech_architecture/MedicalFileModule/Logic/medical_file_service.dart';
+import 'package:afyatech_architecture/MedicalFileModule/Logic/visit_service.dart';
+import 'package:afyatech_architecture/NotificationModule/Logic/fallback_policy.dart';
+import 'package:afyatech_architecture/NotificationModule/Logic/notification_service.dart';
+import 'package:afyatech_architecture/PaymentModule/Data/balance_repository.dart';
+import 'package:afyatech_architecture/PaymentModule/Data/payment_repository.dart';
+import 'package:afyatech_architecture/PaymentModule/External/backend_functions_client.dart';
+import 'package:afyatech_architecture/PaymentModule/Logic/payment_service.dart';
+import 'package:afyatech_architecture/PaymentModule/Logic/refund_service.dart';
+import 'package:afyatech_architecture/QueueModule/Data/queue_repository.dart';
+import 'package:afyatech_architecture/QueueModule/Logic/check_in_service.dart';
+import 'package:afyatech_architecture/QueueModule/Logic/queue_service.dart';
+import 'package:afyatech_architecture/ReportingModule/Logic/report_service.dart';
+import 'package:afyatech_architecture/SubscriptionModule/Data/invoice_repository.dart';
+import 'package:afyatech_architecture/SubscriptionModule/Data/subscription_repository.dart';
+import 'package:afyatech_architecture/SubscriptionModule/Logic/subscription_service.dart';
+
+/// Composition root: the one place that builds repositories and services, so screens receive
+/// them instead of creating Firebase objects. Created in `main.dart` after Firebase starts.
+class AppDependencies {
+  AppDependencies() {
+    backend = BackendFunctionsClient();
+    bookings = BookingRepository();
+    slots = SlotRepository();
+    queue = QueueRepository();
+    payments = PaymentRepository();
+    visits = VisitRepository();
+    final files = MedicalFileRepository();
+    final audit = AuditService(auditLogs);
+    bookingService = BookingService(bookings, backend);
+    paymentService = PaymentService(backend, payments);
+    refundService = RefundService(payments, backend);
+    scheduleService = ScheduleService(slots);
+    reportService = ReportService(backend);
+    medicalFiles = MedicalFileService(files, audit);
+    visitService = VisitService(visits, paymentService.isPaid);
+    verification = VerificationService(doctors);
+    staff = StaffProvisioningService(backend);
+    checkIn = CheckInService(queue);
+    subscriptionService = SubscriptionService(subscriptions);
+    // No push or SMS provider exists yet, so there are no channels: send() delivers nothing and
+    // returns false. A provider is added by registering its sender here.
+    notifications = NotificationService(
+      policy: const FallbackPolicy(),
+      channels: const {},
+      log: ({required userId, required channel, required delivered, required attempt}) async {},
+    );
+  }
+
+  final auth = FirebaseAuthClient();
+  final users = UserRepository();
+  final doctors = DoctorRepository();
+  final clinics = ClinicRepository();
+  final balances = BalanceRepository();
+  final invoices = InvoiceRepository();
+  final subscriptions = SubscriptionRepository();
+  final auditLogs = AuditLogRepository();
+  final queueService = const QueueService();
+
+  late final BackendFunctionsClient backend;
+  late final BookingRepository bookings;
+  late final SlotRepository slots;
+  late final QueueRepository queue;
+  late final PaymentRepository payments;
+  late final VisitRepository visits;
+  late final BookingService bookingService;
+  late final PaymentService paymentService;
+  late final RefundService refundService;
+  late final ScheduleService scheduleService;
+  late final ReportService reportService;
+  late final MedicalFileService medicalFiles;
+  late final VisitService visitService;
+  late final VerificationService verification;
+  late final StaffProvisioningService staff;
+  late final CheckInService checkIn;
+  late final SubscriptionService subscriptionService;
+  late final NotificationService notifications;
+}
+
+class AppScope extends InheritedWidget {
+  const AppScope({super.key, required this.dependencies, required super.child});
+
+  final AppDependencies dependencies;
+
+  static AppDependencies of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppScope>()!.dependencies;
+
+  @override
+  bool updateShouldNotify(AppScope old) => dependencies != old.dependencies;
+}

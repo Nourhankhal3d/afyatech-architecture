@@ -42,4 +42,14 @@ class SlotRepository {
           .orderBy('start')
           .snapshots()
           .map((s) => [for (final d in s.docs) {'id': d.id, ...d.data()}]);
+
+  /// Free future slots of a doctor over all branches (the branch is on each slot).
+  /// Needs the (doctorId, status, start) index in firestore.indexes.json.
+  Stream<List<Map<String, dynamic>>> watchFreeForDoctor(String doctorId, DateTime from) => _slots
+      .where('doctorId', isEqualTo: doctorId)
+      .where('status', isEqualTo: 'free')
+      .where('start', isGreaterThanOrEqualTo: Timestamp.fromDate(from))
+      .orderBy('start')
+      .snapshots()
+      .map((s) => [for (final d in s.docs) {'id': d.id, ...d.data()}]);
 }

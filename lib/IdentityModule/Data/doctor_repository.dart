@@ -20,4 +20,12 @@ class DoctorRepository {
       .where('verificationStatus', isEqualTo: 'pending')
       .snapshots()
       .map((s) => [for (final d in s.docs) {'id': d.id, ...d.data()}]);
+
+  /// Doctors a patient can book (FR-027): only approved doctors.
+  Stream<List<Map<String, dynamic>>> watchApproved() => _doctors
+      .where('verificationStatus', isEqualTo: 'approved')
+      .snapshots()
+      .map((s) => [for (final d in s.docs) {'id': d.id, ...d.data()}]);
+
+  Future<Map<String, dynamic>?> get(String doctorId) async => (await _doctors.doc(doctorId).get()).data();
 }

@@ -24,6 +24,9 @@ class MedicalFileViewModel extends ChangeNotifier {
     } on AccessDeniedException catch (e) {
       file = null;
       error = e.message;
+    } catch (_) {
+      file = null;
+      error = 'unavailable';
     } finally {
       busy = false;
       notifyListeners();

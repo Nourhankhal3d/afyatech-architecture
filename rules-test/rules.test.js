@@ -456,6 +456,20 @@ describe('logs', () => {
   });
 });
 
+describe('branches', () => {
+  test('anyone signed in reads, only an administrator writes', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => setDoc(doc(ctx.firestore(), 'branches/b1'), { name: 'Main' }));
+    await assertSucceeds(getDoc(doc(as('p1'), 'branches/b1')));
+    await assertSucceeds(getDoc(doc(as('d1'), 'branches/b1')));
+    await assertFails(getDoc(doc(anon(), 'branches/b1')));
+    await assertSucceeds(setDoc(doc(as('a1'), 'branches/b2'), { name: 'North' }));
+    for (const u of ['p1', 'd1', 'r1']) {
+      await assertFails(setDoc(doc(as(u), 'branches/b3'), { name: 'X' }));
+      await assertFails(updateDoc(doc(as(u), 'branches/b1'), { name: 'Y' }));
+    }
+  });
+});
+
 describe('subscriptions and invoices are read-only for their owner (FR-122, FR-123)', () => {
   beforeEach(async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {

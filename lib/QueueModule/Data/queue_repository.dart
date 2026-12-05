@@ -14,6 +14,12 @@ class QueueRepository {
       .snapshots()
       .map((s) => [for (final d in s.docs) QueueEntryModel.fromMap(d.id, d.data())]);
 
+  /// Every queue of one branch, for a receptionist (FR-065, FR-081).
+  Stream<List<QueueEntryModel>> watchBranch(String branchId) => _entries
+      .where('branchId', isEqualTo: branchId)
+      .snapshots()
+      .map((s) => [for (final d in s.docs) QueueEntryModel.fromMap(d.id, d.data())]);
+
   /// Patient or receptionist check-in (FR-078). Idempotent: the entry id is the booking id, so a
   /// repeated call finds the entry that already exists and returns it unchanged instead of
   /// creating a second one or failing. The check-in time is the server's (the Security Rules

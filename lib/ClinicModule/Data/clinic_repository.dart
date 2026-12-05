@@ -9,6 +9,8 @@ class ClinicRepository {
   CollectionReference<Map<String, dynamic>> get _doctorBranches => _db.collection('doctor_branches');
   CollectionReference<Map<String, dynamic>> get _ratings => _db.collection('ratings');
 
+  String newBranchId() => _branches.doc().id;
+
   Future<void> saveBranch(String branchId, Map<String, dynamic> data) =>
       _branches.doc(branchId).set(data, SetOptions(merge: true));
 
@@ -30,4 +32,9 @@ class ClinicRepository {
     final snap = await _ratings.where('doctorId', isEqualTo: doctorId).get();
     return [for (final d in snap.docs) (d.data()['score'] as num).toInt()];
   }
+
+  /// Branch list for pickers (readable by any signed-in user; written by an administrator).
+  Stream<List<Map<String, dynamic>>> watchBranches() => _branches
+      .snapshots()
+      .map((s) => [for (final d in s.docs) {'id': d.id, ...d.data()}]);
 }

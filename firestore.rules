@@ -127,6 +127,13 @@ service cloud.firestore {
         );
     }
 
+    // Branches (FR-014 to FR-016 data): any signed-in user reads the list (pickers, doctor
+    // profiles); only an administrator creates or changes one.
+    match /branches/{branchId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
     match /slots/{slotId} {
       allow read: if signedIn();
       allow create: if isApprovedDoctor() && slotCreateOk();

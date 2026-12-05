@@ -6,6 +6,9 @@ class FirebaseAuthClient {
 
   final FirebaseAuth _auth;
 
+  /// Emits the signed-in uid, or null when signed out.
+  Stream<String?> get uidChanges => _auth.authStateChanges().map((u) => u?.uid);
+
   Future<String> signIn(String email, String password) async {
     final cred = await _auth.signInWithEmailAndPassword(email: email, password: password);
     return cred.user!.uid;
