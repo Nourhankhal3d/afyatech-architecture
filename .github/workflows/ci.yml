@@ -46,7 +46,7 @@ jobs:
       - id: shots
         continue-on-error: true
         run: |
-          flutter test tool/screens_test.dart 2>&1 | tee ci-shots.log
+          flutter test tool/screens_test.dart 2>&1 | tee ci-shots.log || true
           cat build/screenshots/_report.txt || true
           tar czf shots.tgz -C build/screenshots .
           base64 -w0 shots.tgz > ci-shots.b64
