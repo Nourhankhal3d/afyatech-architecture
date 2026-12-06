@@ -192,17 +192,14 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
                       stream: _bookings,
                       builder: (context, snap) {
                         final now = DateTime.now();
-                        final next =
-                            [
-                              for (final b in snap.data ?? const <Booking>[])
-                                if (b.status == BookingStatus.confirmed &&
-                                    b.slotStart.isAfter(
-                                      now.subtract(const Duration(hours: 4)),
-                                    ))
-                                  b,
-                            ]..sort(
-                              (a, b) => a.slotStart.compareTo(b.slotStart),
-                            );
+                        final next = [
+                          for (final b in snap.data ?? const <Booking>[])
+                            if (b.status == BookingStatus.confirmed &&
+                                b.slotStart.isAfter(
+                                  now.subtract(const Duration(hours: 4)),
+                                ))
+                              b,
+                        ]..sort((a, b) => a.slotStart.compareTo(b.slotStart));
                         if (next.isEmpty) return const SizedBox.shrink();
                         final b = next.first;
                         return Padding(
@@ -299,7 +296,11 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
                               ],
                             ),
                           ),
-                          Icon(Icons.folder_shared, color: Colors.white, size: 44),
+                          Icon(
+                            Icons.folder_shared,
+                            color: Colors.white,
+                            size: 44,
+                          ),
                         ],
                       ),
                     ),

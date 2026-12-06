@@ -112,7 +112,8 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
             return StreamBuilder<List<Map<String, dynamic>>>(
               stream: _slots!,
               builder: (context, snap) {
-                if (snap.hasError) return StateView.error(errorText(snap.error!));
+                if (snap.hasError)
+                  return StateView.error(errorText(snap.error!));
                 final slots = snap.data ?? const <Map<String, dynamic>>[];
                 DateTime start(Map<String, dynamic> s) => toDate(s['start'])!;
                 DateTime dayOf(DateTime t) => DateTime(t.year, t.month, t.day);
@@ -125,7 +126,8 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
                   for (final s in slots)
                     if (day != null && dayOf(start(s)) == day) s,
                 ]..sort((a, b) => start(a).compareTo(start(b)));
-                final picked = _picked != null &&
+                final picked =
+                    _picked != null &&
                         times.any((t) => t['id'] == _picked!['id'])
                     ? _picked
                     : null;
@@ -320,10 +322,7 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
                                 '${_weekdays[start(picked).weekday - 1]}, '
                                 '${_months[start(picked).month - 1]} ${start(picked).day}, ${start(picked).year}',
                               ),
-                              _summary(
-                                Icons.access_time,
-                                _time(start(picked)),
-                              ),
+                              _summary(Icons.access_time, _time(start(picked))),
                               if (fee != null)
                                 _summary(
                                   Icons.attach_money,
