@@ -107,10 +107,8 @@ class _QueueStatusScreenState extends State<QueueStatusScreen> {
 
   Widget _status(QueueEntryModel e, PatientQueueViewModel vm) {
     final eta = vm.estimatedEntry(e.id);
-    Widget line(String text) => Text(
-      text,
-      style: const TextStyle(color: Colors.white, fontSize: 13),
-    );
+    Widget line(String text) =>
+        Text(text, style: const TextStyle(color: Colors.white, fontSize: 13));
     return switch (e.status) {
       QueueEntryStatus.waiting => Column(
         crossAxisAlignment: CrossAxisAlignment.center,
