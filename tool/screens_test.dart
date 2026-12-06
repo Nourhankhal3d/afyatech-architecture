@@ -170,6 +170,7 @@ class Demo {
   AppDependencies dependencies() => AppDependencies(
     auth: _FakeAuth(),
     backend: _FakeBackend(),
+    users: _Users(),
     doctors: _Doctors(this),
     clinics: _Clinics(this),
     balances: _Balances(),
@@ -183,6 +184,13 @@ class Demo {
     medicalFileRepository: _Files(this),
     visits: _Visits(),
   );
+}
+
+class _Users implements UserRepository {
+  @override
+  Future<Map<String, dynamic>?> get(String uid) async => {'role': 'patient'};
+  @override
+  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('UserRepository.${i.memberName}');
 }
 
 class _Doctors implements DoctorRepository {
