@@ -1,0 +1,592 @@
+rules job for b8d244dc74e5366aa897edc4fdbb99f7c65b7bba
+npm install: success
+emulator rules tests: success
+
+===== failed tests (not ok, with context) =====
+
+===== ci-install (last 40000 bytes) =====
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+npm warn deprecated tar@6.2.1: Old versions of tar are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+npm warn deprecated json-ptr@3.1.1: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+npm warn deprecated uuid@8.3.2: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+npm warn deprecated uuid@9.0.1: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+
+added 793 packages, and audited 794 packages in 35s
+
+103 packages are looking for funding
+  run `npm fund` for details
+
+27 vulnerabilities (15 moderate, 11 high, 1 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+
+===== ci-rules (last 40000 bytes) =====
+ L378:32 for 'create' @ L378, false for 'create' @ L469, evaluation error at L378:32 for 'update' @ L378, false for 'update' @ L469, false for 'create' @ L378, false for 'create' @ L469
+# [2026-12-06T12:12:16.040Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8ded error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L378:32 for 'create' @ L378, false for 'create' @ L469, evaluation error at L378:32 for 'update' @ L378, false for 'update' @ L469, Service call error. Function: [get], Argument: [path_value {
+#   segments {
+#     simple: "databases"
+#   }
+#   segments {
+#     simple: "(default)"
+#   }
+#   segments {
+#     simple: "documents"
+#   }
+#   segments {
+#     simple: "queue_entries"
+#   }
+#   segments {
+#     simple: "bk-clinic"
+#   }
+# }
+# ]. for 'create' @ L378, false for 'create' @ L469
+    # Subtest: a doctor cannot grant himself or herself access to an arbitrary patient
+    ok 2 - a doctor cannot grant himself or herself access to an arbitrary patient
+      ---
+      duration_ms: 80.880217
+      type: 'test'
+      ...
+# [2026-12-06T12:12:16.097Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8def error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L378:32 for 'create' @ L378, false for 'create' @ L469, evaluation error at L378:32 for 'update' @ L378, false for 'update' @ L469, false for 'update' @ L378, false for 'update' @ L469
+    # Subtest: a grant needs the queue entry to be called
+    ok 3 - a grant needs the queue entry to be called
+      ---
+      duration_ms: 57.04116
+      type: 'test'
+      ...
+# [2026-12-06T12:12:16.154Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8df1 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L378:32 for 'create' @ L378, false for 'create' @ L469, evaluation error at L378:32 for 'update' @ L378, false for 'update' @ L469, false for 'update' @ L378, false for 'update' @ L469
+# [2026-12-06T12:12:16.172Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8df2 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L378:32 for 'create' @ L378, false for 'create' @ L469, evaluation error at L378:32 for 'update' @ L378, false for 'update' @ L469, false for 'create' @ L378, false for 'create' @ L469
+    # Subtest: a doctor cannot create a grant in another doctor's name or for another doctor's booking
+    ok 4 - a doctor cannot create a grant in another doctor's name or for another doctor's booking
+      ---
+      duration_ms: 75.329884
+      type: 'test'
+      ...
+# [2026-12-06T12:12:16.238Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8df4 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L378:32 for 'create' @ L378, false for 'create' @ L469, evaluation error at L378:32 for 'update' @ L378, false for 'update' @ L469, false for 'update' @ L378, false for 'update' @ L469
+# [2026-12-06T12:12:16.250Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8df5 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L378:32 for 'create' @ L378, false for 'create' @ L469, evaluation error at L378:32 for 'update' @ L378, false for 'update' @ L469, false for 'update' @ L378, false for 'update' @ L469
+# [2026-12-06T12:12:16.262Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8df6 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L378:32 for 'create' @ L378, false for 'create' @ L469, evaluation error at L378:32 for 'update' @ L378, false for 'update' @ L469, false for 'update' @ L378, false for 'update' @ L469
+# [2026-12-06T12:12:16.274Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8df7 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L378:32 for 'create' @ L378, false for 'create' @ L469, evaluation error at L378:32 for 'update' @ L378, false for 'update' @ L469, false for 'create' @ L378, false for 'create' @ L469
+    # Subtest: patients, receptionists, administrators and unapproved doctors cannot create grants
+    ok 5 - patients, receptionists, administrators and unapproved doctors cannot create grants
+      ---
+      duration_ms: 101.945273
+      type: 'test'
+      ...
+# [2026-12-06T12:12:16.340Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8df9 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L378:32 for 'create' @ L378, false for 'create' @ L469, evaluation error at L378:32 for 'update' @ L378, false for 'update' @ L469, false for 'update' @ L378, false for 'update' @ L469
+# [2026-12-06T12:12:16.352Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8dfa error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L378, false for 'create' @ L469, false for 'update' @ L378, false for 'update' @ L469
+    # Subtest: a grant record cannot be forged with extra fields or a client timestamp
+    ok 6 - a grant record cannot be forged with extra fields or a client timestamp
+      ---
+      duration_ms: 77.063811
+      type: 'test'
+      ...
+    # Subtest: only the doctor or the patient reads a grant
+    ok 7 - only the doctor or the patient reads a grant
+      ---
+      duration_ms: 106.476594
+      type: 'test'
+      ...
+# [2026-12-06T12:12:16.571Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e04 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L385:32 for 'create' @ L385, false for 'create' @ L469, evaluation error at L385:32 for 'update' @ L385, false for 'update' @ L469, false for 'update' @ L385, false for 'update' @ L469
+    # Subtest: a doctor with a grant reads and writes the file; without a grant, neither
+    ok 8 - a doctor with a grant reads and writes the file; without a grant, neither
+      ---
+      duration_ms: 124.568633
+      type: 'test'
+      ...
+# [2026-12-06T12:12:16.662Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e09 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L385:32 for 'update' @ L385, false for 'update' @ L469, false for 'update' @ L385, false for 'update' @ L469
+# [2026-12-06T12:12:16.671Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e0a error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'delete' @ L386, false for 'delete' @ L469
+    # Subtest: a patient reads only his or her own file and cannot write or delete it
+    ok 9 - a patient reads only his or her own file and cannot write or delete it
+      ---
+      duration_ms: 88.062037
+      type: 'test'
+      ...
+    # Subtest: a receptionist or administrator never reads clinical content
+    ok 10 - a receptionist or administrator never reads clinical content
+      ---
+      duration_ms: 65.078683
+      type: 'test'
+      ...
+    # Subtest: a visit is readable by its doctor and patient only
+    ok 11 - a visit is readable by its doctor and patient only
+      ---
+      duration_ms: 85.027896
+      type: 'test'
+      ...
+# [2026-12-06T12:12:16.872Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e14 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L407:24 for 'update' @ L407, false for 'update' @ L469, false for 'update' @ L407, false for 'update' @ L469
+    # Subtest: a visit cannot be completed before payment is recorded
+    ok 12 - a visit cannot be completed before payment is recorded
+      ---
+      duration_ms: 62.140502
+      type: 'test'
+      ...
+# [2026-12-06T12:12:16.935Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e17 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L407:24 for 'update' @ L407, false for 'update' @ L469, false for 'update' @ L407, false for 'update' @ L469
+# [2026-12-06T12:12:16.948Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e18 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L398:24 for 'create' @ L398, false for 'create' @ L469, evaluation error at L407:24 for 'update' @ L407, false for 'update' @ L469, false for 'create' @ L398, false for 'create' @ L469
+    # Subtest: a doctor cannot change the patient or doctor of a visit, nor open a visit without a grant
+    ok 13 - a doctor cannot change the patient or doctor of a visit, nor open a visit without a grant
+      ---
+      duration_ms: 79.953153
+      type: 'test'
+      ...
+    1..13
+ok 5 - medical files and access grants
+  ---
+  duration_ms: 1067.787643
+  type: 'suite'
+  ...
+# Subtest: logs
+    # Subtest: a patient logs a real access to his or her own file
+    ok 1 - a patient logs a real access to his or her own file
+      ---
+      duration_ms: 55.535318
+      type: 'test'
+      ...
+# [2026-12-06T12:12:17.080Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e1d error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L448:24 for 'create' @ L448, false for 'create' @ L469, false for 'update' @ L450, false for 'update' @ L469, false for 'create' @ L448, false for 'create' @ L469
+# [2026-12-06T12:12:17.092Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e1e error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L448:24 for 'create' @ L448, false for 'create' @ L469, false for 'update' @ L450, false for 'update' @ L469, false for 'create' @ L448, false for 'create' @ L469
+    # Subtest: a user cannot write an audit entry in someone else's name
+    ok 2 - a user cannot write an audit entry in someone else's name
+      ---
+      duration_ms: 73.238129
+      type: 'test'
+      ...
+# [2026-12-06T12:12:17.156Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e20 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L448:24 for 'create' @ L448, false for 'create' @ L469, false for 'update' @ L450, false for 'update' @ L469, false for 'create' @ L448, false for 'create' @ L469
+# [2026-12-06T12:12:17.185Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e22 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L448:24 for 'create' @ L448, false for 'create' @ L469, false for 'update' @ L450, false for 'update' @ L469, false for 'create' @ L448, false for 'create' @ L469
+    # Subtest: an audit entry cannot lie about whether access was allowed
+    ok 3 - an audit entry cannot lie about whether access was allowed
+      ---
+      duration_ms: 92.658968
+      type: 'test'
+      ...
+# [2026-12-06T12:12:17.252Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e25 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L448:24 for 'create' @ L448, false for 'create' @ L469, false for 'update' @ L450, false for 'update' @ L469, false for 'create' @ L448, false for 'create' @ L469
+    # Subtest: a doctor's audit entry matches the grant
+    ok 4 - a doctor's audit entry matches the grant
+      ---
+      duration_ms: 77.78763
+      type: 'test'
+      ...
+# [2026-12-06T12:12:17.318Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e28 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L448, false for 'create' @ L469, false for 'update' @ L450, false for 'update' @ L469
+# [2026-12-06T12:12:17.332Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e29 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L448:24 for 'create' @ L448, false for 'create' @ L469, false for 'update' @ L450, false for 'update' @ L469, false for 'create' @ L448, false for 'create' @ L469
+# [2026-12-06T12:12:17.349Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e2a error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L448:24 for 'create' @ L448, false for 'create' @ L469, false for 'update' @ L450, false for 'update' @ L469, false for 'create' @ L448, false for 'create' @ L469
+    # Subtest: an audit entry needs a server timestamp and a fixed set of fields
+    ok 5 - an audit entry needs a server timestamp and a fixed set of fields
+      ---
+      duration_ms: 86.298296
+      type: 'test'
+      ...
+# [2026-12-06T12:12:17.480Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e2d error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'update' @ L450, false for 'update' @ L469
+# [2026-12-06T12:12:17.494Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e2e error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'delete' @ L450, false for 'delete' @ L469
+    # Subtest: audit entries are append-only and readable by an administrator only
+    ok 6 - audit entries are append-only and readable by an administrator only
+      ---
+      duration_ms: 171.019333
+      type: 'test'
+      ...
+# [2026-12-06T12:12:17.578Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e32 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L457:24 for 'create' @ L457, false for 'create' @ L469, false for 'update' @ L466, false for 'update' @ L469, false for 'create' @ L457, false for 'create' @ L469
+    # Subtest: a patient cannot write a notification log; staff can write a valid one
+    ok 7 - a patient cannot write a notification log; staff can write a valid one
+      ---
+      duration_ms: 78.060508
+      type: 'test'
+      ...
+# [2026-12-06T12:12:17.669Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e36 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L457:24 for 'create' @ L457, false for 'create' @ L469, false for 'update' @ L466, false for 'update' @ L469, false for 'create' @ L457, false for 'create' @ L469
+# [2026-12-06T12:12:17.684Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e37 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L457:24 for 'create' @ L457, false for 'create' @ L469, false for 'update' @ L466, false for 'update' @ L469, false for 'create' @ L457, false for 'create' @ L469
+# [2026-12-06T12:12:17.698Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e38 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L457, false for 'create' @ L469, false for 'update' @ L466, false for 'update' @ L469
+# [2026-12-06T12:12:17.722Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e3a error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'update' @ L466, false for 'update' @ L469
+# [2026-12-06T12:12:17.731Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e3b error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'delete' @ L466, false for 'delete' @ L469
+    # Subtest: a notification log must be well formed, and cannot be changed or deleted
+    ok 8 - a notification log must be well formed, and cannot be changed or deleted
+      ---
+      duration_ms: 143.259571
+      type: 'test'
+      ...
+    1..8
+ok 6 - logs
+  ---
+  duration_ms: 778.523157
+  type: 'suite'
+  ...
+# [2026-12-06T12:12:17.844Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e43 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L134:23 for 'create' @ L134, false for 'create' @ L469, evaluation error at L134:23 for 'update' @ L134, false for 'update' @ L469, false for 'create' @ L134, false for 'create' @ L469
+# [2026-12-06T12:12:17.854Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e44 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L134:23 for 'update' @ L134, false for 'update' @ L469, false for 'update' @ L134, false for 'update' @ L469
+# [2026-12-06T12:12:17.866Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e45 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L134:23 for 'create' @ L134, false for 'create' @ L469, evaluation error at L134:23 for 'update' @ L134, false for 'update' @ L469, false for 'create' @ L134, false for 'create' @ L469
+# [2026-12-06T12:12:17.876Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e46 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L134:23 for 'update' @ L134, false for 'update' @ L469, false for 'update' @ L134, false for 'update' @ L469
+# [2026-12-06T12:12:17.887Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e47 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L134:23 for 'create' @ L134, false for 'create' @ L469, evaluation error at L134:23 for 'update' @ L134, false for 'update' @ L469, false for 'create' @ L134, false for 'create' @ L469
+# [2026-12-06T12:12:17.900Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e48 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L134:23 for 'update' @ L134, false for 'update' @ L469, false for 'update' @ L134, false for 'update' @ L469
+# Subtest: branches
+    # Subtest: anyone signed in reads, only an administrator writes
+    ok 1 - anyone signed in reads, only an administrator writes
+      ---
+      duration_ms: 157.628935
+      type: 'test'
+      ...
+    1..1
+ok 7 - branches
+  ---
+  duration_ms: 157.815507
+  type: 'suite'
+  ...
+# Subtest: subscriptions and invoices are read-only for their owner (FR-122, FR-123)
+    # Subtest: a doctor reads only his or her own subscription and invoices
+    ok 1 - a doctor reads only his or her own subscription and invoices
+      ---
+      duration_ms: 141.938164
+      type: 'test'
+      ...
+# [2026-12-06T12:12:18.106Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e54 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L421:102 for 'create' @ L421, false for 'create' @ L469, evaluation error at L421:102 for 'update' @ L421, false for 'update' @ L469, false for 'update' @ L421, false for 'update' @ L469
+# [2026-12-06T12:12:18.118Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e55 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L421:102 for 'update' @ L421, false for 'update' @ L469, false for 'update' @ L421, false for 'update' @ L469
+# [2026-12-06T12:12:18.128Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e56 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L422, false for 'create' @ L469, false for 'update' @ L422, false for 'update' @ L469
+# [2026-12-06T12:12:18.136Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e57 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'delete' @ L422, false for 'delete' @ L469
+    # Subtest: a doctor cannot create, extend or delete a subscription or an invoice
+    ok 2 - a doctor cannot create, extend or delete a subscription or an invoice
+      ---
+      duration_ms: 94.311461
+      type: 'test'
+      ...
+    1..2
+ok 8 - subscriptions and invoices are read-only for their owner (FR-122, FR-123)
+  ---
+  duration_ms: 236.529294
+  type: 'suite'
+  ...
+# [2026-12-06T12:12:18.194Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e59 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L245, false for 'create' @ L469, false for 'update' @ L245, false for 'update' @ L469
+# [2026-12-06T12:12:18.206Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e5a error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'update' @ L245, false for 'update' @ L469
+# [2026-12-06T12:12:18.218Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e5b error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L270, false for 'create' @ L469, false for 'update' @ L270, false for 'update' @ L469
+# [2026-12-06T12:12:18.226Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e5c error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L270, false for 'create' @ L469, false for 'update' @ L270, false for 'update' @ L469
+# [2026-12-06T12:12:18.236Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e5d error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'update' @ L270, false for 'update' @ L469
+# [2026-12-06T12:12:18.245Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e5e error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L422, false for 'create' @ L469, false for 'update' @ L422, false for 'update' @ L469
+# [2026-12-06T12:12:18.254Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e5f error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L245, false for 'create' @ L469, false for 'update' @ L245, false for 'update' @ L469
+# [2026-12-06T12:12:18.264Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e60 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'update' @ L245, false for 'update' @ L469
+# [2026-12-06T12:12:18.273Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e61 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L270, false for 'create' @ L469, false for 'update' @ L270, false for 'update' @ L469
+# [2026-12-06T12:12:18.281Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e62 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L270, false for 'create' @ L469, false for 'update' @ L270, false for 'update' @ L469
+# [2026-12-06T12:12:18.293Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e63 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'update' @ L270, false for 'update' @ L469
+# [2026-12-06T12:12:18.301Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e64 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L422, false for 'create' @ L469, false for 'update' @ L422, false for 'update' @ L469
+# [2026-12-06T12:12:18.310Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e65 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L245, false for 'create' @ L469, false for 'update' @ L245, false for 'update' @ L469
+# [2026-12-06T12:12:18.323Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e66 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'update' @ L245, false for 'update' @ L469
+# [2026-12-06T12:12:18.332Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e67 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L270, false for 'create' @ L469, false for 'update' @ L270, false for 'update' @ L469
+# [2026-12-06T12:12:18.341Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e68 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L270, false for 'create' @ L469, false for 'update' @ L270, false for 'update' @ L469
+# [2026-12-06T12:12:18.353Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e69 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'update' @ L270, false for 'update' @ L469
+# [2026-12-06T12:12:18.362Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e6a error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L422, false for 'create' @ L469, false for 'update' @ L422, false for 'update' @ L469
+# [2026-12-06T12:12:18.371Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e6b error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L245, false for 'create' @ L469, false for 'update' @ L245, false for 'update' @ L469
+# [2026-12-06T12:12:18.381Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e6c error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'update' @ L245, false for 'update' @ L469
+# [2026-12-06T12:12:18.390Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e6d error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L270, false for 'create' @ L469, false for 'update' @ L270, false for 'update' @ L469
+# [2026-12-06T12:12:18.399Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e6e error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L270, false for 'create' @ L469, false for 'update' @ L270, false for 'update' @ L469
+# [2026-12-06T12:12:18.409Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e6f error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'update' @ L270, false for 'update' @ L469
+# [2026-12-06T12:12:18.418Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e70 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L422, false for 'create' @ L469, false for 'update' @ L422, false for 'update' @ L469
+# Subtest: money and refunds stay server-side
+    # Subtest: no client writes payments, balances or invoices
+    ok 1 - no client writes payments, balances or invoices
+      ---
+      duration_ms: 281.288395
+      type: 'test'
+      ...
+# [2026-12-06T12:12:18.491Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e72 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L245, false for 'create' @ L469, false for 'update' @ L245, false for 'update' @ L469
+    # Subtest: a patient cannot mark his or her own booking paid by writing the payment
+    ok 2 - a patient cannot mark his or her own booking paid by writing the payment
+      ---
+      duration_ms: 72.603772
+      type: 'test'
+      ...
+    # Subtest: a patient requests a refund for his or her own paid booking, as pending
+    ok 3 - a patient requests a refund for his or her own paid booking, as pending
+      ---
+      duration_ms: 53.665428
+      type: 'test'
+      ...
+# [2026-12-06T12:12:18.609Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e77 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L268:24 for 'create' @ L268, false for 'create' @ L469, evaluation error at L267:30 for 'update' @ L267, false for 'update' @ L469, false for 'update' @ L267, false for 'update' @ L469
+    # Subtest: a second request for the same payment is refused
+    ok 4 - a second request for the same payment is refused
+      ---
+      duration_ms: 65.140577
+      type: 'test'
+      ...
+# [2026-12-06T12:12:18.659Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e79 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L268:24 for 'create' @ L268, false for 'create' @ L469, evaluation error at L267:30 for 'update' @ L267, false for 'update' @ L469, false for 'create' @ L268, false for 'create' @ L469
+# [2026-12-06T12:12:18.673Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e7a error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L268, false for 'create' @ L469, evaluation error at L267:30 for 'update' @ L267, false for 'update' @ L469, false for 'create' @ L268, false for 'create' @ L469
+    # Subtest: a patient cannot ask for a refund of another patient's payment
+    ok 5 - a patient cannot ask for a refund of another patient's payment
+      ---
+      duration_ms: 63.878999
+      type: 'test'
+      ...
+# [2026-12-06T12:12:18.727Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e7c error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L268, false for 'create' @ L469, evaluation error at L267:30 for 'update' @ L267, false for 'update' @ L469, false for 'create' @ L268, false for 'create' @ L469
+# [2026-12-06T12:12:18.742Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e7d error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L268, false for 'create' @ L469, evaluation error at L267:30 for 'update' @ L267, false for 'update' @ L469, false for 'create' @ L268, false for 'create' @ L469
+# [2026-12-06T12:12:18.757Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e7e error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L268:24 for 'create' @ L268, false for 'create' @ L469, evaluation error at L267:30 for 'update' @ L267, false for 'update' @ L469, false for 'create' @ L268, false for 'create' @ L469
+# [2026-12-06T12:12:18.773Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e7f error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L268, false for 'create' @ L469, evaluation error at L267:30 for 'update' @ L267, false for 'update' @ L469, false for 'create' @ L268, false for 'create' @ L469
+# [2026-12-06T12:12:18.784Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e80 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L268, false for 'create' @ L469, evaluation error at L267:30 for 'update' @ L267, false for 'update' @ L469, false for 'create' @ L268, false for 'create' @ L469
+# [2026-12-06T12:12:18.795Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e81 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L268, false for 'create' @ L469, evaluation error at L267:30 for 'update' @ L267, false for 'update' @ L469, false for 'create' @ L268, false for 'create' @ L469
+# [2026-12-06T12:12:18.809Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e82 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L268:24 for 'create' @ L268, false for 'create' @ L469, evaluation error at L267:30 for 'update' @ L267, false for 'update' @ L469, false for 'create' @ L268, false for 'create' @ L469
+# [2026-12-06T12:12:18.818Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e83 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L268, false for 'create' @ L469, evaluation error at L267:30 for 'update' @ L267, false for 'update' @ L469, false for 'create' @ L268, false for 'create' @ L469
+    # Subtest: a refund request must name the patient, a paid payment, a sane amount and its own id
+    ok 6 - a refund request must name the patient, a paid payment, a sane amount and its own id
+      ---
+      duration_ms: 144.880223
+      type: 'test'
+      ...
+# [2026-12-06T12:12:18.874Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e85 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# false for 'create' @ L268, false for 'create' @ L469, evaluation error at L267:30 for 'update' @ L267, false for 'update' @ L469, false for 'create' @ L268, false for 'create' @ L469
+# [2026-12-06T12:12:18.895Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8e87 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L267:30 for 'update' @ L267, false for 'update' @ L469, false for 'update' @ L267, false for 'update' @ L469
+    # Subtest: only a patient creates refund requests, and nobody but an administrator changes them
+    ok 7 - only a patient creates refund requests, and nobody but an administrator changes them
+      ---
+      duration_ms: 94.309378
+      type: 'test'
+      ...
+    1..7
+ok 9 - money and refunds stay server-side
+  ---
+  duration_ms: 776.388795
+  type: 'suite'
+  ...
+# Subtest: payment reads
+    # Subtest: a patient reads the payment of his or her own booking only
+    ok 1 - a patient reads the payment of his or her own booking only
+      ---
+      duration_ms: 58.580774
+      type: 'test'
+      ...
+    # Subtest: a doctor reads the payment of his or her own booking only
+    ok 2 - a doctor reads the payment of his or her own booking only
+      ---
+      duration_ms: 60.626016
+      type: 'test'
+      ...
+    # Subtest: a missing payment of an own booking reads as not found; of another's booking it stays denied
+    ok 3 - a missing payment of an own booking reads as not found; of another's booking it stays denied
+      ---
+      duration_ms: 74.331815
+      type: 'test'
+      ...
+    # Subtest: receptionists and administrators read any payment; list queries are scoped
+    ok 4 - receptionists and administrators read any payment; list queries are scoped
+      ---
+      duration_ms: 116.609457
+      type: 'test'
+      ...
+    1..4
+ok 10 - payment reads
+  ---
+  duration_ms: 310.48414
+  type: 'suite'
+  ...
+# Subtest: daily report queries (ReportRepository.countForDay)
+    # Subtest: a doctor counts only his or her own bookings and payments
+    ok 1 - a doctor counts only his or her own bookings and payments
+      ---
+      duration_ms: 99.480468
+      type: 'test'
+      ...
+    # Subtest: a doctor cannot count a whole branch or another doctor's bookings
+    ok 2 - a doctor cannot count a whole branch or another doctor's bookings
+      ---
+      duration_ms: 76.399232
+      type: 'test'
+      ...
+    # Subtest: a receptionist counts a whole branch; a patient cannot
+    ok 3 - a receptionist counts a whole branch; a patient cannot
+      ---
+      duration_ms: 91.842758
+      type: 'test'
+      ...
+    1..3
+ok 11 - daily report queries (ReportRepository.countForDay)
+  ---
+  duration_ms: 268.038252
+  type: 'suite'
+  ...
+# Subtest: missing documents
+    # Subtest: a doctor's own grant id that does not exist reads as not found
+    ok 1 - a doctor's own grant id that does not exist reads as not found
+      ---
+      duration_ms: 53.250829
+      type: 'test'
+      ...
+    # Subtest: another doctor's grant ids stay unreachable, whether they exist or not
+    ok 2 - another doctor's grant ids stay unreachable, whether they exist or not
+      ---
+      duration_ms: 71.789291
+      type: 'test'
+      ...
+    # Subtest: a patient reads a grant about himself or herself only
+    ok 3 - a patient reads a grant about himself or herself only
+      ---
+      duration_ms: 84.003674
+      type: 'test'
+      ...
+    # Subtest: a doctor without a grant gets "no access" for the existence check, then is refused the file
+    ok 4 - a doctor without a grant gets "no access" for the existence check, then is refused the file
+      ---
+      duration_ms: 60.98949
+      type: 'test'
+      ...
+    # Subtest: a visit that does not exist reads as not found; existing visits stay private
+    ok 5 - a visit that does not exist reads as not found; existing visits stay private
+      ---
+      duration_ms: 85.128283
+      type: 'test'
+      ...
+    # Subtest: grant and visit lists are limited to the caller's own
+    ok 6 - grant and visit lists are limited to the caller's own
+      ---
+      duration_ms: 112.250529
+      type: 'test'
+      ...
+    1..6
+ok 12 - missing documents
+  ---
+  duration_ms: 467.888339
+  type: 'suite'
+  ...
+# Subtest: receptionist branch scope (FR-116)
+    # Subtest: a receptionist reads bookings and payments of his or her own branch only
+    ok 1 - a receptionist reads bookings and payments of his or her own branch only
+      ---
+      duration_ms: 136.799768
+      type: 'test'
+      ...
+# [2026-12-06T12:12:20.170Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8ec5 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L228:24 for 'update' @ L228, false for 'update' @ L469, Property branchIds is undefined on object. for 'update' @ L228, false for 'update' @ L469
+    # Subtest: an unprovisioned receptionist (no branches) and an administrator
+    ok 2 - an unprovisioned receptionist (no branches) and an administrator
+      ---
+      duration_ms: 88.71315
+      type: 'test'
+      ...
+    # Subtest: list queries of a receptionist are limited to a branch of his or hers
+    ok 3 - list queries of a receptionist are limited to a branch of his or hers
+      ---
+      duration_ms: 129.421003
+      type: 'test'
+      ...
+# [2026-12-06T12:12:20.380Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8ecf error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L228:24 for 'update' @ L228, false for 'update' @ L469, false for 'update' @ L228, false for 'update' @ L469
+# [2026-12-06T12:12:20.390Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8ed0 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L228:24 for 'update' @ L228, false for 'update' @ L469, false for 'update' @ L228, false for 'update' @ L469
+    # Subtest: a receptionist of another branch cannot confirm or cancel a booking there
+    ok 4 - a receptionist of another branch cannot confirm or cancel a booking there
+      ---
+      duration_ms: 75.750762
+      type: 'test'
+      ...
+# [2026-12-06T12:12:20.447Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8ed2 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L226:24 for 'create' @ L226, false for 'create' @ L469, evaluation error at L228:24 for 'update' @ L228, false for 'update' @ L469, evaluation error at L140:24 for 'update' @ L140, false for 'update' @ L469, false for 'create' @ L226, false for 'create' @ L469
+    # Subtest: a receptionist of another branch cannot create a reception booking or hold a slot there
+    ok 5 - a receptionist of another branch cannot create a reception booking or hold a slot there
+      ---
+      duration_ms: 75.454178
+      type: 'test'
+      ...
+# [2026-12-06T12:12:20.528Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8ed5 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L342:24 for 'update' @ L342, false for 'update' @ L469, false for 'update' @ L342, false for 'update' @ L469
+# [2026-12-06T12:12:20.539Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8ed6 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L342:24 for 'update' @ L342, false for 'update' @ L469, false for 'update' @ L342, false for 'update' @ L469
+# [2026-12-06T12:12:20.550Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2a8e8ed7 error. Code: 7 Message: 7 PERMISSION_DENIED:
+# evaluation error at L340:24 for 'create' @ L340, false for 'create' @ L469, evaluation error at L342:24 for 'update' @ L342, false for 'update' @ L469, false for 'create' @ L340, false for 'create' @ L469
+    # Subtest: a receptionist of another branch cannot touch the queue there
+    ok 6 - a receptionist of another branch cannot touch the queue there
+      ---
+      duration_ms: 98.420951
+      type: 'test'
+      ...
+    1..6
+ok 13 - receptionist branch scope (FR-116)
+  ---
+  duration_ms: 605.117834
+  type: 'suite'
+  ...
+1..13
+# tests 105
+# suites 13
+# pass 105
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12271.193213
+[32m[1m✔ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
