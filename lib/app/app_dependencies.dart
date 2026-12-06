@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:afyatech_architecture/AuditModule/Data/audit_log_repository.dart';
@@ -35,40 +34,54 @@ import 'package:afyatech_architecture/SubscriptionModule/Logic/subscription_serv
 /// Composition root: the one place that builds repositories and services, so screens receive
 /// them instead of creating Firebase objects. Created in `main.dart` after Firebase starts.
 class AppDependencies {
-  /// The arguments exist so tests can supply an in-memory Firestore, a fake auth client and a fake
-  /// backend; the app itself calls `AppDependencies()` and gets the real Firebase instances.
+  /// Every argument is optional and exists so tests can supply in-memory repositories, a fake
+  /// auth client and a fake backend. The app itself calls `AppDependencies()` and gets the real
+  /// Firebase-backed ones.
   AppDependencies({
-    FirebaseFirestore? db,
     FirebaseAuthClient? auth,
     BackendFunctionsClient? backend,
+    UserRepository? users,
+    DoctorRepository? doctors,
+    ClinicRepository? clinics,
+    BalanceRepository? balances,
+    InvoiceRepository? invoices,
+    SubscriptionRepository? subscriptions,
+    AuditLogRepository? auditLogs,
+    BookingRepository? bookings,
+    SlotRepository? slots,
+    QueueRepository? queue,
+    PaymentRepository? payments,
+    VisitRepository? visits,
+    MedicalFileRepository? medicalFileRepository,
   }) {
     this.auth = auth ?? FirebaseAuthClient();
-    this.backend = backend ?? BackendFunctionsClient();
-    users = UserRepository(db);
-    doctors = DoctorRepository(db);
-    clinics = ClinicRepository(db);
-    balances = BalanceRepository(db);
-    invoices = InvoiceRepository(db);
-    subscriptions = SubscriptionRepository(db);
-    auditLogs = AuditLogRepository(db);
-    bookings = BookingRepository(db);
-    slots = SlotRepository(db);
-    queue = QueueRepository(db);
-    payments = PaymentRepository(db);
-    visits = VisitRepository(db);
-    final files = MedicalFileRepository(db);
-    final audit = AuditService(auditLogs);
-    bookingService = BookingService(bookings, backend);
-    paymentService = PaymentService(backend, payments);
-    refundService = RefundService(payments, backend);
-    scheduleService = ScheduleService(slots);
-    reportService = ReportService(backend);
+    final api = backend ?? BackendFunctionsClient();
+    this.backend = api;
+    this.users = users ?? UserRepository();
+    this.doctors = doctors ?? DoctorRepository();
+    this.clinics = clinics ?? ClinicRepository();
+    this.balances = balances ?? BalanceRepository();
+    this.invoices = invoices ?? InvoiceRepository();
+    this.subscriptions = subscriptions ?? SubscriptionRepository();
+    this.auditLogs = auditLogs ?? AuditLogRepository();
+    this.bookings = bookings ?? BookingRepository();
+    this.slots = slots ?? SlotRepository();
+    this.queue = queue ?? QueueRepository();
+    this.payments = payments ?? PaymentRepository();
+    this.visits = visits ?? VisitRepository();
+    final files = medicalFileRepository ?? MedicalFileRepository();
+    final audit = AuditService(this.auditLogs);
+    bookingService = BookingService(this.bookings, api);
+    paymentService = PaymentService(api, this.payments);
+    refundService = RefundService(this.payments, api);
+    scheduleService = ScheduleService(this.slots);
+    reportService = ReportService(api);
     medicalFiles = MedicalFileService(files, audit);
-    visitService = VisitService(visits, paymentService.isPaid);
-    verification = VerificationService(doctors);
-    staff = StaffProvisioningService(backend);
-    checkIn = CheckInService(queue);
-    subscriptionService = SubscriptionService(subscriptions);
+    visitService = VisitService(this.visits, paymentService.isPaid);
+    verification = VerificationService(this.doctors);
+    staff = StaffProvisioningService(api);
+    checkIn = CheckInService(this.queue);
+    subscriptionService = SubscriptionService(this.subscriptions);
     // No push or SMS provider exists yet, so there are no channels: send() delivers nothing and
     // returns false. A provider is added by registering its sender here.
     notifications = NotificationService(
