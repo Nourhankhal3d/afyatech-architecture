@@ -23,6 +23,7 @@ import 'package:afyatech_architecture/ClinicModule/UI/doctor_home_screen.dart';
 import 'package:afyatech_architecture/ClinicModule/UI/doctor_profile_screen.dart';
 import 'package:afyatech_architecture/ClinicModule/UI/doctor_search_screen.dart';
 import 'package:afyatech_architecture/ClinicModule/UI/patient_home_screen.dart';
+import 'package:afyatech_architecture/ClinicModule/UI/patient_profile_screen.dart';
 import 'package:afyatech_architecture/ClinicModule/UI/schedule_editor_screen.dart';
 import 'package:afyatech_architecture/IdentityModule/External/firebase_auth_client.dart';
 import 'package:afyatech_architecture/IdentityModule/UI/login_screen.dart';
@@ -188,7 +189,7 @@ class Demo {
 
 class _Users implements UserRepository {
   @override
-  Future<Map<String, dynamic>?> get(String uid) async => {'role': 'patient'};
+  Future<Map<String, dynamic>?> get(String uid) async => {'role': 'patient', 'name': 'Nourhan'};
   @override
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError('UserRepository.${i.memberName}');
 }
@@ -403,6 +404,7 @@ void main() {
     ('23-admin-audit-log', () => const AuditLogScreen(), null),
     ('24-admin-branches', () => const BranchesScreen(), null),
     ('25-admin-provision-receptionist', () => const ProvisionReceptionistScreen(), null),
+    ('03b-patient-profile', () => PatientProfileScreen(session: patient, name: 'Nourhan'), null),
     ('26-qr-scanner', () => const QrScannerScreen(), null),
     ('27-notification-center', () => const NotificationCenterScreen(), null),
     ('28-monitoring', () => const MonitoringScreen(), null),

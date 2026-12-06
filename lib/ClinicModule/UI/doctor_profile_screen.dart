@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:afyatech_architecture/BookingModule/Logic/booking_view_model.dart';
 import 'package:afyatech_architecture/BookingModule/UI/booking_payment_sheet.dart';
 import 'package:afyatech_architecture/BookingModule/UI/intake_form_widget.dart';
+import 'package:afyatech_architecture/app/app_colors.dart';
 import 'package:afyatech_architecture/app/app_dependencies.dart';
+import 'package:afyatech_architecture/app/kit.dart';
 import 'package:afyatech_architecture/app/session.dart';
 import 'package:afyatech_architecture/app/widgets.dart';
 
@@ -26,6 +28,8 @@ class DoctorProfileScreen extends StatefulWidget {
 class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
   BookingViewModel? _vm;
   Stream<List<Map<String, dynamic>>>? _slots;
+  DateTime? _day;
+  Map<String, dynamic>? _picked;
 
   @override
   void didChangeDependencies() {
@@ -79,85 +83,282 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
     );
   }
 
+  static const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  static const _months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', //
+  ];
+
+  String _time(DateTime d) {
+    final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
+    return '$h:${d.minute.toString().padLeft(2, '0')} ${d.hour < 12 ? 'AM' : 'PM'}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final deps = AppScope.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Doctor')),
+      appBar: AppBar(title: const Text('Book Appointment')),
       body: ListenableBuilder(
         listenable: _vm!,
-        builder: (context, _) => Column(
-          children: [
-            FutureBuilder<Map<String, dynamic>?>(
-              future: deps.doctors.get(widget.doctorId),
+        builder: (context, _) => FutureBuilder<Map<String, dynamic>?>(
+          future: deps.doctors.get(widget.doctorId),
+          builder: (context, doc) {
+            final d = doc.data;
+            final name = (d?['name'] as String?) ?? 'Doctor';
+            final fee = d?['consultationFeePiasters'] is int
+                ? formatMoney(d!['consultationFeePiasters'] as int)
+                : null;
+            return StreamBuilder<List<Map<String, dynamic>>>(
+              stream: _slots!,
               builder: (context, snap) {
-                final d = snap.data;
-                return Padding(
+                if (snap.hasError) return StateView.error(errorText(snap.error!));
+                final slots = snap.data ?? const <Map<String, dynamic>>[];
+                DateTime start(Map<String, dynamic> s) => toDate(s['start'])!;
+                DateTime dayOf(DateTime t) => DateTime(t.year, t.month, t.day);
+                final days = {for (final s in slots) dayOf(start(s))}.toList()
+                  ..sort();
+                final day = _day != null && days.contains(_day)
+                    ? _day
+                    : (days.isEmpty ? null : days.first);
+                final times = [
+                  for (final s in slots)
+                    if (day != null && dayOf(start(s)) == day) s,
+                ]..sort((a, b) => start(a).compareTo(start(b)));
+                final picked = _picked != null &&
+                        times.any((t) => t['id'] == _picked!['id'])
+                    ? _picked
+                    : null;
+                return ListView(
                   padding: const EdgeInsets.all(16),
-                  child: AppCard(
-                    child: Row(
-                      children: [
-                        Expanded(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.pastelBlue,
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: Row(
+                        children: [
+                          DoctorAvatar(
+                            name: name,
+                            photoUrl: d?['photoUrl'] as String?,
+                            size: 76,
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  name,
+                                  style: const TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.navigationTeal,
+                                  ),
+                                ),
+                                Text(
+                                  (d?['specialty'] as String?) ?? '',
+                                  style: const TextStyle(
+                                    color: AppColors.navigationTeal,
+                                  ),
+                                ),
+                                if (fee != null) ...[
+                                  const SizedBox(height: 10),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 8,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.darkTeal,
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Text(
+                                      'Consultation: $fee',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (_vm!.busy) const LinearProgressIndicator(),
+                    const SizedBox(height: 20),
+                    if (snap.connectionState == ConnectionState.waiting &&
+                        !snap.hasData)
+                      const Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Center(child: CircularProgressIndicator()),
+                      )
+                    else if (days.isEmpty)
+                      const StateView.empty('No free slots right now.')
+                    else ...[
+                      const SectionHeader('Select Date'),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        height: 84,
+                        child: ListView(
+                          scrollDirection: Axis.horizontal,
+                          children: [
+                            for (final x in days)
+                              GestureDetector(
+                                onTap: () => setState(() {
+                                  _day = x;
+                                  _picked = null;
+                                }),
+                                child: Container(
+                                  width: 64,
+                                  margin: const EdgeInsets.only(right: 10),
+                                  decoration: BoxDecoration(
+                                    color: x == day
+                                        ? AppColors.burntOrange
+                                        : Colors.white,
+                                    borderRadius: BorderRadius.circular(16),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(
+                                          alpha: 0.06,
+                                        ),
+                                        blurRadius: 8,
+                                      ),
+                                    ],
+                                  ),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        _weekdays[x.weekday - 1],
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: x == day
+                                              ? Colors.white
+                                              : AppColors.textLight,
+                                        ),
+                                      ),
+                                      Text(
+                                        '${x.day}',
+                                        style: TextStyle(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.bold,
+                                          color: x == day
+                                              ? Colors.white
+                                              : AppColors.navigationTeal,
+                                        ),
+                                      ),
+                                      Text(
+                                        _months[x.month - 1],
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: x == day
+                                              ? Colors.white
+                                              : AppColors.textLight,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      const SectionHeader('Available Time'),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: [
+                          for (final t in times)
+                            GestureDetector(
+                              onTap: () => setState(() => _picked = t),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 18,
+                                  vertical: 10,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: picked?['id'] == t['id']
+                                      ? AppColors.primaryCyan
+                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(30),
+                                  border: Border.all(
+                                    color: AppColors.darkTeal,
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: Text(
+                                  _time(start(t)),
+                                  style: TextStyle(
+                                    color: picked?['id'] == t['id']
+                                        ? Colors.white
+                                        : AppColors.darkTeal,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      if (picked != null) ...[
+                        const SizedBox(height: 20),
+                        const SectionHeader('Booking Summary'),
+                        AppCard(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                (d?['name'] as String?) ?? 'Doctor',
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                              _summary(Icons.person_outline, name),
+                              _summary(
+                                Icons.calendar_today_outlined,
+                                '${_weekdays[start(picked).weekday - 1]}, '
+                                '${_months[start(picked).month - 1]} ${start(picked).day}, ${start(picked).year}',
                               ),
-                              Text((d?['specialty'] as String?) ?? ''),
+                              _summary(
+                                Icons.access_time,
+                                _time(start(picked)),
+                              ),
+                              if (fee != null)
+                                _summary(
+                                  Icons.attach_money,
+                                  'Consultation Fee: $fee',
+                                ),
                             ],
                           ),
                         ),
-                        if (d?['consultationFeePiasters'] is int)
-                          Text(
-                            formatMoney(d!['consultationFeePiasters'] as int),
-                          ),
                       ],
-                    ),
-                  ),
-                );
-              },
-            ),
-            if (_vm!.busy) const LinearProgressIndicator(),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Available slots',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ),
-            ),
-            Expanded(
-              child: StreamList<Map<String, dynamic>>(
-                stream: _slots!,
-                emptyText: 'No free slots right now.',
-                itemBuilder: (context, s) => AppCard(
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(formatDateTime(toDate(s['start'])!)),
-                      ),
-                      FilledButton(
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size(100, 40),
-                        ),
-                        onPressed: _vm!.busy ? null : () => _book(s),
-                        child: const Text('Book'),
+                      const SizedBox(height: 16),
+                      OrangeButton(
+                        label: 'Proceed to Confirmation',
+                        onPressed: picked == null || _vm!.busy
+                            ? null
+                            : () => _book(picked),
                       ),
                     ],
-                  ),
-                ),
-              ),
-            ),
-          ],
+                  ],
+                );
+              },
+            );
+          },
         ),
       ),
     );
   }
+
+  Widget _summary(IconData icon, String text) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: Row(
+      children: [
+        Icon(icon, size: 18, color: AppColors.darkTeal),
+        const SizedBox(width: 12),
+        Expanded(child: Text(text, style: const TextStyle(fontSize: 13))),
+      ],
+    ),
+  );
 }
