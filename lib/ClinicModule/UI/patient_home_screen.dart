@@ -54,17 +54,17 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: FutureBuilder<Map<String, dynamic>?>(
-          future: _user,
-          builder: (context, user) {
-            final name =
-                (user.data?['name'] as String?) ??
-                widget.session.email ??
-                'Patient';
-            return StreamBuilder<List<Map<String, dynamic>>>(
-              stream: _doctors,
-              builder: (context, docs) {
-                final doctors = docs.data ?? const <Map<String, dynamic>>[];
+        child: StreamBuilder<List<Map<String, dynamic>>>(
+          stream: _doctors,
+          builder: (context, docs) {
+            final doctors = docs.data ?? const <Map<String, dynamic>>[];
+            return FutureBuilder<Map<String, dynamic>?>(
+              future: _user,
+              builder: (context, user) {
+                final name =
+                    (user.data?['name'] as String?) ??
+                    widget.session.email ??
+                    'Patient';
                 final counts = <String, int>{};
                 for (final d in doctors) {
                   final s = (d['specialty'] as String?)?.trim() ?? '';
