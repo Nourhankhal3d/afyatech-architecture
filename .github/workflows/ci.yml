@@ -43,11 +43,25 @@ jobs:
       - id: test
         continue-on-error: true
         run: flutter test 2>&1 | tee ci-test.log
+      - id: shots
+        continue-on-error: true
+        run: |
+          flutter test tool/screens_test.dart 2>&1 | tee ci-shots.log
+          cat build/screenshots/_report.txt || true
+          tar czf shots.tgz -C build/screenshots .
+          base64 -w0 shots.tgz > ci-shots.b64
       - name: Publish results as git notes
         if: always()
         run: |
           git config user.name ci
           git config user.email ci@users.noreply.github.com
+          if [ -s ci-shots.b64 ]; then
+            { echo "screens $GITHUB_SHA"; echo "outcome: ${{ steps.shots.outcome }}"; tail -c 6000 ci-shots.log; echo; echo "--report--"; cat build/screenshots/_report.txt; echo "--b64--"; cat ci-shots.b64; } > ci-shots-note.txt
+          else
+            { echo "screens $GITHUB_SHA"; echo "outcome: ${{ steps.shots.outcome }}"; tail -c 20000 ci-shots.log; } > ci-shots-note.txt
+          fi
+          git notes --ref=ci-shots add -f -F ci-shots-note.txt "$GITHUB_SHA"
+          git push -f origin refs/notes/ci-shots || true
           {
             echo "flutter job for $GITHUB_SHA"
             echo "pub get: ${{ steps.pubget.outcome }}"

@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:afyatech_architecture/AuditModule/Data/audit_log_repository.dart';
@@ -34,14 +35,28 @@ import 'package:afyatech_architecture/SubscriptionModule/Logic/subscription_serv
 /// Composition root: the one place that builds repositories and services, so screens receive
 /// them instead of creating Firebase objects. Created in `main.dart` after Firebase starts.
 class AppDependencies {
-  AppDependencies() {
-    backend = BackendFunctionsClient();
-    bookings = BookingRepository();
-    slots = SlotRepository();
-    queue = QueueRepository();
-    payments = PaymentRepository();
-    visits = VisitRepository();
-    final files = MedicalFileRepository();
+  /// The arguments exist so tests can supply an in-memory Firestore, a fake auth client and a fake
+  /// backend; the app itself calls `AppDependencies()` and gets the real Firebase instances.
+  AppDependencies({
+    FirebaseFirestore? db,
+    FirebaseAuthClient? auth,
+    BackendFunctionsClient? backend,
+  }) {
+    this.auth = auth ?? FirebaseAuthClient();
+    this.backend = backend ?? BackendFunctionsClient();
+    users = UserRepository(db);
+    doctors = DoctorRepository(db);
+    clinics = ClinicRepository(db);
+    balances = BalanceRepository(db);
+    invoices = InvoiceRepository(db);
+    subscriptions = SubscriptionRepository(db);
+    auditLogs = AuditLogRepository(db);
+    bookings = BookingRepository(db);
+    slots = SlotRepository(db);
+    queue = QueueRepository(db);
+    payments = PaymentRepository(db);
+    visits = VisitRepository(db);
+    final files = MedicalFileRepository(db);
     final audit = AuditService(auditLogs);
     bookingService = BookingService(bookings, backend);
     paymentService = PaymentService(backend, payments);
@@ -69,15 +84,16 @@ class AppDependencies {
     );
   }
 
-  final auth = FirebaseAuthClient();
-  final users = UserRepository();
-  final doctors = DoctorRepository();
-  final clinics = ClinicRepository();
-  final balances = BalanceRepository();
-  final invoices = InvoiceRepository();
-  final subscriptions = SubscriptionRepository();
-  final auditLogs = AuditLogRepository();
   final queueService = const QueueService();
+
+  late final FirebaseAuthClient auth;
+  late final UserRepository users;
+  late final DoctorRepository doctors;
+  late final ClinicRepository clinics;
+  late final BalanceRepository balances;
+  late final InvoiceRepository invoices;
+  late final SubscriptionRepository subscriptions;
+  late final AuditLogRepository auditLogs;
 
   late final BackendFunctionsClient backend;
   late final BookingRepository bookings;

@@ -12,3 +12,6 @@ coverage/
 functions/lib/
 node_modules/
 pubspec.lock
+ci-shots*
+shots.tgz
+
