@@ -1,0 +1,545 @@
+functions job for b8d244dc74e5366aa897edc4fdbb99f7c65b7bba
+npm install: success
+tsc build: success
+unit tests: success
+
+===== failed tests (not ok, with context) =====
+
+===== ci-install (last 30000 bytes) =====
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+npm warn deprecated uuid@9.0.1: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+
+added 253 packages, and audited 254 packages in 10s
+
+41 packages are looking for funding
+  run `npm fund` for details
+
+9 moderate severity vulnerabilities
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+
+===== ci-build (last 30000 bytes) =====
+
+> build
+> tsc
+
+===== ci-test (last 30000 bytes) =====
+
+> test
+> node --test "test/*.test.ts"
+
+TAP version 13
+# Subtest: pay with balance (FR-053)
+    # Subtest: deducts the doctor fee, marks the payment paid and confirms the booking and slot together
+    ok 1 - deducts the doctor fee, marks the payment paid and confirms the booking and slot together
+      ---
+      duration_ms: 5.537065
+      type: 'test'
+      ...
+    # Subtest: an exact balance leaves zero
+    ok 2 - an exact balance leaves zero
+      ---
+      duration_ms: 0.850161
+      type: 'test'
+      ...
+    # Subtest: a balance below the fee, or no balance document, changes nothing
+    ok 3 - a balance below the fee, or no balance document, changes nothing
+      ---
+      duration_ms: 1.212804
+      type: 'test'
+      ...
+    # Subtest: a malformed balance counts as zero
+    ok 4 - a malformed balance counts as zero
+      ---
+      duration_ms: 0.475365
+      type: 'test'
+      ...
+    # Subtest: the fee comes from the doctor, not the request; a missing fee is refused
+    ok 5 - the fee comes from the doctor, not the request; a missing fee is refused
+      ---
+      duration_ms: 0.433176
+      type: 'test'
+      ...
+    # Subtest: only the booking patient may pay: another patient, doctor, receptionist are refused
+    ok 6 - only the booking patient may pay: another patient, doctor, receptionist are refused
+      ---
+      duration_ms: 0.892841
+      type: 'test'
+      ...
+    # Subtest: an unknown booking is not-found
+    ok 7 - an unknown booking is not-found
+      ---
+      duration_ms: 0.279296
+      type: 'test'
+      ...
+    # Subtest: an expired hold, an expired/cancelled/confirmed-unpaid booking, or a lost slot is refused
+    ok 8 - an expired hold, an expired/cancelled/confirmed-unpaid booking, or a lost slot is refused
+      ---
+      duration_ms: 1.623237
+      type: 'test'
+      ...
+    # Subtest: a repeated call deducts only once
+    ok 9 - a repeated call deducts only once
+      ---
+      duration_ms: 0.89757
+      type: 'test'
+      ...
+    # Subtest: two simultaneous calls deduct once
+    ok 10 - two simultaneous calls deduct once
+      ---
+      duration_ms: 2.246039
+      type: 'test'
+      ...
+    # Subtest: refused when the booking is already paid another way
+    ok 11 - refused when the booking is already paid another way
+      ---
+      duration_ms: 0.466288
+      type: 'test'
+      ...
+    # Subtest: refused while an online checkout is pending, allowed after it failed
+    ok 12 - refused while an online checkout is pending, allowed after it failed
+      ---
+      duration_ms: 0.600009
+      type: 'test'
+      ...
+    # Subtest: a balance-paid booking that is later cancelled is not auto-credited (FR-050 covers online fees only)
+    ok 13 - a balance-paid booking that is later cancelled is not auto-credited (FR-050 covers online fees only)
+      ---
+      duration_ms: 0.959377
+      type: 'test'
+      ...
+    1..13
+ok 1 - pay with balance (FR-053)
+  ---
+  duration_ms: 18.8014
+  type: 'suite'
+  ...
+# Subtest: confirm pay at clinic (FR-041, FR-045)
+    # Subtest: a patient confirms his or her own booking; the slot is booked and an unpaid clinic payment is recorded
+    ok 1 - a patient confirms his or her own booking; the slot is booked and an unpaid clinic payment is recorded
+      ---
+      duration_ms: 5.156679
+      type: 'test'
+      ...
+    # Subtest: repeating it is harmless
+    ok 2 - repeating it is harmless
+      ---
+      duration_ms: 0.653841
+      type: 'test'
+      ...
+    # Subtest: refuses another patient, a doctor, and a receptionist of another branch
+    ok 3 - refuses another patient, a doctor, and a receptionist of another branch
+      ---
+      duration_ms: 1.186484
+      type: 'test'
+      ...
+    # Subtest: a receptionist of the branch may confirm for a patient
+    ok 4 - a receptionist of the branch may confirm for a patient
+      ---
+      duration_ms: 0.612844
+      type: 'test'
+      ...
+    # Subtest: refuses an expired hold, a cancelled booking, an online-only doctor, a missing fee and a lost slot
+    ok 5 - refuses an expired hold, a cancelled booking, an online-only doctor, a missing fee and a lost slot
+      ---
+      duration_ms: 1.307712
+      type: 'test'
+      ...
+    1..5
+ok 2 - confirm pay at clinic (FR-041, FR-045)
+  ---
+  duration_ms: 10.379393
+  type: 'suite'
+  ...
+# Subtest: release expired holds (REL-2)
+    # Subtest: expires a hold older than 5 minutes and frees its slot
+    ok 1 - expires a hold older than 5 minutes and frees its slot
+      ---
+      duration_ms: 1.080635
+      type: 'test'
+      ...
+    # Subtest: the 5-minute boundary: exactly 5 minutes is expired, 4 minutes 59 seconds is not
+    ok 2 - the 5-minute boundary: exactly 5 minutes is expired, 4 minutes 59 seconds is not
+      ---
+      duration_ms: 0.580883
+      type: 'test'
+      ...
+    # Subtest: leaves confirmed, cancelled and active bookings alone
+    ok 3 - leaves confirmed, cancelled and active bookings alone
+      ---
+      duration_ms: 0.621399
+      type: 'test'
+      ...
+    # Subtest: does not free a slot that another booking now holds
+    ok 4 - does not free a slot that another booking now holds
+      ---
+      duration_ms: 0.592556
+      type: 'test'
+      ...
+    # Subtest: releases several holds and is idempotent when run again
+    ok 5 - releases several holds and is idempotent when run again
+      ---
+      duration_ms: 1.007487
+      type: 'test'
+      ...
+    # Subtest: a reception booking stuck between hold and confirm is released too
+    ok 6 - a reception booking stuck between hold and confirm is released too
+      ---
+      duration_ms: 12.6528
+      type: 'test'
+      ...
+    # Subtest: a failed commit leaves both the booking and the slot unchanged
+    ok 7 - a failed commit leaves both the booking and the slot unchanged
+      ---
+      duration_ms: 0.460838
+      type: 'test'
+      ...
+    1..7
+ok 3 - release expired holds (REL-2)
+  ---
+  duration_ms: 17.63457
+  type: 'suite'
+  ...
+# Subtest: credit on cancellation (FR-050)
+    # Subtest: credits the balance when cancelled 24 hours or more before the slot
+    ok 1 - credits the balance when cancelled 24 hours or more before the slot
+      ---
+      duration_ms: 3.028182
+      type: 'test'
+      ...
+    # Subtest: creates the balance document when there is none, and credits only once
+    ok 2 - creates the balance document when there is none, and credits only once
+      ---
+      duration_ms: 0.624676
+      type: 'test'
+      ...
+    # Subtest: exactly 24 hours is eligible, one minute less is not
+    ok 3 - exactly 24 hours is eligible, one minute less is not
+      ---
+      duration_ms: 0.685772
+      type: 'test'
+      ...
+    # Subtest: the doctor can define a different window (FR-049)
+    ok 4 - the doctor can define a different window (FR-049)
+      ---
+      duration_ms: 0.418758
+      type: 'test'
+      ...
+    # Subtest: does nothing for an unpaid, clinic-paid, not-cancelled or already refunding booking
+    ok 5 - does nothing for an unpaid, clinic-paid, not-cancelled or already refunding booking
+      ---
+      duration_ms: 0.848869
+      type: 'test'
+      ...
+    1..5
+ok 4 - credit on cancellation (FR-050)
+  ---
+  duration_ms: 10.098684
+  type: 'suite'
+  ...
+# Subtest: process refund (FR-055)
+    # Subtest: an administrator refunds through the gateway with an idempotency key and the records are updated
+    ok 1 - an administrator refunds through the gateway with an idempotency key and the records are updated
+      ---
+      duration_ms: 1.220057
+      type: 'test'
+      ...
+    # Subtest: processing twice calls the gateway once
+    ok 2 - processing twice calls the gateway once
+      ---
+      duration_ms: 0.635717
+      type: 'test'
+      ...
+    # Subtest: only an administrator may process
+    ok 3 - only an administrator may process
+      ---
+      duration_ms: 5.263991
+      type: 'test'
+      ...
+    # Subtest: a gateway failure returns the request to pending so it can be retried
+    ok 4 - a gateway failure returns the request to pending so it can be retried
+      ---
+      duration_ms: 0.996767
+      type: 'test'
+      ...
+    # Subtest: refuses an unpaid payment, a clinic payment, an amount above the payment, a credited fee, and a missing request
+    ok 5 - refuses an unpaid payment, a clinic payment, an amount above the payment, a credited fee, and a missing request
+      ---
+      duration_ms: 1.016414
+      type: 'test'
+      ...
+    1..5
+ok 5 - process refund (FR-055)
+  ---
+  duration_ms: 9.625412
+  type: 'suite'
+  ...
+# Subtest: queue no-show and rejoin (FR-091, FR-086 to FR-088)
+    # Subtest: marks a called patient as no-show after 15 minutes, not before
+    ok 1 - marks a called patient as no-show after 15 minutes, not before
+      ---
+      duration_ms: 1.278727
+      type: 'test'
+      ...
+    # Subtest: a late patient who is present rejoins at the end of the regular queue with a server time
+    ok 2 - a late patient who is present rejoins at the end of the regular queue with a server time
+      ---
+      duration_ms: 0.56312
+      type: 'test'
+      ...
+    # Subtest: rejoin needs presence, a late entry, and a receptionist of the branch
+    ok 3 - rejoin needs presence, a late entry, and a receptionist of the branch
+      ---
+      duration_ms: 0.682244
+      type: 'test'
+      ...
+    1..3
+ok 6 - queue no-show and rejoin (FR-091, FR-086 to FR-088)
+  ---
+  duration_ms: 2.720052
+  type: 'suite'
+  ...
+# Subtest: grant revocation and verification audit
+    # Subtest: completing a visit removes the doctor's grant
+    ok 1 - completing a visit removes the doctor's grant
+      ---
+      duration_ms: 0.549454
+      type: 'test'
+      ...
+    # Subtest: does nothing for other changes, an already completed visit, a missing grant, or another doctor's grant
+    ok 2 - does nothing for other changes, an already completed visit, a missing grant, or another doctor's grant
+      ---
+      duration_ms: 0.295125
+      type: 'test'
+      ...
+    # Subtest: a doctor verification change is audited, an unchanged one is not
+    ok 3 - a doctor verification change is audited, an unchanged one is not
+      ---
+      duration_ms: 0.464104
+      type: 'test'
+      ...
+    1..3
+ok 7 - grant revocation and verification audit
+  ---
+  duration_ms: 1.468034
+  type: 'suite'
+  ...
+# Subtest: webhook signature (SEC-4)
+    # Subtest: accepts a correct signature and rejects a wrong, tampered, empty or malformed one
+    ok 1 - accepts a correct signature and rejects a wrong, tampered, empty or malformed one
+      ---
+      duration_ms: 1.848751
+      type: 'test'
+      ...
+    # Subtest: an empty secret never verifies, even with the matching empty-key signature
+    ok 2 - an empty secret never verifies, even with the matching empty-key signature
+      ---
+      duration_ms: 0.195318
+      type: 'test'
+      ...
+    1..2
+ok 8 - webhook signature (SEC-4)
+  ---
+  duration_ms: 3.273564
+  type: 'suite'
+  ...
+# Subtest: payment callback
+    # Subtest: a verified paid event confirms the booking, books the slot and marks the payment paid
+    ok 1 - a verified paid event confirms the booking, books the slot and marks the payment paid
+      ---
+      duration_ms: 3.16559
+      type: 'test'
+      ...
+    # Subtest: a bad signature changes nothing and returns 401
+    ok 2 - a bad signature changes nothing and returns 401
+      ---
+      duration_ms: 0.467049
+      type: 'test'
+      ...
+    # Subtest: a malformed payload is rejected with 400
+    ok 3 - a malformed payload is rejected with 400
+      ---
+      duration_ms: 0.757406
+      type: 'test'
+      ...
+    # Subtest: the same gateway event is processed once
+    ok 4 - the same gateway event is processed once
+      ---
+      duration_ms: 0.812109
+      type: 'test'
+      ...
+    # Subtest: a different event for an already confirmed booking changes nothing
+    ok 5 - a different event for an already confirmed booking changes nothing
+      ---
+      duration_ms: 0.805997
+      type: 'test'
+      ...
+    # Subtest: a wrong amount or reference never confirms, and the event is recorded
+    ok 6 - a wrong amount or reference never confirms, and the event is recorded
+      ---
+      duration_ms: 1.275031
+      type: 'test'
+      ...
+    # Subtest: a callback for a payment the server never created returns 409 and is not recorded (so the gateway retries)
+    ok 7 - a callback for a payment the server never created returns 409 and is not recorded (so the gateway retries)
+      ---
+      duration_ms: 0.627822
+      type: 'test'
+      ...
+    # Subtest: a failed event marks the payment failed and keeps the booking waiting; a later paid retry confirms
+    ok 8 - a failed event marks the payment failed and keeps the booking waiting; a later paid retry confirms
+      ---
+      duration_ms: 6.740542
+      type: 'test'
+      ...
+    # Subtest: a failed event after a paid one does not undo the payment
+    ok 9 - a failed event after a paid one does not undo the payment
+      ---
+      duration_ms: 0.967932
+      type: 'test'
+      ...
+    # Subtest: a payment that arrives after the hold expired opens a refund request instead of confirming
+    ok 10 - a payment that arrives after the hold expired opens a refund request instead of confirming
+      ---
+      duration_ms: 0.804224
+      type: 'test'
+      ...
+    # Subtest: a payment whose slot was taken by someone else opens a refund request and leaves that slot alone
+    ok 11 - a payment whose slot was taken by someone else opens a refund request and leaves that slot alone
+      ---
+      duration_ms: 0.53633
+      type: 'test'
+      ...
+    1..11
+ok 9 - payment callback
+  ---
+  duration_ms: 20.856339
+  type: 'suite'
+  ...
+# Subtest: start online payment
+    # Subtest: uses the doctor fee, not a client amount, and an idempotency key per attempt
+    ok 1 - uses the doctor fee, not a client amount, and an idempotency key per attempt
+      ---
+      duration_ms: 4.533937
+      type: 'test'
+      ...
+    # Subtest: refuses another patient, an expired hold, a paid booking, and a doctor without a fee
+    ok 2 - refuses another patient, an expired hold, a paid booking, and a doctor without a fee
+      ---
+      duration_ms: 1.263279
+      type: 'test'
+      ...
+    1..2
+ok 10 - start online payment
+  ---
+  duration_ms: 5.981682
+  type: 'suite'
+  ...
+# Subtest: record clinic payment (FR-040)
+    # Subtest: a receptionist of the branch records it; repeating does nothing more
+    ok 1 - a receptionist of the branch records it; repeating does nothing more
+      ---
+      duration_ms: 3.934858
+      type: 'test'
+      ...
+    # Subtest: refuses a receptionist of another branch, a patient, a doctor, and an unconfirmed booking
+    ok 2 - refuses a receptionist of another branch, a patient, a doctor, and an unconfirmed booking
+      ---
+      duration_ms: 0.747728
+      type: 'test'
+      ...
+    # Subtest: an administrator may record it
+    ok 3 - an administrator may record it
+      ---
+      duration_ms: 0.423958
+      type: 'test'
+      ...
+    # Subtest: it replaces a failed online attempt (FR-045)
+    ok 4 - it replaces a failed online attempt (FR-045)
+      ---
+      duration_ms: 0.444848
+      type: 'test'
+      ...
+    1..4
+ok 11 - record clinic payment (FR-040)
+  ---
+  duration_ms: 5.798136
+  type: 'suite'
+  ...
+# Subtest: provision receptionist (SEC-1, FR-116)
+    # Subtest: an administrator provisions a receptionist for existing branches, with claims and audit
+    ok 1 - an administrator provisions a receptionist for existing branches, with claims and audit
+      ---
+      duration_ms: 11.852687
+      type: 'test'
+      ...
+    # Subtest: only an administrator may provision
+    ok 2 - only an administrator may provision
+      ---
+      duration_ms: 1.14197
+      type: 'test'
+      ...
+    # Subtest: rejects bad input, unknown accounts and branches, and never changes another role
+    ok 3 - rejects bad input, unknown accounts and branches, and never changes another role
+      ---
+      duration_ms: 3.549654
+      type: 'test'
+      ...
+    # Subtest: re-provisioning an existing receptionist updates the branches
+    ok 4 - re-provisioning an existing receptionist updates the branches
+      ---
+      duration_ms: 0.663991
+      type: 'test'
+      ...
+    1..4
+ok 12 - provision receptionist (SEC-1, FR-116)
+  ---
+  duration_ms: 18.985597
+  type: 'suite'
+  ...
+# Subtest: daily report scope (FR-115, FR-116)
+    # Subtest: a doctor sees only his or her own figures
+    ok 1 - a doctor sees only his or her own figures
+      ---
+      duration_ms: 4.157548
+      type: 'test'
+      ...
+    # Subtest: a receptionist sees the whole branch, and only branches of his or her own
+    ok 2 - a receptionist sees the whole branch, and only branches of his or her own
+      ---
+      duration_ms: 0.843789
+      type: 'test'
+      ...
+    # Subtest: an administrator may ask for any branch; a patient may not ask at all
+    ok 3 - an administrator may ask for any branch; a patient may not ask at all
+      ---
+      duration_ms: 3.885095
+      type: 'test'
+      ...
+    # Subtest: the day follows the requested time zone and the input is validated
+    ok 4 - the day follows the requested time zone and the input is validated
+      ---
+      duration_ms: 1.134346
+      type: 'test'
+      ...
+    1..4
+ok 13 - daily report scope (FR-115, FR-116)
+  ---
+  duration_ms: 10.541978
+  type: 'suite'
+  ...
+1..13
+# tests 68
+# suites 13
+# pass 68
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 533.212355
