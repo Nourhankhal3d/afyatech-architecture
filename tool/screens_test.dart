@@ -351,6 +351,9 @@ Future<void> loadFonts() async {
   }
 
   await load('Roboto', ['Roboto-Regular.ttf', 'Roboto-Medium.ttf', 'Roboto-Bold.ttf']);
+  // Poppins is not bundled (as in the existing app), so the device falls back to its default font;
+  // Roboto stands in for that fallback here.
+  await load('Poppins', ['Roboto-Regular.ttf', 'Roboto-Medium.ttf', 'Roboto-Bold.ttf']);
   await load('MaterialIcons', ['MaterialIcons-Regular.otf']);
 }
 
