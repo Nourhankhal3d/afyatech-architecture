@@ -91,7 +91,7 @@ Timestamp ts(DateTime d) => Timestamp.fromDate(d);
 class Demo {
   Demo() {
     final now = DateTime.now();
-    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    final tomorrow = DateTime(now.year, now.month, now.day);
     DateTime at(int h, [int m = 0]) => DateTime(tomorrow.year, tomorrow.month, tomorrow.day, h, m);
     branches = [
       {'id': 'b1', 'name': 'AfyaTech Smouha', 'address': '12 Smouha St, Alexandria'},
@@ -258,6 +258,8 @@ class _Audit implements AuditLogRepository {
   @override
   Stream<List<Map<String, dynamic>>> watchRecent({int limit = 50}) => Stream.value(d.audit);
   @override
+  Future<void> append(Map<String, dynamic> entry) async {}
+  @override
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError('AuditLogRepository.${i.memberName}');
 }
 
@@ -384,7 +386,12 @@ void main() {
     ('13-doctor-subscription', () => SubscriptionScreen(session: doctor), null),
     ('14-doctor-invoices', () => InvoicesScreen(session: doctor), null),
     ('15-doctor-daily-report', () => DailyReportScreen(session: doctor), (t) async {
+      await t.tap(find.text('AfyaTech Smouha'));
+      await t.pump();
       await t.tap(find.text('Show report'));
+    }),
+    ('15b-booking-sheet', () => DoctorProfileScreen(session: patient, doctorId: 'd1'), (t) async {
+      await t.tap(find.text('Book').first);
     }),
     ('16-reception-home', () => ReceptionHomeScreen(session: recep), null),
     ('17-reception-branch-bookings', () => BranchBookingsScreen(session: recep, branchId: 'b1'), null),
