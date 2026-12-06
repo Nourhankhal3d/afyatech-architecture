@@ -4,6 +4,7 @@ import 'package:afyatech_architecture/BookingModule/Data/booking_model.dart';
 import 'package:afyatech_architecture/QueueModule/Data/queue_entry_model.dart';
 import 'package:afyatech_architecture/QueueModule/Logic/patient_queue_view_model.dart';
 import 'package:afyatech_architecture/app/app_dependencies.dart';
+import 'package:afyatech_architecture/app/kit.dart';
 import 'package:afyatech_architecture/app/session.dart';
 import 'package:afyatech_architecture/app/widgets.dart';
 
@@ -56,7 +57,7 @@ class _QueueStatusScreenState extends State<QueueStatusScreen> {
   Widget build(BuildContext context) {
     final b = widget.booking;
     return Scaffold(
-      appBar: AppBar(title: const Text('Queue')),
+      appBar: AppBar(title: const Text('Live Queue Tracking')),
       body: ListenableBuilder(
         listenable: _vm!,
         builder: (context, _) {
@@ -91,7 +92,7 @@ class _QueueStatusScreenState extends State<QueueStatusScreen> {
                   child: const Text('Check in'),
                 )
               else
-                AppCard(child: _status(entry, vm)),
+                TealCard(child: _status(entry, vm)),
               if (entry?.status == QueueEntryStatus.late)
                 FilledButton(
                   onPressed: vm.busy ? null : () => vm.decline(b.id),
@@ -106,33 +107,46 @@ class _QueueStatusScreenState extends State<QueueStatusScreen> {
 
   Widget _status(QueueEntryModel e, PatientQueueViewModel vm) {
     final eta = vm.estimatedEntry(e.id);
+    Widget line(String text) => Text(
+      text,
+      style: const TextStyle(color: Colors.white, fontSize: 13),
+    );
     return switch (e.status) {
       QueueEntryStatus.waiting => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           const Text(
-            'You are waiting',
-            style: TextStyle(fontWeight: FontWeight.bold),
+            'Your Queue Number',
+            style: TextStyle(color: Colors.white70, fontSize: 13),
           ),
-          Text('Position: ${vm.positionOf(e.id) ?? '-'}'),
-          Text('Patients ahead: ${vm.patientsAhead(e.id) ?? '-'}'),
-          if (eta != null) Text('Expected around: ${formatDateTime(eta)}'),
+          Text(
+            '${vm.positionOf(e.id) ?? '-'}',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 56,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          line('Patients ahead: ${vm.patientsAhead(e.id) ?? '-'}'),
+          if (eta != null) line('Expected around: ${formatDateTime(eta)}'),
         ],
       ),
       QueueEntryStatus.called => const Text(
         'It is your turn. Please go in.',
-        style: TextStyle(fontWeight: FontWeight.bold),
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: 18,
+          fontWeight: FontWeight.bold,
+        ),
       ),
-      QueueEntryStatus.late => const Text(
+      QueueEntryStatus.late => line(
         'You were marked late. Tell the receptionist you are at the clinic, or decline.',
       ),
-      QueueEntryStatus.noShow => const Text(
+      QueueEntryStatus.noShow => line(
         'Marked as no-show. Please contact the receptionist.',
       ),
-      QueueEntryStatus.removed => const Text(
-        'You were removed from the queue.',
-      ),
-      QueueEntryStatus.done => const Text('Visit completed.'),
+      QueueEntryStatus.removed => line('You were removed from the queue.'),
+      QueueEntryStatus.done => line('Visit completed.'),
     };
   }
 }

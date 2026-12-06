@@ -8,6 +8,7 @@ import 'package:afyatech_architecture/IdentityModule/UI/verification_queue_scree
 import 'package:afyatech_architecture/PaymentModule/UI/refund_requests_screen.dart';
 import 'package:afyatech_architecture/ReportingModule/UI/daily_report_screen.dart';
 import 'package:afyatech_architecture/app/app_colors.dart';
+import 'package:afyatech_architecture/app/kit.dart';
 import 'package:afyatech_architecture/app/app_dependencies.dart';
 import 'package:afyatech_architecture/app/session.dart';
 
@@ -83,33 +84,11 @@ class AdminConsoleScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           for (final t in tiles)
-            InkWell(
-              borderRadius: BorderRadius.circular(24),
+            MenuTile(
+              title: t.$1,
+              icon: t.$2,
+              color: t.$3,
               onTap: () => open(t.$4),
-              child: Card(
-                color: t.$3,
-                margin: const EdgeInsets.symmetric(vertical: 6),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      Icon(t.$2, color: AppColors.darkTeal, size: 30),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Text(
-                          t.$1,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                            color: AppColors.textDark,
-                          ),
-                        ),
-                      ),
-                      const Icon(Icons.chevron_right),
-                    ],
-                  ),
-                ),
-              ),
             ),
         ],
       ),

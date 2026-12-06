@@ -5,6 +5,8 @@ import 'package:afyatech_architecture/BookingModule/Logic/booking_view_model.dar
 import 'package:afyatech_architecture/BookingModule/UI/booking_payment_sheet.dart';
 import 'package:afyatech_architecture/PaymentModule/Logic/refund_view_model.dart';
 import 'package:afyatech_architecture/QueueModule/UI/queue_status_screen.dart';
+import 'package:afyatech_architecture/app/app_colors.dart';
+import 'package:afyatech_architecture/app/kit.dart';
 import 'package:afyatech_architecture/app/app_dependencies.dart';
 import 'package:afyatech_architecture/app/doctor_name.dart';
 import 'package:afyatech_architecture/app/session.dart';
@@ -96,6 +98,13 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
       );
   }
 
+  static String _statusLabel(BookingStatus s) => switch (s) {
+    BookingStatus.paymentPending => 'Awaiting payment',
+    BookingStatus.confirmed => 'Confirmed',
+    BookingStatus.expired => 'Expired',
+    BookingStatus.cancelled => 'Cancelled',
+  };
+
   @override
   Widget build(BuildContext context) {
     final deps = AppScope.of(context);
@@ -116,7 +125,15 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
               children: [
                 DoctorName(b.doctorId),
                 Text(formatDateTime(b.slotStart)),
-                Text('Status: ${b.status.name}'),
+                const SizedBox(height: 6),
+                StatusChip(
+                  _statusLabel(b.status),
+                  color: b.status == BookingStatus.confirmed
+                      ? AppColors.pastelGreen
+                      : b.status == BookingStatus.paymentPending
+                      ? const Color(0xFFFFE9D6)
+                      : AppColors.pastelPink,
+                ),
                 Wrap(
                   spacing: 8,
                   children: [

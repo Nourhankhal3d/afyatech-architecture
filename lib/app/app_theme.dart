@@ -41,7 +41,11 @@ ThemeData buildAppTheme() {
         backgroundColor: AppColors.darkTeal,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         minimumSize: const Size.fromHeight(52),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        textStyle: const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.bold,
+          fontFamily: 'Poppins',
+        ),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(

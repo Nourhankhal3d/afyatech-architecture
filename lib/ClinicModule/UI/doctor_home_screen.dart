@@ -6,6 +6,7 @@ import 'package:afyatech_architecture/ReportingModule/UI/daily_report_screen.dar
 import 'package:afyatech_architecture/SubscriptionModule/UI/invoices_screen.dart';
 import 'package:afyatech_architecture/SubscriptionModule/UI/subscription_screen.dart';
 import 'package:afyatech_architecture/app/app_colors.dart';
+import 'package:afyatech_architecture/app/kit.dart';
 import 'package:afyatech_architecture/app/app_dependencies.dart';
 import 'package:afyatech_architecture/app/branch_chooser.dart';
 import 'package:afyatech_architecture/app/session.dart';
@@ -134,28 +135,5 @@ class _DoctorHomeScreenState extends State<DoctorHomeScreen> {
   }
 
   Widget _tile(String title, IconData icon, Color color, VoidCallback onTap) =>
-      InkWell(
-        borderRadius: BorderRadius.circular(24),
-        onTap: onTap,
-        child: AppCard(
-          color: color,
-          child: Row(
-            children: [
-              Icon(icon, color: AppColors.darkTeal, size: 30),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                    color: AppColors.textDark,
-                  ),
-                ),
-              ),
-              const Icon(Icons.chevron_right),
-            ],
-          ),
-        ),
-      );
+      MenuTile(title: title, icon: icon, color: color, onTap: onTap);
 }
