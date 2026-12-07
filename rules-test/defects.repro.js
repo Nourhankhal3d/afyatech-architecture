@@ -37,6 +37,7 @@ beforeEach(async () => {
     await put('bookings/bk-conf', b({ slotId: 'slotBooked' }));
     await put('bookings/bk-called', b());
     await put('bookings/bk-wait', b());
+    await put('bookings/bk-done', b());
     await put('payments/bk-called', { doctorId: 'd1', branchId: 'b1', amountPiasters: 50000, status: 'paid', paidAt: now() });
     const q = (o) => ({ queueId: 'd1_b1', branchId: 'b1', patientId: 'p1', queueType: 'regular', status: 'waiting', checkedInAt: now(), calledAt: null, ...o });
     await put('queue_entries/bk-called', q({ status: 'called', calledAt: now() }));
@@ -61,6 +62,16 @@ describe('RL-01 doctor can rewrite the state of a queue entry', () => {
   });
   test('a waiting patient cannot be marked done without being called', async () => {
     await assertFails(updateDoc(doc(as('d1'), 'queue_entries/bk-wait'), { status: 'done' }));
+  });
+});
+
+describe('RL-01c exploit chain: revive a finished entry, then regain the medical file', () => {
+  test('after the visit is over the doctor cannot get access to the patient file again', async () => {
+    const d1 = as('d1');
+    await updateDoc(doc(d1, 'queue_entries/bk-done'), { status: 'called' }); // step 1 (allowed today)
+    await assertFails(setDoc(doc(d1, 'medical_file_access/d1_p1'), {
+      doctorId: 'd1', patientId: 'p1', bookingId: 'bk-done', grantedAt: serverTimestamp(),
+    })); // step 2: must be refused
   });
 });
 
