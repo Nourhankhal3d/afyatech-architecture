@@ -152,6 +152,9 @@ jobs:
       - id: test
         continue-on-error: true
         run: npm test 2>&1 | tee ../ci-rules.log
+      - id: defects
+        continue-on-error: true
+        run: npx firebase emulators:exec --config ../firebase.json --only firestore --project demo-afyatech "node --test defects.repro.js" 2>&1 | tee ../ci-defects.log
       - name: Publish results as git notes
         if: always()
         working-directory: .
@@ -168,6 +171,13 @@ jobs:
               echo; echo "===== $f (last 40000 bytes) ====="; tail -c 40000 $f.log 2>/dev/null
             done
           } > ci-note.txt
+          {
+            echo "defect repro (exploratory): $GITHUB_SHA"
+            grep -E "^ *(not ok|ok) |^# (tests|pass|fail)" ci-defects.log || true
+            echo; grep -n -A12 "^ *not ok" ci-defects.log | head -150 || true
+          } > ci-defects-note.txt
+          git notes --ref=ci-defects add -f -F ci-defects-note.txt "$GITHUB_SHA"
+          git push -f origin refs/notes/ci-defects || true
           git notes --ref=ci-rules add -f -F ci-note.txt "$GITHUB_SHA"
           git push -f origin refs/notes/ci-rules || true
       - name: Fail if any step failed
