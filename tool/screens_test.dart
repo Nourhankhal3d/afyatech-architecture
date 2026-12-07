@@ -62,7 +62,7 @@ import 'package:afyatech_architecture/app/session.dart';
 
 class _FakeAuth implements FirebaseAuthClient {
   @override
-  Stream<String?> get uidChanges => Stream.value(null);
+  Stream<String?> get uidChanges => _once(null);
   @override
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError('${i.memberName}');
 }
@@ -79,6 +79,12 @@ class _FakeBackend implements BackendFunctionsClient {
   @override
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError('${i.memberName}');
 }
+
+/// Re-listenable single-event stream, like a Firestore snapshot stream called once per listener.
+Stream<T> _once<T>(T v) => Stream<T>.multi((c) {
+  c.add(v);
+  c.close();
+});
 
 const patient = Session(uid: 'p1', role: 'patient', email: 'nourhan@example.com');
 const doctor = Session(uid: 'd1', role: 'doctor');
@@ -202,9 +208,9 @@ class _Doctors implements DoctorRepository {
       if (e.value['verificationStatus'] == status) {'id': e.key, ...e.value},
   ];
   @override
-  Stream<List<Map<String, dynamic>>> watchPending() => Stream.value(_with('pending'));
+  Stream<List<Map<String, dynamic>>> watchPending() => _once(_with('pending'));
   @override
-  Stream<List<Map<String, dynamic>>> watchApproved() => Stream.value(_with('approved'));
+  Stream<List<Map<String, dynamic>>> watchApproved() => _once(_with('approved'));
   @override
   Future<Map<String, dynamic>?> get(String id) async => d.doctorDocs[id];
   @override
@@ -217,7 +223,7 @@ class _Clinics implements ClinicRepository {
   _Clinics(this.d);
   final Demo d;
   @override
-  Stream<List<Map<String, dynamic>>> watchBranches() => Stream.value(d.branches);
+  Stream<List<Map<String, dynamic>>> watchBranches() => _once(d.branches);
   @override
   Future<Map<String, dynamic>?> getBranch(String id) async => d.branches.where((b) => b['id'] == id).firstOrNull;
   @override
@@ -228,7 +234,7 @@ class _Clinics implements ClinicRepository {
 
 class _Balances implements BalanceRepository {
   @override
-  Stream<int> watch(String patientId) => Stream.value(12500);
+  Stream<int> watch(String patientId) => _once(12500);
   @override
   Future<int> get(String patientId) async => 12500;
   @override
@@ -239,7 +245,7 @@ class _Invoices implements InvoiceRepository {
   _Invoices(this.d);
   final Demo d;
   @override
-  Stream<List<Map<String, dynamic>>> watchFor(String doctorId) => Stream.value(d.invoices);
+  Stream<List<Map<String, dynamic>>> watchFor(String doctorId) => _once(d.invoices);
   @override
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError('InvoiceRepository.${i.memberName}');
 }
@@ -257,7 +263,7 @@ class _Audit implements AuditLogRepository {
   _Audit(this.d);
   final Demo d;
   @override
-  Stream<List<Map<String, dynamic>>> watchRecent({int limit = 50}) => Stream.value(d.audit);
+  Stream<List<Map<String, dynamic>>> watchRecent({int limit = 50}) => _once(d.audit);
   @override
   Future<void> append(Map<String, dynamic> entry) async {}
   @override
@@ -268,11 +274,11 @@ class _Bookings implements BookingRepository {
   _Bookings(this.d);
   final Demo d;
   @override
-  Stream<List<BookingModel>> watchForPatient(String id) => Stream.value([for (final b in d.bookings) if (b.patientId == id) b]);
+  Stream<List<BookingModel>> watchForPatient(String id) => _once([for (final b in d.bookings) if (b.patientId == id) b]);
   @override
-  Stream<BookingModel?> watchOne(String id) => Stream.value(d.bookings.where((b) => b.id == id).firstOrNull);
+  Stream<BookingModel?> watchOne(String id) => _once(d.bookings.where((b) => b.id == id).firstOrNull);
   @override
-  Stream<List<BookingModel>> watchForBranch(String id) => Stream.value([for (final b in d.bookings) if (b.branchId == id) b]);
+  Stream<List<BookingModel>> watchForBranch(String id) => _once([for (final b in d.bookings) if (b.branchId == id) b]);
   @override
   String newId() => 'new';
   @override
@@ -284,10 +290,10 @@ class _Slots implements SlotRepository {
   final Demo d;
   @override
   Stream<List<Map<String, dynamic>>> watchFree(String doctorId, String branchId, DateTime from) =>
-      Stream.value([for (final s in d.slots) if (s['doctorId'] == doctorId && s['branchId'] == branchId) s]);
+      _once([for (final s in d.slots) if (s['doctorId'] == doctorId && s['branchId'] == branchId) s]);
   @override
   Stream<List<Map<String, dynamic>>> watchFreeForDoctor(String doctorId, DateTime from) =>
-      Stream.value([for (final s in d.slots) if (s['doctorId'] == doctorId) s]);
+      _once([for (final s in d.slots) if (s['doctorId'] == doctorId) s]);
   @override
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError('SlotRepository.${i.memberName}');
 }
@@ -296,9 +302,9 @@ class _Queue implements QueueRepository {
   _Queue(this.d);
   final Demo d;
   @override
-  Stream<List<QueueEntryModel>> watchQueue(String queueId) => Stream.value([for (final e in d.queueEntries) if (e.queueId == queueId) e]);
+  Stream<List<QueueEntryModel>> watchQueue(String queueId) => _once([for (final e in d.queueEntries) if (e.queueId == queueId) e]);
   @override
-  Stream<List<QueueEntryModel>> watchBranch(String branchId) => Stream.value([for (final e in d.queueEntries) if (e.branchId == branchId) e]);
+  Stream<List<QueueEntryModel>> watchBranch(String branchId) => _once([for (final e in d.queueEntries) if (e.branchId == branchId) e]);
   @override
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError('QueueRepository.${i.memberName}');
 }
@@ -309,7 +315,7 @@ class _Payments implements PaymentRepository {
   @override
   Future<Map<String, dynamic>?> get(String id) async => d.payments[id];
   @override
-  Stream<List<Map<String, dynamic>>> watchPendingRefunds() => Stream.value(d.refunds);
+  Stream<List<Map<String, dynamic>>> watchPendingRefunds() => _once(d.refunds);
   @override
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError('PaymentRepository.${i.memberName}');
 }
