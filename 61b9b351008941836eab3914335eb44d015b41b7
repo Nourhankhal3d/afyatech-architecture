@@ -1,0 +1,167 @@
+flutter job for 61b9b351008941836eab3914335eb44d015b41b7
+pub get: success
+dart format: failure
+flutter analyze: success
+flutter test: success
+
+===== ci-version (last 30000 bytes) =====
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+Framework • revision adc9010625 (1 year, 2 months ago) • 2025-10-21 14:16:03 -0400
+Engine • hash 6b24e1b529bc46df7ff397667502719a2a8b6b72 (revision 035316565a) (13 months ago) • 2025-10-21 14:28:01.000Z
+Tools • Dart 3.9.2 • DevTools 2.48.0
+
+===== ci-pubget (last 30000 bytes) =====
+Resolving dependencies...
+Downloading packages...
++ _flutterfire_internals 1.3.77 (1.4.0 available)
++ async 2.13.1
++ boolean_selector 2.1.2
++ characters 1.4.0 (1.4.1 available)
++ clock 1.1.2 (1.1.3 available)
++ cloud_firestore 6.10.2 (7.2.0 available)
++ cloud_firestore_platform_interface 8.0.7 (8.2.0 available)
++ cloud_firestore_web 5.7.3 (5.9.0 available)
++ cloud_functions 6.5.1 (7.1.0 available)
++ cloud_functions_platform_interface 6.0.7 (6.2.0 available)
++ cloud_functions_web 5.1.13 (5.2.0 available)
++ collection 1.19.1
++ crypto 3.0.8
++ fake_async 1.3.3
++ firebase_auth 6.7.1 (7.1.0 available)
++ firebase_auth_platform_interface 9.1.0 (9.2.0 available)
++ firebase_auth_web 6.3.0 (6.4.0 available)
++ firebase_core 4.15.2 (5.2.0 available)
++ firebase_core_platform_interface 8.1.1 (8.2.0 available)
++ firebase_core_web 3.12.0 (4.2.0 available)
++ firebase_storage 13.6.1 (14.1.0 available)
++ firebase_storage_platform_interface 6.0.7 (6.1.0 available)
++ firebase_storage_web 3.11.13 (3.12.0 available)
++ flutter 0.0.0 from sdk flutter
++ flutter_lints 5.0.0 (6.0.0 available)
++ flutter_test 0.0.0 from sdk flutter
++ flutter_web_plugins 0.0.0 from sdk flutter
++ http 1.6.0
++ http_parser 4.1.2
++ leak_tracker 11.0.2
++ leak_tracker_flutter_testing 3.0.10
++ leak_tracker_testing 3.0.2
++ lints 5.1.1 (6.1.0 available)
++ matcher 0.12.17 (0.12.20 available)
++ material_color_utilities 0.11.1 (0.13.1 available)
++ meta 1.16.0 (1.19.0 available)
++ mime 2.1.0
++ path 1.9.1
++ plugin_platform_interface 2.1.8
++ sky_engine 0.0.0 from sdk flutter
++ source_span 1.10.2
++ stack_trace 1.12.1 (1.12.2 available)
++ stream_channel 2.1.4
++ string_scanner 1.4.1
++ term_glyph 1.2.2
++ test_api 0.7.6 (0.7.16 available)
++ typed_data 1.4.0
++ vector_math 2.2.0 (2.4.4 available)
++ vm_service 15.4.0
++ web 1.1.1 (1.1.2 available)
+Changed 50 dependencies!
+27 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+
+===== ci-format (last 30000 bytes) =====
+Formatted tool/screens_test.dart
+Formatted 121 files (1 changed) in 0.98 seconds.
+
+===== ci-analyze (last 30000 bytes) =====
+Analyzing afyatech-architecture...
+
+   info • Statements in an if should be enclosed in a block • lib/BookingModule/Data/booking_repository.dart:31:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/BookingModule/Data/booking_repository.dart:54:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/BookingModule/UI/branch_bookings_screen.dart:96:29 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/BookingModule/UI/my_bookings_screen.dart:68:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/BookingModule/UI/my_bookings_screen.dart:93:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/ClinicModule/Logic/rating_service.dart:19:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/ClinicModule/UI/doctor_home_screen.dart:60:13 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/ClinicModule/UI/doctor_profile_screen.dart:116:19 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/ClinicModule/UI/schedule_editor_screen.dart:36:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/ClinicModule/UI/schedule_editor_screen.dart:38:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/ClinicModule/UI/schedule_editor_screen.dart:49:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/ClinicModule/UI/schedule_editor_screen.dart:55:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/ClinicModule/UI/schedule_editor_screen.dart:82:17 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/IdentityModule/UI/login_screen.dart:52:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/IdentityModule/UI/provision_receptionist_screen.dart:43:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/IdentityModule/UI/provision_receptionist_screen.dart:46:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/IdentityModule/UI/provision_receptionist_screen.dart:80:17 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/IdentityModule/UI/verification_queue_screen.dart:38:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/MedicalFileModule/Logic/medical_file_service.dart:36:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/MedicalFileModule/UI/medical_file_screen.dart:56:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/MedicalFileModule/UI/medical_file_screen.dart:59:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/PaymentModule/UI/balance_screen.dart:44:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/PaymentModule/UI/refund_requests_screen.dart:37:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/QueueModule/Logic/check_in_service.dart:24:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/QueueModule/Logic/queue_service.dart:23:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/QueueModule/Logic/queue_service.dart:64:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/QueueModule/Logic/queue_service.dart:83:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/QueueModule/Logic/queue_service.dart:87:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/QueueModule/UI/live_dashboard_screen.dart:89:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/QueueModule/UI/live_dashboard_screen.dart:127:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/QueueModule/UI/live_dashboard_screen.dart:248:29 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/SubscriptionModule/Logic/subscription_service.dart:23:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/SubscriptionModule/Logic/subscription_service.dart:26:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/SubscriptionModule/UI/subscription_screen.dart:49:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/app/role_router.dart:24:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/app/role_router.dart:32:15 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/app/role_router.dart:34:15 • curly_braces_in_flow_control_structures
+   info • The import of 'dart:typed_data' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/services.dart' • tool/screens_test.dart:4:8 • unnecessary_import
+   info • Statements in an if should be enclosed in a block • tool/screens_test.dart:536:9 • curly_braces_in_flow_control_structures
+
+39 issues found. (ran in 10.9s)
+
+===== ci-test (last 30000 bytes) =====
+
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/session_test.dart: role is lowercased so the legacy "Patient" works
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/booking_service_test.dart: online booking only holds the slot; it never confirms client-side
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/session_test.dart: branches come from the server record only
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/booking_service_test.dart: reception booking is confirmed by the backend, not by a client write
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/session_test.dart: a user without a role has no session
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/booking_service_test.dart: pay at clinic goes through the backend
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/cancellation_policy_test.dart: credit when cancelled at least 24 hours before the slot
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/cancellation_policy_test.dart: no credit when cancelled later
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/queue_service_test.dart: priority patients are served before regular ones
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/queue_service_test.dart: position, patients ahead and estimated entry
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/queue_service_test.dart: a patient who is not waiting has no position
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/queue_service_test.dart: a late patient who confirms goes to the end of the regular queue
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/queue_service_test.dart: only a late patient can rejoin
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/queue_service_test.dart: only a receptionist can move a patient to the priority queue
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/queue_service_test.dart: no-show after the allowed time
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/visit_view_model_test.dart: completing is refused until the payment is recorded
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/visit_view_model_test.dart: the visit id is the booking id, so starting twice keeps one visit
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/eta_service_test.dart: adds the 10-minute buffer to the travel time
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/eta_service_test.dart: shows the last estimate as approximate when the map provider is down
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/eta_service_test.dart: fails when the provider is down and there is no earlier estimate
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/notification_service_test.dart: a critical alert falls back to SMS when push keeps failing
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/notification_service_test.dart: a normal alert never uses SMS
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/notification_service_test.dart: a throwing provider counts as a failed delivery
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/admin_view_model_test.dart: approving a pending doctor works
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/admin_view_model_test.dart: an invalid transition (approved -> rejected) is reported, not applied
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/admin_view_model_test.dart: provisioning passes the email and branches to the backend
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/admin_view_model_test.dart: a non-administrator is refused by the server and the error key says so
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/webhook_receiver_test.dart: accepts a correctly signed callback
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/webhook_receiver_test.dart: rejects a modified body
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/webhook_receiver_test.dart: rejects a wrong or empty signature
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/branch_bookings_view_model_test.dart: check-in is refused until the fee is recorded, then works
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/branch_bookings_view_model_test.dart: a refused payment record surfaces the server error
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/schedule_service_test.dart: splits a session into complete slots
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/schedule_service_test.dart: creates no shorter final slot
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/schedule_service_test.dart: rejects a zero duration
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/payment_view_model_test.dart: balance payment shows the server balance and the server payment status
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/payment_view_model_test.dart: a refused balance payment surfaces a stable error key and leaves the balance unset
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/payment_view_model_test.dart: an unauthenticated caller is reported as such
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/backend_failure_test.dart: maps callable error codes
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/backend_failure_test.dart: recognises the missing gateway
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/verification_service_test.dart: allowed transitions
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/verification_service_test.dart: an approved doctor cannot be moved, and a rejected one cannot be approved directly
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/subscription_service_test.dart: the first three months are free
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/subscription_service_test.dart: access is suspended after the free period without payment
+✅ /home/runner/work/afyatech-architecture/afyatech-architecture/test/subscription_service_test.dart: a paid month is active and then expires
+
+🎉 45 tests passed.
