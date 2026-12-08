@@ -1,0 +1,735 @@
+diff --git a/tool/screens_test.dart b/tool/screens_test.dart
+index ff9dacd..475c1d1 100644
+--- a/tool/screens_test.dart
++++ b/tool/screens_test.dart
+@@ -64,7 +64,8 @@ class _FakeAuth implements FirebaseAuthClient {
+   @override
+   Stream<String?> get uidChanges => _once(null);
+   @override
+-  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('${i.memberName}');
++  dynamic noSuchMethod(Invocation i) =>
++      throw UnimplementedError('${i.memberName}');
+ }
+
+ /// Only the daily report is faked; every other backend call throws, so a screen that needs one
+@@ -77,7 +78,8 @@ class _FakeBackend implements BackendFunctionsClient {
+     int? utcOffsetMinutes,
+   }) async => (bookings: 18, attendance: 14, payments: 11);
+   @override
+-  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('${i.memberName}');
++  dynamic noSuchMethod(Invocation i) =>
++      throw UnimplementedError('${i.memberName}');
+ }
+
+ /// Re-listenable single-event stream, like a Firestore snapshot stream called once per listener.
+@@ -86,7 +88,11 @@ Stream<T> _once<T>(T v) => Stream<T>.multi((c) {
+   c.close();
+ });
+
+-const patient = Session(uid: 'p1', role: 'patient', email: 'nourhan@example.com');
++const patient = Session(
++  uid: 'p1',
++  role: 'patient',
++  email: 'nourhan@example.com',
++);
+ const doctor = Session(uid: 'd1', role: 'doctor');
+ const recep = Session(uid: 'r1', role: 'receptionist', branchIds: ['b1', 'b2']);
+ const admin = Session(uid: 'a1', role: 'administrator');
+@@ -99,33 +105,115 @@ class Demo {
+   Demo() {
+     final now = DateTime.now();
+     final tomorrow = DateTime(now.year, now.month, now.day);
+-    DateTime at(int h, [int m = 0]) => DateTime(tomorrow.year, tomorrow.month, tomorrow.day, h, m);
++    DateTime at(int h, [int m = 0]) =>
++        DateTime(tomorrow.year, tomorrow.month, tomorrow.day, h, m);
+     branches = [
+-      {'id': 'b1', 'name': 'AfyaTech Smouha', 'address': '12 Smouha St, Alexandria'},
+-      {'id': 'b2', 'name': 'AfyaTech Sidi Gaber', 'address': '5 Mostafa Kamel Rd, Alexandria'},
++      {
++        'id': 'b1',
++        'name': 'AfyaTech Smouha',
++        'address': '12 Smouha St, Alexandria',
++      },
++      {
++        'id': 'b2',
++        'name': 'AfyaTech Sidi Gaber',
++        'address': '5 Mostafa Kamel Rd, Alexandria',
++      },
+     ];
+     doctorDocs = {
+-      'd1': {'name': 'Dr. Ahmed Hassan', 'specialty': 'Cardiology', 'consultationFeePiasters': 30000, 'verificationStatus': 'approved'},
+-      'd2': {'name': 'Dr. Mona Saleh', 'specialty': 'Dermatology', 'consultationFeePiasters': 25000, 'verificationStatus': 'approved'},
+-      'd3': {'name': 'Dr. Omar Fathy', 'specialty': 'Pediatrics', 'verificationStatus': 'pending'},
+-      'd4': {'name': 'Dr. Salma Adel', 'specialty': 'Neurology', 'verificationStatus': 'pending'},
++      'd1': {
++        'name': 'Dr. Ahmed Hassan',
++        'specialty': 'Cardiology',
++        'consultationFeePiasters': 30000,
++        'verificationStatus': 'approved',
++      },
++      'd2': {
++        'name': 'Dr. Mona Saleh',
++        'specialty': 'Dermatology',
++        'consultationFeePiasters': 25000,
++        'verificationStatus': 'approved',
++      },
++      'd3': {
++        'name': 'Dr. Omar Fathy',
++        'specialty': 'Pediatrics',
++        'verificationStatus': 'pending',
++      },
++      'd4': {
++        'name': 'Dr. Salma Adel',
++        'specialty': 'Neurology',
++        'verificationStatus': 'pending',
++      },
+     };
+     slots = [
+       for (final (i, t) in [at(10), at(10, 30), at(11), at(11, 30)].indexed)
+-        {'id': 's$i', 'doctorId': 'd1', 'branchId': 'b1', 'start': ts(t), 'end': ts(t.add(const Duration(minutes: 30))), 'status': 'free'},
++        {
++          'id': 's$i',
++          'doctorId': 'd1',
++          'branchId': 'b1',
++          'start': ts(t),
++          'end': ts(t.add(const Duration(minutes: 30))),
++          'status': 'free',
++        },
+     ];
+-    BookingModel b(String id, String patient, String slot, DateTime t, BookingStatus st, BookingSource src) => BookingModel(
+-      id: id, patientId: patient, doctorId: 'd1', branchId: 'b1', slotId: slot, slotStart: t, status: st, source: src, heldAt: now,
++    BookingModel b(
++      String id,
++      String patient,
++      String slot,
++      DateTime t,
++      BookingStatus st,
++      BookingSource src,
++    ) => BookingModel(
++      id: id,
++      patientId: patient,
++      doctorId: 'd1',
++      branchId: 'b1',
++      slotId: slot,
++      slotStart: t,
++      status: st,
++      source: src,
++      heldAt: now,
+     );
+     bookings = [
+       b('bk1', 'p1', 's9', at(9), BookingStatus.confirmed, BookingSource.app),
+-      b('bk2', 'p1', 's8', at(14), BookingStatus.paymentPending, BookingSource.app),
+-      b('bk3', 'p7', 's7', at(9, 30), BookingStatus.confirmed, BookingSource.reception),
+-      b('bk4', 'p8', 's6', at(10, 15), BookingStatus.paymentPending, BookingSource.reception),
++      b(
++        'bk2',
++        'p1',
++        's8',
++        at(14),
++        BookingStatus.paymentPending,
++        BookingSource.app,
++      ),
++      b(
++        'bk3',
++        'p7',
++        's7',
++        at(9, 30),
++        BookingStatus.confirmed,
++        BookingSource.reception,
++      ),
++      b(
++        'bk4',
++        'p8',
++        's6',
++        at(10, 15),
++        BookingStatus.paymentPending,
++        BookingSource.reception,
++      ),
+     ];
+-    QueueEntryModel q(String id, String patient, QueueEntryStatus st, int minAgo, [QueueType type = QueueType.regular]) => QueueEntryModel(
+-      id: id, queueId: 'd1_b1', branchId: 'b1', patientId: patient, queueType: type, status: st,
+-      checkedInAt: now.subtract(Duration(minutes: minAgo)), calledAt: st == QueueEntryStatus.called ? now : null,
++    QueueEntryModel q(
++      String id,
++      String patient,
++      QueueEntryStatus st,
++      int minAgo, [
++      QueueType type = QueueType.regular,
++    ]) => QueueEntryModel(
++      id: id,
++      queueId: 'd1_b1',
++      branchId: 'b1',
++      patientId: patient,
++      queueType: type,
++      status: st,
++      checkedInAt: now.subtract(Duration(minutes: minAgo)),
++      calledAt: st == QueueEntryStatus.called ? now : null,
+     );
+     queueEntries = [
+       q('bk1', 'p1', QueueEntryStatus.waiting, 12),
+@@ -134,11 +222,28 @@ class Demo {
+       q('q4', 'p9', QueueEntryStatus.late, 5),
+     ];
+     payments = {
+-      'bk1': {'status': 'paid', 'method': 'online', 'amountPiasters': 30000, 'bookingId': 'bk1'},
++      'bk1': {
++        'status': 'paid',
++        'method': 'online',
++        'amountPiasters': 30000,
++        'bookingId': 'bk1',
++      },
+     };
+     refunds = [
+-      {'id': 'rf1', 'status': 'pending', 'amountPiasters': 30000, 'bookingId': 'bk1', 'patientId': 'p1'},
+-      {'id': 'rf2', 'status': 'pending', 'amountPiasters': 25000, 'bookingId': 'bk9', 'patientId': 'p7'},
++      {
++        'id': 'rf1',
++        'status': 'pending',
++        'amountPiasters': 30000,
++        'bookingId': 'bk1',
++        'patientId': 'p1',
++      },
++      {
++        'id': 'rf2',
++        'status': 'pending',
++        'amountPiasters': 25000,
++        'bookingId': 'bk9',
++        'patientId': 'p7',
++      },
+     ];
+     subscription = Subscription(
+       doctorId: 'd1',
+@@ -146,13 +251,48 @@ class Demo {
+       paidUntil: DateTime(now.year, now.month + 1, 1),
+     );
+     invoices = [
+-      {'id': 'i1', 'doctorId': 'd1', 'amountPiasters': 50000, 'periodStart': ts(DateTime(now.year, now.month - 1, 1)), 'periodEnd': ts(DateTime(now.year, now.month, 1)), 'status': 'paid'},
+-      {'id': 'i2', 'doctorId': 'd1', 'amountPiasters': 50000, 'periodStart': ts(DateTime(now.year, now.month - 2, 1)), 'periodEnd': ts(DateTime(now.year, now.month - 1, 1)), 'status': 'paid'},
++      {
++        'id': 'i1',
++        'doctorId': 'd1',
++        'amountPiasters': 50000,
++        'periodStart': ts(DateTime(now.year, now.month - 1, 1)),
++        'periodEnd': ts(DateTime(now.year, now.month, 1)),
++        'status': 'paid',
++      },
++      {
++        'id': 'i2',
++        'doctorId': 'd1',
++        'amountPiasters': 50000,
++        'periodStart': ts(DateTime(now.year, now.month - 2, 1)),
++        'periodEnd': ts(DateTime(now.year, now.month - 1, 1)),
++        'status': 'paid',
++      },
+     ];
+     audit = [
+-      {'id': 'l0', 'action': 'open_medical_file', 'actorRole': 'doctor', 'actorId': 'd1', 'allowed': true, 'at': ts(now)},
+-      {'id': 'l1', 'action': 'open_medical_file', 'actorRole': 'doctor', 'actorId': 'd2', 'allowed': false, 'at': ts(now.subtract(const Duration(minutes: 10)))},
+-      {'id': 'l2', 'action': 'doctor_approved', 'actorRole': 'administrator', 'actorId': 'a1', 'allowed': true, 'at': ts(now.subtract(const Duration(minutes: 20)))},
++      {
++        'id': 'l0',
++        'action': 'open_medical_file',
++        'actorRole': 'doctor',
++        'actorId': 'd1',
++        'allowed': true,
++        'at': ts(now),
++      },
++      {
++        'id': 'l1',
++        'action': 'open_medical_file',
++        'actorRole': 'doctor',
++        'actorId': 'd2',
++        'allowed': false,
++        'at': ts(now.subtract(const Duration(minutes: 10))),
++      },
++      {
++        'id': 'l2',
++        'action': 'doctor_approved',
++        'actorRole': 'administrator',
++        'actorId': 'a1',
++        'allowed': true,
++        'at': ts(now.subtract(const Duration(minutes: 20))),
++      },
+     ];
+     medicalFile = {
+       'Allergies': 'Penicillin',
+@@ -195,9 +335,13 @@ class Demo {
+
+ class _Users implements UserRepository {
+   @override
+-  Future<Map<String, dynamic>?> get(String uid) async => {'role': 'patient', 'name': 'Nourhan'};
++  Future<Map<String, dynamic>?> get(String uid) async => {
++    'role': 'patient',
++    'name': 'Nourhan',
++  };
+   @override
+-  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('UserRepository.${i.memberName}');
++  dynamic noSuchMethod(Invocation i) =>
++      throw UnimplementedError('UserRepository.${i.memberName}');
+ }
+
+ class _Doctors implements DoctorRepository {
+@@ -210,13 +354,16 @@ class _Doctors implements DoctorRepository {
+   @override
+   Stream<List<Map<String, dynamic>>> watchPending() => _once(_with('pending'));
+   @override
+-  Stream<List<Map<String, dynamic>>> watchApproved() => _once(_with('approved'));
++  Stream<List<Map<String, dynamic>>> watchApproved() =>
++      _once(_with('approved'));
+   @override
+   Future<Map<String, dynamic>?> get(String id) async => d.doctorDocs[id];
+   @override
+-  Future<String?> getStatus(String id) async => d.doctorDocs[id]?['verificationStatus'] as String?;
++  Future<String?> getStatus(String id) async =>
++      d.doctorDocs[id]?['verificationStatus'] as String?;
+   @override
+-  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('DoctorRepository.${i.memberName}');
++  dynamic noSuchMethod(Invocation i) =>
++      throw UnimplementedError('DoctorRepository.${i.memberName}');
+ }
+
+ class _Clinics implements ClinicRepository {
+@@ -225,11 +372,13 @@ class _Clinics implements ClinicRepository {
+   @override
+   Stream<List<Map<String, dynamic>>> watchBranches() => _once(d.branches);
+   @override
+-  Future<Map<String, dynamic>?> getBranch(String id) async => d.branches.where((b) => b['id'] == id).firstOrNull;
++  Future<Map<String, dynamic>?> getBranch(String id) async =>
++      d.branches.where((b) => b['id'] == id).firstOrNull;
+   @override
+   Future<List<int>> scoresOf(String doctorId) async => [5, 4, 5, 5, 4];
+   @override
+-  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('ClinicRepository.${i.memberName}');
++  dynamic noSuchMethod(Invocation i) =>
++      throw UnimplementedError('ClinicRepository.${i.memberName}');
+ }
+
+ class _Balances implements BalanceRepository {
+@@ -238,16 +387,19 @@ class _Balances implements BalanceRepository {
+   @override
+   Future<int> get(String patientId) async => 12500;
+   @override
+-  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('BalanceRepository.${i.memberName}');
++  dynamic noSuchMethod(Invocation i) =>
++      throw UnimplementedError('BalanceRepository.${i.memberName}');
+ }
+
+ class _Invoices implements InvoiceRepository {
+   _Invoices(this.d);
+   final Demo d;
+   @override
+-  Stream<List<Map<String, dynamic>>> watchFor(String doctorId) => _once(d.invoices);
++  Stream<List<Map<String, dynamic>>> watchFor(String doctorId) =>
++      _once(d.invoices);
+   @override
+-  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('InvoiceRepository.${i.memberName}');
++  dynamic noSuchMethod(Invocation i) =>
++      throw UnimplementedError('InvoiceRepository.${i.memberName}');
+ }
+
+ class _Subscriptions implements SubscriptionRepository {
+@@ -256,57 +408,87 @@ class _Subscriptions implements SubscriptionRepository {
+   @override
+   Future<Subscription?> get(String doctorId) async => d.subscription;
+   @override
+-  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('SubscriptionRepository.${i.memberName}');
++  dynamic noSuchMethod(Invocation i) =>
++      throw UnimplementedError('SubscriptionRepository.${i.memberName}');
+ }
+
+ class _Audit implements AuditLogRepository {
+   _Audit(this.d);
+   final Demo d;
+   @override
+-  Stream<List<Map<String, dynamic>>> watchRecent({int limit = 50}) => _once(d.audit);
++  Stream<List<Map<String, dynamic>>> watchRecent({int limit = 50}) =>
++      _once(d.audit);
+   @override
+   Future<void> append(Map<String, dynamic> entry) async {}
+   @override
+-  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('AuditLogRepository.${i.memberName}');
++  dynamic noSuchMethod(Invocation i) =>
++      throw UnimplementedError('AuditLogRepository.${i.memberName}');
+ }
+
+ class _Bookings implements BookingRepository {
+   _Bookings(this.d);
+   final Demo d;
+   @override
+-  Stream<List<BookingModel>> watchForPatient(String id) => _once([for (final b in d.bookings) if (b.patientId == id) b]);
++  Stream<List<BookingModel>> watchForPatient(String id) => _once([
++    for (final b in d.bookings)
++      if (b.patientId == id) b,
++  ]);
+   @override
+-  Stream<BookingModel?> watchOne(String id) => _once(d.bookings.where((b) => b.id == id).firstOrNull);
++  Stream<BookingModel?> watchOne(String id) =>
++      _once(d.bookings.where((b) => b.id == id).firstOrNull);
+   @override
+-  Stream<List<BookingModel>> watchForBranch(String id) => _once([for (final b in d.bookings) if (b.branchId == id) b]);
++  Stream<List<BookingModel>> watchForBranch(String id) => _once([
++    for (final b in d.bookings)
++      if (b.branchId == id) b,
++  ]);
+   @override
+   String newId() => 'new';
+   @override
+-  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('BookingRepository.${i.memberName}');
++  dynamic noSuchMethod(Invocation i) =>
++      throw UnimplementedError('BookingRepository.${i.memberName}');
+ }
+
+ class _Slots implements SlotRepository {
+   _Slots(this.d);
+   final Demo d;
+   @override
+-  Stream<List<Map<String, dynamic>>> watchFree(String doctorId, String branchId, DateTime from) =>
+-      _once([for (final s in d.slots) if (s['doctorId'] == doctorId && s['branchId'] == branchId) s]);
+-  @override
+-  Stream<List<Map<String, dynamic>>> watchFreeForDoctor(String doctorId, DateTime from) =>
+-      _once([for (final s in d.slots) if (s['doctorId'] == doctorId) s]);
+-  @override
+-  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('SlotRepository.${i.memberName}');
++  Stream<List<Map<String, dynamic>>> watchFree(
++    String doctorId,
++    String branchId,
++    DateTime from,
++  ) => _once([
++    for (final s in d.slots)
++      if (s['doctorId'] == doctorId && s['branchId'] == branchId) s,
++  ]);
++  @override
++  Stream<List<Map<String, dynamic>>> watchFreeForDoctor(
++    String doctorId,
++    DateTime from,
++  ) => _once([
++    for (final s in d.slots)
++      if (s['doctorId'] == doctorId) s,
++  ]);
++  @override
++  dynamic noSuchMethod(Invocation i) =>
++      throw UnimplementedError('SlotRepository.${i.memberName}');
+ }
+
+ class _Queue implements QueueRepository {
+   _Queue(this.d);
+   final Demo d;
+   @override
+-  Stream<List<QueueEntryModel>> watchQueue(String queueId) => _once([for (final e in d.queueEntries) if (e.queueId == queueId) e]);
++  Stream<List<QueueEntryModel>> watchQueue(String queueId) => _once([
++    for (final e in d.queueEntries)
++      if (e.queueId == queueId) e,
++  ]);
+   @override
+-  Stream<List<QueueEntryModel>> watchBranch(String branchId) => _once([for (final e in d.queueEntries) if (e.branchId == branchId) e]);
++  Stream<List<QueueEntryModel>> watchBranch(String branchId) => _once([
++    for (final e in d.queueEntries)
++      if (e.branchId == branchId) e,
++  ]);
+   @override
+-  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('QueueRepository.${i.memberName}');
++  dynamic noSuchMethod(Invocation i) =>
++      throw UnimplementedError('QueueRepository.${i.memberName}');
+ }
+
+ class _Payments implements PaymentRepository {
+@@ -317,25 +499,30 @@ class _Payments implements PaymentRepository {
+   @override
+   Stream<List<Map<String, dynamic>>> watchPendingRefunds() => _once(d.refunds);
+   @override
+-  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('PaymentRepository.${i.memberName}');
++  dynamic noSuchMethod(Invocation i) =>
++      throw UnimplementedError('PaymentRepository.${i.memberName}');
+ }
+
+ class _Files implements MedicalFileRepository {
+   _Files(this.d);
+   final Demo d;
+   @override
+-  Future<Map<String, dynamic>?> getFile(String patientId) async => d.medicalFile;
++  Future<Map<String, dynamic>?> getFile(String patientId) async =>
++      d.medicalFile;
+   @override
+-  Future<bool> hasAccess(String doctorId, String patientId) async => doctorId == 'd1' && patientId == 'p1';
++  Future<bool> hasAccess(String doctorId, String patientId) async =>
++      doctorId == 'd1' && patientId == 'p1';
+   @override
+-  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('MedicalFileRepository.${i.memberName}');
++  dynamic noSuchMethod(Invocation i) =>
++      throw UnimplementedError('MedicalFileRepository.${i.memberName}');
+ }
+
+ class _Visits implements VisitRepository {
+   @override
+   Future<Map<String, dynamic>?> get(String visitId) async => null;
+   @override
+-  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('VisitRepository.${i.memberName}');
++  dynamic noSuchMethod(Invocation i) =>
++      throw UnimplementedError('VisitRepository.${i.memberName}');
+ }
+
+ Future<void> loadFonts() async {
+@@ -343,7 +530,10 @@ Future<void> loadFonts() async {
+   if (root == null) {
+     var dir = File(Platform.resolvedExecutable).parent;
+     for (var i = 0; i < 8 && root == null; i++, dir = dir.parent) {
+-      if (Directory('${dir.path}/bin/cache/artifacts/material_fonts').existsSync()) root = dir.path;
++      if (Directory(
++        '${dir.path}/bin/cache/artifacts/material_fonts',
++      ).existsSync())
++        root = dir.path;
+     }
+   }
+   final fonts = '$root/bin/cache/artifacts/material_fonts';
+@@ -356,10 +546,18 @@ Future<void> loadFonts() async {
+     await l.load();
+   }
+
+-  await load('Roboto', ['Roboto-Regular.ttf', 'Roboto-Medium.ttf', 'Roboto-Bold.ttf']);
++  await load('Roboto', [
++    'Roboto-Regular.ttf',
++    'Roboto-Medium.ttf',
++    'Roboto-Bold.ttf',
++  ]);
+   // Poppins is not bundled (as in the existing app), so the device falls back to its default font;
+   // Roboto stands in for that fallback here.
+-  await load('Poppins', ['Roboto-Regular.ttf', 'Roboto-Medium.ttf', 'Roboto-Bold.ttf']);
++  await load('Poppins', [
++    'Roboto-Regular.ttf',
++    'Roboto-Medium.ttf',
++    'Roboto-Bold.ttf',
++  ]);
+   await load('MaterialIcons', ['MaterialIcons-Regular.otf']);
+ }
+
+@@ -369,60 +567,135 @@ void main() {
+   final report = StringBuffer();
+
+   setUpAll(loadFonts);
+-  tearDownAll(() => File('${out.path}/_report.txt').writeAsStringSync(report.toString()));
++  tearDownAll(
++    () => File('${out.path}/_report.txt').writeAsStringSync(report.toString()),
++  );
+
+   final booking1 = BookingModel(
+-    id: 'bk1', patientId: 'p1', doctorId: 'd1', branchId: 'b1', slotId: 's9',
+-    slotStart: DateTime.now().add(const Duration(days: 1)), status: BookingStatus.confirmed, source: BookingSource.app,
++    id: 'bk1',
++    patientId: 'p1',
++    doctorId: 'd1',
++    branchId: 'b1',
++    slotId: 's9',
++    slotStart: DateTime.now().add(const Duration(days: 1)),
++    status: BookingStatus.confirmed,
++    source: BookingSource.app,
+   );
+   final entry = QueueEntryModel(
+-    id: 'q2', queueId: 'd1_b1', branchId: 'b1', patientId: 'p1', queueType: QueueType.regular,
+-    status: QueueEntryStatus.called, checkedInAt: DateTime.now(), calledAt: DateTime.now(),
++    id: 'q2',
++    queueId: 'd1_b1',
++    branchId: 'b1',
++    patientId: 'p1',
++    queueType: QueueType.regular,
++    status: QueueEntryStatus.called,
++    checkedInAt: DateTime.now(),
++    calledAt: DateTime.now(),
+   );
+
+-  final shots = <(String, Widget Function(), Future<void> Function(WidgetTester)?)>[
+-    ('01-login', () => const LoginScreen(), null),
+-    ('02-register', () => const RegisterScreen(), null),
+-    ('03-patient-home', () => PatientHomeScreen(session: patient), null),
+-    ('04-doctor-search', () => DoctorSearchScreen(session: patient), null),
+-    ('05-doctor-profile-booking', () => DoctorProfileScreen(session: patient, doctorId: 'd1'), null),
+-    ('06-my-bookings', () => MyBookingsScreen(session: patient), null),
+-    ('07-patient-queue-status', () => QueueStatusScreen(session: patient, booking: booking1), null),
+-    ('08-balance', () => BalanceScreen(session: patient), null),
+-    ('09-doctor-home', () => DoctorHomeScreen(session: doctor), null),
+-    ('10-doctor-visit', () => VisitScreen(session: doctor, entry: entry), null),
+-    ('11-doctor-medical-file', () => MedicalFileScreen(session: doctor, patientId: 'p1'), null),
+-    ('12-schedule-editor', () => ScheduleEditorScreen(session: doctor), null),
+-    ('13-doctor-subscription', () => SubscriptionScreen(session: doctor), null),
+-    ('14-doctor-invoices', () => InvoicesScreen(session: doctor), null),
+-    ('15-doctor-daily-report', () => DailyReportScreen(session: doctor), (t) async {
+-      await t.tap(find.text('AfyaTech Smouha'));
+-      await t.pump();
+-      await t.tap(find.text('Show report'));
+-    }),
+-    ('15b-booking-sheet', () => DoctorProfileScreen(session: patient, doctorId: 'd1'), (t) async {
+-      await t.tap(find.text('10:00 AM'));
+-      await t.pump();
+-      await t.tap(find.text('Proceed to Confirmation'));
+-    }),
+-    ('05b-booking-summary', () => DoctorProfileScreen(session: patient, doctorId: 'd1'), (t) async {
+-      await t.tap(find.text('10:30 AM'));
+-    }),
+-    ('16-reception-home', () => ReceptionHomeScreen(session: recep), null),
+-    ('17-reception-branch-bookings', () => BranchBookingsScreen(session: recep, branchId: 'b1'), null),
+-    ('18-reception-live-queue', () => LiveDashboardScreen(session: recep, branchId: 'b1'), null),
+-    ('19-reception-booking', () => const ReceptionBookingScreen(), null),
+-    ('20-admin-console', () => AdminConsoleScreen(session: admin), null),
+-    ('21-admin-verification-queue', () => const VerificationQueueScreen(), null),
+-    ('22-admin-refund-requests', () => const RefundRequestsScreen(), null),
+-    ('23-admin-audit-log', () => const AuditLogScreen(), null),
+-    ('24-admin-branches', () => const BranchesScreen(), null),
+-    ('25-admin-provision-receptionist', () => const ProvisionReceptionistScreen(), null),
+-    ('03b-patient-profile', () => PatientProfileScreen(session: patient, name: 'Nourhan'), null),
+-    ('26-qr-scanner', () => const QrScannerScreen(), null),
+-    ('27-notification-center', () => const NotificationCenterScreen(), null),
+-    ('28-monitoring', () => const MonitoringScreen(), null),
+-  ];
++  final shots =
++      <(String, Widget Function(), Future<void> Function(WidgetTester)?)>[
++        ('01-login', () => const LoginScreen(), null),
++        ('02-register', () => const RegisterScreen(), null),
++        ('03-patient-home', () => PatientHomeScreen(session: patient), null),
++        ('04-doctor-search', () => DoctorSearchScreen(session: patient), null),
++        (
++          '05-doctor-profile-booking',
++          () => DoctorProfileScreen(session: patient, doctorId: 'd1'),
++          null,
++        ),
++        ('06-my-bookings', () => MyBookingsScreen(session: patient), null),
++        (
++          '07-patient-queue-status',
++          () => QueueStatusScreen(session: patient, booking: booking1),
++          null,
++        ),
++        ('08-balance', () => BalanceScreen(session: patient), null),
++        ('09-doctor-home', () => DoctorHomeScreen(session: doctor), null),
++        (
++          '10-doctor-visit',
++          () => VisitScreen(session: doctor, entry: entry),
++          null,
++        ),
++        (
++          '11-doctor-medical-file',
++          () => MedicalFileScreen(session: doctor, patientId: 'p1'),
++          null,
++        ),
++        (
++          '12-schedule-editor',
++          () => ScheduleEditorScreen(session: doctor),
++          null,
++        ),
++        (
++          '13-doctor-subscription',
++          () => SubscriptionScreen(session: doctor),
++          null,
++        ),
++        ('14-doctor-invoices', () => InvoicesScreen(session: doctor), null),
++        (
++          '15-doctor-daily-report',
++          () => DailyReportScreen(session: doctor),
++          (t) async {
++            await t.tap(find.text('AfyaTech Smouha'));
++            await t.pump();
++            await t.tap(find.text('Show report'));
++          },
++        ),
++        (
++          '15b-booking-sheet',
++          () => DoctorProfileScreen(session: patient, doctorId: 'd1'),
++          (t) async {
++            await t.tap(find.text('10:00 AM'));
++            await t.pump();
++            await t.tap(find.text('Proceed to Confirmation'));
++          },
++        ),
++        (
++          '05b-booking-summary',
++          () => DoctorProfileScreen(session: patient, doctorId: 'd1'),
++          (t) async {
++            await t.tap(find.text('10:30 AM'));
++          },
++        ),
++        ('16-reception-home', () => ReceptionHomeScreen(session: recep), null),
++        (
++          '17-reception-branch-bookings',
++          () => BranchBookingsScreen(session: recep, branchId: 'b1'),
++          null,
++        ),
++        (
++          '18-reception-live-queue',
++          () => LiveDashboardScreen(session: recep, branchId: 'b1'),
++          null,
++        ),
++        ('19-reception-booking', () => const ReceptionBookingScreen(), null),
++        ('20-admin-console', () => AdminConsoleScreen(session: admin), null),
++        (
++          '21-admin-verification-queue',
++          () => const VerificationQueueScreen(),
++          null,
++        ),
++        ('22-admin-refund-requests', () => const RefundRequestsScreen(), null),
++        ('23-admin-audit-log', () => const AuditLogScreen(), null),
++        ('24-admin-branches', () => const BranchesScreen(), null),
++        (
++          '25-admin-provision-receptionist',
++          () => const ProvisionReceptionistScreen(),
++          null,
++        ),
++        (
++          '03b-patient-profile',
++          () => PatientProfileScreen(session: patient, name: 'Nourhan'),
++          null,
++        ),
++        ('26-qr-scanner', () => const QrScannerScreen(), null),
++        (
++          '27-notification-center',
++          () => const NotificationCenterScreen(),
++          null,
++        ),
++        ('28-monitoring', () => const MonitoringScreen(), null),
++      ];
+
+   for (final (name, build, action) in shots) {
+     testWidgets(name, (tester) async {
+@@ -441,13 +714,19 @@ void main() {
+           key: key,
+           child: AppScope(
+             dependencies: deps,
+-            child: MaterialApp(debugShowCheckedModeBanner: false, theme: buildAppTheme(), home: build()),
++            child: MaterialApp(
++              debugShowCheckedModeBanner: false,
++              theme: buildAppTheme(),
++              home: build(),
++            ),
+           ),
+         ),
+       );
+       Future<void> settle() async {
+         for (var i = 0; i < 4; i++) {
+-          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
++          await tester.runAsync(
++            () => Future<void>.delayed(const Duration(milliseconds: 40)),
++          );
+           await tester.pump(const Duration(milliseconds: 120));
+         }
+       }
+@@ -457,13 +736,20 @@ void main() {
+         await action(tester);
+         await settle();
+       }
+-      final boundary = key.currentContext!.findRenderObject() as RenderRepaintBoundary;
++      final boundary =
++          key.currentContext!.findRenderObject() as RenderRepaintBoundary;
+       final bytes = await tester.runAsync(() async {
+         final image = await boundary.toImage(pixelRatio: 1);
+-        return (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
++        return (await image.toByteData(
++          format: ui.ImageByteFormat.png,
++        ))!.buffer.asUint8List();
+       });
+-      File('${out.path}/$name.png').writeAsBytesSync(Uint8List.fromList(bytes!));
+-      report.writeln('$name: rendered${errors.isEmpty ? '' : ' with ${errors.length} framework error(s): ${errors.first.exceptionAsString().split('\n').first}'}');
++      File(
++        '${out.path}/$name.png',
++      ).writeAsBytesSync(Uint8List.fromList(bytes!));
++      report.writeln(
++        '$name: rendered${errors.isEmpty ? '' : ' with ${errors.length} framework error(s): ${errors.first.exceptionAsString().split('\n').first}'}',
++      );
+     });
+   }
+ }
