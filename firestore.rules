@@ -67,11 +67,11 @@ service cloud.firestore {
       // administrator accounts are provisioned by trusted code. "Patient" (legacy) is accepted.
       allow create: if isOwner(uid) && request.resource.data.role is string
         && request.resource.data.role.lower() in ['patient', 'doctor']
-        && !request.resource.data.keys().hasAny(['branchIds', 'provisionedBy', 'provisionedAt']);
+        && !request.resource.data.keys().hasAny(['branchIds', 'provisionedBy', 'provisionedAt', 'rewardPoints']);
       // A user can never change his or her own role or branches (those are set by trusted code).
       allow update: if isOwner(uid)
         && !request.resource.data.diff(resource.data).affectedKeys()
-             .hasAny(['role', 'branchIds', 'provisionedBy', 'provisionedAt']);
+             .hasAny(['role', 'branchIds', 'provisionedBy', 'provisionedAt', 'rewardPoints']);
     }
 
     match /doctors/{doctorId} {
@@ -464,6 +464,76 @@ service cloud.firestore {
         && request.resource.data.attempt >= 1 && request.resource.data.attempt <= 10
         && request.resource.data.at == request.time;
       allow update, delete: if false;
+    }
+
+
+    // ---------------------------------------------------------------- ratings (FR-108 to FR-110)
+
+    // A patient rates a visit that is completed, belongs to him or her, and was with the doctor
+    // named in the rating. Everyone signed in reads the ratings (the doctor profile shows them).
+    match /ratings/{visitId} {
+      allow read: if signedIn();
+      allow create, update: if isPatient()
+        && request.resource.data.keys().hasOnly(['doctorId', 'patientId', 'score', 'comment'])
+        && request.resource.data.keys().hasAll(['doctorId', 'patientId', 'score'])
+        && request.resource.data.patientId == request.auth.uid
+        && request.resource.data.score is int
+        && request.resource.data.score >= 1 && request.resource.data.score <= 5
+        && (!('comment' in request.resource.data) || request.resource.data.comment == null
+            || (request.resource.data.comment is string && request.resource.data.comment.size() <= 500))
+        && get(/databases/$(database)/documents/visits/$(visitId)).data.patientId == request.auth.uid
+        && get(/databases/$(database)/documents/visits/$(visitId)).data.doctorId == request.resource.data.doctorId
+        && get(/databases/$(database)/documents/visits/$(visitId)).data.status == 'completed';
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------- notifications (Phase 3, Flow 7)
+
+    // The patient's inbox. Only trusted code creates items (functions/src/rewards.ts); the owner
+    // reads them and can only mark one as read.
+    match /notifications/{id} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow update: if signedIn() && resource.data.userId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read == true;
+      allow create, delete: if false;
+    }
+
+    // ---------------------------------------- priority requests (Phase 3, Flow 5; FR-070, FR-083)
+
+    // The patient only sends a request for a confirmed booking of his or her own. The clinic
+    // (receptionist of the branch, or the doctor) records what happened. Moving the patient to the
+    // priority queue stays a receptionist action on queue_entries.
+    match /priority_requests/{bookingId} {
+      allow get: if signedIn() && (resource == null
+        || resource.data.patientId == request.auth.uid
+        || (isDoctor() && resource.data.doctorId == request.auth.uid)
+        || inMyBranch(resource.data.branchId));
+      allow list: if signedIn()
+        && (resource.data.patientId == request.auth.uid
+            || (isDoctor() && resource.data.doctorId == request.auth.uid)
+            || inMyBranch(resource.data.branchId));
+      allow create: if isPatient()
+        && request.resource.data.keys().hasOnly(['bookingId', 'patientId', 'doctorId', 'branchId', 'condition', 'description', 'status', 'createdAt'])
+        && request.resource.data.keys().hasAll(['bookingId', 'patientId', 'doctorId', 'branchId', 'condition', 'status', 'createdAt'])
+        && request.resource.data.bookingId == bookingId
+        && request.resource.data.patientId == request.auth.uid
+        && request.resource.data.status == 'received'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.condition is string
+        && request.resource.data.condition.size() >= 1 && request.resource.data.condition.size() <= 60
+        && (!('description' in request.resource.data)
+            || (request.resource.data.description is string && request.resource.data.description.size() <= 500))
+        && get(bookingPath(bookingId)).data.patientId == request.auth.uid
+        && get(bookingPath(bookingId)).data.status == 'confirmed'
+        && get(bookingPath(bookingId)).data.doctorId == request.resource.data.doctorId
+        && get(bookingPath(bookingId)).data.branchId == request.resource.data.branchId;
+      allow update: if (inMyBranch(resource.data.branchId)
+            || (isApprovedDoctor() && resource.data.doctorId == request.auth.uid))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.status in ['doctorNotified', 'prioritized', 'declined']
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
     }
 
     match /{document=**} { allow read, write: if false; }

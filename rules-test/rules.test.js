@@ -659,3 +659,120 @@ describe('receptionist branch scope (FR-116)', () => {
     await assertSucceeds(setDoc(doc(as('r1'), 'queue_entries/bk-conf'), entry));
   });
 });
+
+// ---------------------------------------------------------------- Phase 3 patient screens
+
+describe('ratings (FR-108 to FR-110)', () => {
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'visits/vDone'), { bookingId: 'bk-conf', patientId: 'p1', doctorId: 'd1', status: 'completed' });
+    });
+  });
+  const rating = (o = {}) => ({ doctorId: 'd1', patientId: 'p1', score: 5, comment: 'Great', ...o });
+  test('a patient rates his or her own completed visit, and can change the rating', async () => {
+    await assertSucceeds(setDoc(doc(as('p1'), 'ratings/vDone'), rating(), { merge: true }));
+    await assertSucceeds(setDoc(doc(as('p1'), 'ratings/vDone'), rating({ score: 3 }), { merge: true }));
+  });
+  test('a rating needs a completed visit of this patient with this doctor', async () => {
+    await assertFails(setDoc(doc(as('p1'), 'ratings/v1'), rating())); // visit still open
+    await assertFails(setDoc(doc(as('p2'), 'ratings/vDone'), rating({ patientId: 'p2' }))); // not his visit
+    await assertFails(setDoc(doc(as('p1'), 'ratings/vDone'), rating({ doctorId: 'd2' }))); // other doctor
+    await assertFails(setDoc(doc(as('p1'), 'ratings/nope'), rating())); // no such visit
+  });
+  test('the score is 1 to 5, the fields are fixed, and only a patient rates', async () => {
+    await assertFails(setDoc(doc(as('p1'), 'ratings/vDone'), rating({ score: 0 })));
+    await assertFails(setDoc(doc(as('p1'), 'ratings/vDone'), rating({ score: 6 })));
+    await assertFails(setDoc(doc(as('p1'), 'ratings/vDone'), rating({ score: 4.5 })));
+    await assertFails(setDoc(doc(as('p1'), 'ratings/vDone'), rating({ extra: 1 })));
+    await assertFails(setDoc(doc(as('p1'), 'ratings/vDone'), rating({ comment: 'x'.repeat(501) })));
+    await assertFails(setDoc(doc(as('d1'), 'ratings/vDone'), rating({ patientId: 'd1' })));
+  });
+  test('everyone signed in reads ratings; nobody deletes one', async () => {
+    await assertSucceeds(setDoc(doc(as('p1'), 'ratings/vDone'), rating()));
+    await assertSucceeds(getDocs(query(collection(as('p2'), 'ratings'), where('doctorId', '==', 'd1'))));
+    await assertFails(getDocs(collection(anon(), 'ratings')));
+    await assertFails(deleteDoc(doc(as('p1'), 'ratings/vDone')));
+  });
+});
+
+describe('notifications (Flow 7)', () => {
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'notifications/n1'), { userId: 'p1', type: 'appointment_confirmed', read: false, createdAt: now() });
+      await setDoc(doc(db, 'notifications/n2'), { userId: 'p2', type: 'appointment_confirmed', read: false, createdAt: now() });
+    });
+  });
+  test('a patient reads only his or her own notifications', async () => {
+    await assertSucceeds(getDoc(doc(as('p1'), 'notifications/n1')));
+    await assertFails(getDoc(doc(as('p1'), 'notifications/n2')));
+    await assertSucceeds(getDocs(query(collection(as('p1'), 'notifications'), where('userId', '==', 'p1'))));
+    await assertFails(getDocs(collection(as('p1'), 'notifications')));
+  });
+  test('the owner can only mark a notification as read', async () => {
+    await assertSucceeds(updateDoc(doc(as('p1'), 'notifications/n1'), { read: true }));
+    await assertFails(updateDoc(doc(as('p1'), 'notifications/n1'), { read: false }));
+    await assertFails(updateDoc(doc(as('p1'), 'notifications/n1'), { read: true, userId: 'p2' }));
+    await assertFails(updateDoc(doc(as('p2'), 'notifications/n1'), { read: true }));
+  });
+  test('no client creates or deletes a notification', async () => {
+    await assertFails(setDoc(doc(as('p1'), 'notifications/n3'), { userId: 'p1', type: 'offer', read: false, createdAt: now() }));
+    await assertFails(setDoc(doc(as('a1'), 'notifications/n3'), { userId: 'p1', type: 'offer', read: false, createdAt: now() }));
+    await assertFails(deleteDoc(doc(as('p1'), 'notifications/n1')));
+  });
+});
+
+describe('rewards points cannot be set by the user', () => {
+  test('a user cannot write rewardPoints on his or her own profile, nor register with them', async () => {
+    await assertFails(updateDoc(doc(as('p1'), 'users/p1'), { rewardPoints: 99999 }));
+    await assertFails(setDoc(doc(as('newUser'), 'users/newUser'), { role: 'patient', rewardPoints: 500 }));
+    await assertSucceeds(updateDoc(doc(as('p1'), 'users/p1'), { bloodType: 'A+', age: 30 }));
+  });
+});
+
+describe('priority requests (Flow 5; FR-070, FR-083)', () => {
+  const req = (o = {}) => ({
+    bookingId: 'bk-conf', patientId: 'p1', doctorId: 'd1', branchId: 'b1', condition: 'Sudden Weakness',
+    description: 'since this morning', status: 'received', createdAt: serverTimestamp(), ...o,
+  });
+  test('a patient sends a request for a confirmed booking of his or her own', async () => {
+    await assertSucceeds(setDoc(doc(as('p1'), 'priority_requests/bk-conf'), req()));
+  });
+  test('refused: someone else\'s booking, an unconfirmed booking, a forged status or time, extra fields', async () => {
+    await assertFails(setDoc(doc(as('p2'), 'priority_requests/bk-conf'), req({ patientId: 'p2' })));
+    await assertFails(setDoc(doc(as('p1'), 'priority_requests/bk-pending'), req({ bookingId: 'bk-pending' })));
+    await assertFails(setDoc(doc(as('p1'), 'priority_requests/bk-conf'), req({ status: 'prioritized' })));
+    await assertFails(setDoc(doc(as('p1'), 'priority_requests/bk-conf'), req({ createdAt: Timestamp.now() })));
+    await assertFails(setDoc(doc(as('p1'), 'priority_requests/bk-conf'), req({ queueType: 'priority' })));
+    await assertFails(setDoc(doc(as('p1'), 'priority_requests/bk-conf'), req({ doctorId: 'd2' })));
+    await assertFails(setDoc(doc(as('p1'), 'priority_requests/bk-conf'), req({ condition: '' })));
+    await assertFails(setDoc(doc(as('p1'), 'priority_requests/bk-conf'), req({ description: 'x'.repeat(501) })));
+    await assertFails(setDoc(doc(as('d1'), 'priority_requests/bk-conf'), req({ patientId: 'd1' })));
+  });
+  test('the patient, the doctor and the receptionist of the branch read it; others do not', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'priority_requests/bk-conf'), { ...req(), createdAt: now() });
+    });
+    await assertSucceeds(getDoc(doc(as('p1'), 'priority_requests/bk-conf')));
+    await assertSucceeds(getDoc(doc(as('d1'), 'priority_requests/bk-conf')));
+    await assertSucceeds(getDoc(doc(as('r1'), 'priority_requests/bk-conf')));
+    await assertFails(getDoc(doc(as('p2'), 'priority_requests/bk-conf')));
+    await assertFails(getDoc(doc(as('r2'), 'priority_requests/bk-conf')));
+    await assertFails(getDoc(doc(as('d2'), 'priority_requests/bk-conf')));
+  });
+  test('a missing request reads as not found for its patient (no permission error)', async () => {
+    await assertSucceeds(getDoc(doc(as('p1'), 'priority_requests/none')));
+  });
+  test('the clinic records what happened; the patient cannot change it', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'priority_requests/bk-conf'), { ...req(), createdAt: now() });
+    });
+    await assertSucceeds(updateDoc(doc(as('r1'), 'priority_requests/bk-conf'), { status: 'doctorNotified', updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(as('d1'), 'priority_requests/bk-conf'), { status: 'prioritized', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(as('r2'), 'priority_requests/bk-conf'), { status: 'prioritized', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(as('p1'), 'priority_requests/bk-conf'), { status: 'prioritized', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(as('r1'), 'priority_requests/bk-conf'), { status: 'received', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(as('r1'), 'priority_requests/bk-conf'), { condition: 'x', updatedAt: serverTimestamp() }));
+    await assertFails(deleteDoc(doc(as('r1'), 'priority_requests/bk-conf')));
+  });
+});

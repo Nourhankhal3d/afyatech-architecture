@@ -16,6 +16,7 @@ import { auditVerificationChange, revokeGrantOnVisitCompleted } from './grants.t
 import { handlePaymentCallback, recordClinicPayment, startOnlinePayment } from './payments.ts';
 import { markNoShows, rejoinLatePatient } from './queue.ts';
 import { creditOnCancellation, processRefund } from './refunds.ts';
+import { awardBookingPoints } from './rewards.ts';
 import { dailyReport } from './report.ts';
 import { provisionReceptionist } from './staff.ts';
 import { BackendError } from './store.ts';
@@ -146,6 +147,13 @@ export const onBookingCancelled = onDocumentUpdated({ region, document: 'booking
   const c = changed(event);
   if (c !== undefined && c.before.status !== 'cancelled' && c.after.status === 'cancelled') {
     await creditOnCancellation(deps(), event.params.id);
+  }
+});
+
+export const onBookingConfirmed = onDocumentUpdated({ region, document: 'bookings/{id}' }, async (event) => {
+  const c = changed(event);
+  if (c !== undefined && c.before.status !== 'confirmed' && c.after.status === 'confirmed') {
+    await awardBookingPoints(deps(), event.params.id);
   }
 });
 
