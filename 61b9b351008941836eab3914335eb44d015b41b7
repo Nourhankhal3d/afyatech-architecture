@@ -1,0 +1,170 @@
+defect repro (exploratory): 61b9b351008941836eab3914335eb44d015b41b7
+    not ok 1 - a finished (done) entry cannot be called again
+    not ok 2 - a waiting patient cannot be marked done without being called
+not ok 1 - RL-01 doctor can rewrite the state of a queue entry
+    not ok 1 - after the visit is over the doctor cannot get access to the patient file again
+not ok 2 - RL-01c exploit chain: revive a finished entry, then regain the medical file
+    not ok 1 - an unrelated patient cannot read the entries of someone else's queue
+not ok 3 - RL-02 queue privacy
+    not ok 1 - one patient cannot hold a second slot of the same doctor at the same time
+not ok 4 - RL-03 slot hoarding
+    not ok 1 - a patient cannot write audit entries about a patient id that does not exist
+not ok 5 - RL-04 audit log
+    not ok 1 - a patient account cannot create a doctor profile
+not ok 6 - RL-05 doctors registry
+    not ok 1 - a patient cannot cancel a booking whose queue entry is already called
+not ok 7 - RL-06 cancelling during the consultation
+# tests 8
+# pass 0
+# fail 8
+
+9:    not ok 1 - a finished (done) entry cannot be called again
+10-      ---
+11-      duration_ms: 578.848745
+12-      type: 'test'
+13-      location: '/home/runner/work/afyatech-architecture/afyatech-architecture/rules-test/defects.repro.js:60:3'
+14-      failureType: 'testCodeFailure'
+15-      error: 'Expected request to fail, but it succeeded.'
+16-      code: 'ERR_TEST_FAILURE'
+17-      stack: |-
+18-        pr.then._a (file:///home/runner/work/afyatech-architecture/afyatech-architecture/rules-test/node_modules/@firebase/rules-unit-testing/dist/esm/index.esm.js:571:31)
+19-        process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+20-        async TestContext.<anonymous> (file:///home/runner/work/afyatech-architecture/afyatech-architecture/rules-test/defects.repro.js:61:5)
+21-        async Test.run (node:internal/test_runner/test:1054:7)
+--
+27:    not ok 2 - a waiting patient cannot be marked done without being called
+28-      ---
+29-      duration_ms: 188.380077
+30-      type: 'test'
+31-      location: '/home/runner/work/afyatech-architecture/afyatech-architecture/rules-test/defects.repro.js:63:3'
+32-      failureType: 'testCodeFailure'
+33-      error: 'Expected request to fail, but it succeeded.'
+34-      code: 'ERR_TEST_FAILURE'
+35-      stack: |-
+36-        pr.then._a (file:///home/runner/work/afyatech-architecture/afyatech-architecture/rules-test/node_modules/@firebase/rules-unit-testing/dist/esm/index.esm.js:571:31)
+37-        process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+38-        async TestContext.<anonymous> (file:///home/runner/work/afyatech-architecture/afyatech-architecture/rules-test/defects.repro.js:64:5)
+39-        async Test.run (node:internal/test_runner/test:1054:7)
+--
+43:not ok 1 - RL-01 doctor can rewrite the state of a queue entry
+44-  ---
+45-  duration_ms: 2859.390143
+46-  type: 'suite'
+47-  location: '/home/runner/work/afyatech-architecture/afyatech-architecture/rules-test/defects.repro.js:59:1'
+48-  failureType: 'subtestsFailed'
+49-  error: '2 subtests failed'
+50-  code: 'ERR_TEST_FAILURE'
+51-  ...
+52-# Subtest: RL-01c exploit chain: revive a finished entry, then regain the medical file
+53-    # Subtest: after the visit is over the doctor cannot get access to the patient file again
+54:    not ok 1 - after the visit is over the doctor cannot get access to the patient file again
+55-      ---
+56-      duration_ms: 161.78572
+57-      type: 'test'
+58-      location: '/home/runner/work/afyatech-architecture/afyatech-architecture/rules-test/defects.repro.js:69:3'
+59-      failureType: 'testCodeFailure'
+60-      error: 'Expected request to fail, but it succeeded.'
+61-      code: 'ERR_TEST_FAILURE'
+62-      stack: |-
+63-        pr.then._a (file:///home/runner/work/afyatech-architecture/afyatech-architecture/rules-test/node_modules/@firebase/rules-unit-testing/dist/esm/index.esm.js:571:31)
+64-        process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+65-        async TestContext.<anonymous> (file:///home/runner/work/afyatech-architecture/afyatech-architecture/rules-test/defects.repro.js:72:5)
+66-        async Test.run (node:internal/test_runner/test:1054:7)
+--
+72:not ok 2 - RL-01c exploit chain: revive a finished entry, then regain the medical file
+73-  ---
+74-  duration_ms: 162.432135
+75-  type: 'suite'
+76-  location: '/home/runner/work/afyatech-architecture/afyatech-architecture/rules-test/defects.repro.js:68:1'
+77-  failureType: 'subtestsFailed'
+78-  error: '1 subtest failed'
+79-  code: 'ERR_TEST_FAILURE'
+80-  ...
+81-# Subtest: RL-02 queue privacy
+82-    # Subtest: an unrelated patient cannot read the entries of someone else's queue
+83:    not ok 1 - an unrelated patient cannot read the entries of someone else's queue
+84-      ---
+85-      duration_ms: 192.47065
+86-      type: 'test'
+87-      location: '/home/runner/work/afyatech-architecture/afyatech-architecture/rules-test/defects.repro.js:79:3'
+88-      failureType: 'testCodeFailure'
+89-      error: 'Expected request to fail, but it succeeded.'
+90-      code: 'ERR_TEST_FAILURE'
+91-      stack: |-
+92-        pr.then._a (file:///home/runner/work/afyatech-architecture/afyatech-architecture/rules-test/node_modules/@firebase/rules-unit-testing/dist/esm/index.esm.js:571:31)
+93-        async TestContext.<anonymous> (file:///home/runner/work/afyatech-architecture/afyatech-architecture/rules-test/defects.repro.js:80:5)
+94-        async Test.run (node:internal/test_runner/test:1054:7)
+95-        async Promise.all (index 0)
+--
+100:not ok 3 - RL-02 queue privacy
+101-  ---
+102-  duration_ms: 192.952187
+103-  type: 'suite'
+104-  location: '/home/runner/work/afyatech-architecture/afyatech-architecture/rules-test/defects.repro.js:78:1'
+105-  failureType: 'subtestsFailed'
+106-  error: '1 subtest failed'
+107-  code: 'ERR_TEST_FAILURE'
+108-  ...
+109-# Subtest: RL-03 slot hoarding
+110-    # Subtest: one patient cannot hold a second slot of the same doctor at the same time
+111:    not ok 1 - one patient cannot hold a second slot of the same doctor at the same time
+112-      ---
+113-      duration_ms: 203.026827
+114-      type: 'test'
+115-      location: '/home/runner/work/afyatech-architecture/afyatech-architecture/rules-test/defects.repro.js:85:3'
+116-      failureType: 'testCodeFailure'
+117-      error: 'Expected request to fail, but it succeeded.'
+118-      code: 'ERR_TEST_FAILURE'
+119-      stack: |-
+120-        pr.then._a (file:///home/runner/work/afyatech-architecture/afyatech-architecture/rules-test/node_modules/@firebase/rules-unit-testing/dist/esm/index.esm.js:571:31)
+121-        process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+122-        async TestContext.<anonymous> (file:///home/runner/work/afyatech-architecture/afyatech-architecture/rules-test/defects.repro.js:87:5)
+123-        async Test.run (node:internal/test_runner/test:1054:7)
+--
+129:not ok 4 - RL-03 slot hoarding
+130-  ---
+131-  duration_ms: 203.558348
+132-  type: 'suite'
+133-  location: '/home/runner/work/afyatech-architecture/afyatech-architecture/rules-test/defects.repro.js:84:1'
+134-  failureType: 'subtestsFailed'
+135-  error: '1 subtest failed'
+136-  code: 'ERR_TEST_FAILURE'
+137-  ...
+138-# Subtest: RL-04 audit log
+139-    # Subtest: a patient cannot write audit entries about a patient id that does not exist
+140:    not ok 1 - a patient cannot write audit entries about a patient id that does not exist
+141-      ---
+142-      duration_ms: 88.236489
+143-      type: 'test'
+144-      location: '/home/runner/work/afyatech-architecture/afyatech-architecture/rules-test/defects.repro.js:92:3'
+145-      failureType: 'testCodeFailure'
+146-      error: 'Expected request to fail, but it succeeded.'
+147-      code: 'ERR_TEST_FAILURE'
+148-      stack: |-
+149-        pr.then._a (file:///home/runner/work/afyatech-architecture/afyatech-architecture/rules-test/node_modules/@firebase/rules-unit-testing/dist/esm/index.esm.js:571:31)
+150-        process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+151-        async TestContext.<anonymous> (file:///home/runner/work/afyatech-architecture/afyatech-architecture/rules-test/defects.repro.js:93:5)
+152-        async Test.run (node:internal/test_runner/test:1054:7)
+--
+158:not ok 5 - RL-04 audit log
+159-  ---
+160-  duration_ms: 88.639269
+161-  type: 'suite'
+162-  location: '/home/runner/work/afyatech-architecture/afyatech-architecture/rules-test/defects.repro.js:91:1'
+163-  failureType: 'subtestsFailed'
+164-  error: '1 subtest failed'
+165-  code: 'ERR_TEST_FAILURE'
+166-  ...
+167-# Subtest: RL-05 doctors registry
+168-    # Subtest: a patient account cannot create a doctor profile
+169:    not ok 1 - a patient account cannot create a doctor profile
+170-      ---
+171-      duration_ms: 97.153118
+172-      type: 'test'
+173-      location: '/home/runner/work/afyatech-architecture/afyatech-architecture/rules-test/defects.repro.js:100:3'
+174-      failureType: 'testCodeFailure'
+175-      error: 'Expected request to fail, but it succeeded.'
+176-      code: 'ERR_TEST_FAILURE'
+177-      stack: |-
+178-        pr.then._a (file:///home/runner/work/afyatech-architecture/afyatech-architecture/rules-test/node_modules/@firebase/rules-unit-testing/dist/esm/index.esm.js:571:31)
+179-        process.processTicksAndRejections (node:internal/process/task_queues:103:5)
