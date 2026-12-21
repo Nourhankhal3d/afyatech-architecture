@@ -60,9 +60,10 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
         ),
         SizedBox(
           height: 44,
-          child: ListView(
+          child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
             children: [
               for (final (i, t) in _tabs.indexed)
                 Padding(
@@ -78,6 +79,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                   ),
                 ),
             ],
+          ),
           ),
         ),
         Expanded(child: _body()),
