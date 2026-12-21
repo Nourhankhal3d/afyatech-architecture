@@ -66,6 +66,10 @@ import 'package:afyatech_architecture/MedicalFileModule/UI/medical_records_scree
 import 'package:afyatech_architecture/QueueModule/UI/priority_request_screen.dart';
 import 'package:afyatech_architecture/BookingModule/UI/appointment_confirmed_view.dart';
 import 'package:afyatech_architecture/app/lang.dart';
+import 'package:afyatech_architecture/ETAModule/Data/location_repository.dart';
+import 'package:afyatech_architecture/ETAModule/Logic/travel_predictor.dart';
+import 'package:afyatech_architecture/ETAModule/UI/location_picker_screen.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:afyatech_architecture/app/app_dependencies.dart';
 import 'package:afyatech_architecture/app/app_theme.dart';
 import 'package:afyatech_architecture/app/session.dart';
@@ -201,6 +205,7 @@ class Demo {
     medicalFileRepository: _Files(this),
     visits: _Visits(),
     notificationRepository: _Inbox(),
+    locationRepository: _Locations(),
     priorityRequestRepository: _Priority(),
   );
 }
@@ -346,6 +351,13 @@ class _Files implements MedicalFileRepository {
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError('MedicalFileRepository.${i.memberName}');
 }
 
+class _Locations implements LocationRepository {
+  @override
+  Future<({double lat, double lng})?> branchLocation(String branchId) async => (lat: 31.2156, lng: 29.9553);
+  @override
+  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('LocationRepository.${i.memberName}');
+}
+
 class _Inbox implements NotificationRepository {
   @override
   Stream<List<PatientNotification>> watchFor(String userId) => _once([
@@ -446,6 +458,7 @@ void main() {
     ('05-doctor-profile-booking', () => DoctorProfileScreen(session: patient, doctorId: 'd1'), null),
     ('06-my-bookings', () => MyBookingsScreen(session: patient), null),
     ('07-patient-queue-status', () => QueueStatusScreen(session: patient, booking: booking1), null),
+    ('07b-location-picker', () => LocationPickerScreen(clinic: const LatLng(31.2156, 29.9553), model: SmartEta(), patientsAhead: 5, initial: const LatLng(31.26, 29.99), showTiles: false), null),
     ('08-balance', () => BalanceScreen(session: patient), null),
     ('09-doctor-home', () => DoctorHomeScreen(session: doctor), null),
     ('10-doctor-visit', () => VisitScreen(session: doctor, entry: entry), null),

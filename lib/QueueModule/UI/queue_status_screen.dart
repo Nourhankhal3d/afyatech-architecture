@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
 
 import 'package:afyatech_architecture/BookingModule/Data/booking_model.dart';
+import 'package:afyatech_architecture/ETAModule/Logic/travel_predictor.dart';
+import 'package:afyatech_architecture/ETAModule/UI/location_picker_screen.dart';
 import 'package:afyatech_architecture/QueueModule/Data/queue_entry_model.dart';
 import 'package:afyatech_architecture/QueueModule/Logic/patient_queue_view_model.dart';
 import 'package:afyatech_architecture/app/app_colors.dart';
@@ -93,28 +96,7 @@ class _QueueStatusScreenState extends State<QueueStatusScreen> {
                   child: const Text('Check in'),
                 )
               else
-                TealCard(child: _status(entry, vm)),
-              if (entry != null) ...[
-                const SizedBox(height: 12),
-                const AppCard(
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.location_on_outlined,
-                        color: AppColors.darkTeal,
-                      ),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'Location & Distance: your location is not shared with the app yet, so distance and travel time are not shown.',
-                          style: TextStyle(fontSize: 13),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                ..._smart(entry, vm),
-              ],
+                ..._tracking(entry, vm),
               if (entry?.status == QueueEntryStatus.late)
                 FilledButton(
                   onPressed: vm.busy ? null : () => vm.decline(b.id),
@@ -127,35 +109,264 @@ class _QueueStatusScreenState extends State<QueueStatusScreen> {
     );
   }
 
-  /// Smart notifications derived from the live queue, not stored or pushed.
-  List<Widget> _smart(QueueEntryModel e, PatientQueueViewModel vm) {
-    final ahead = e.status == QueueEntryStatus.waiting
-        ? vm.patientsAhead(e.id)
-        : null;
-    final lines = <String>[
-      if (e.status == QueueEntryStatus.called) 'It is your turn.',
-      if (ahead == 0) 'You are next.',
-      if (ahead != null && ahead > 0)
-        'Only $ahead patient${ahead == 1 ? '' : 's'} left before your turn.',
-    ];
-    if (lines.isEmpty) return const [];
-    return [
-      const SectionHeader('Smart Notifications'),
-      for (final l in lines)
-        AppCard(
-          child: Row(
-            children: [
-              const Icon(
-                Icons.notifications_active_outlined,
-                color: AppColors.burntOrange,
-              ),
-              const SizedBox(width: 12),
-              Expanded(child: Text(l)),
-            ],
-          ),
+  LatLng? _home;
+  LatLng? _clinic;
+  final _model = SmartEta();
+  int? _initialAhead;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final loc = await AppScope.of(context).locations
+          .branchLocation(widget.booking.branchId)
+          .catchError((_) => null);
+      if (mounted && loc != null) {
+        setState(() => _clinic = LatLng(loc.lat, loc.lng));
+      }
+    });
+  }
+
+  Future<void> _pick(int ahead) async {
+    final c = _clinic;
+    if (c == null) return;
+    final p = await Navigator.of(context).push<LatLng>(
+      MaterialPageRoute(
+        builder: (_) => LocationPickerScreen(
+          clinic: c,
+          model: _model,
+          patientsAhead: ahead,
+          initial: _home,
         ),
+      ),
+    );
+    if (p != null && mounted) setState(() => _home = p);
+  }
+
+  /// The tracking design: queue card, Location & Distance, Smart notifications, how it works.
+  List<Widget> _tracking(QueueEntryModel e, PatientQueueViewModel vm) {
+    if (e.status != QueueEntryStatus.waiting) {
+      return [TealCard(child: _status(e, vm))];
+    }
+    final ahead = vm.patientsAhead(e.id) ?? 0;
+    _initialAhead = (_initialAhead == null || ahead > _initialAhead!)
+        ? ahead
+        : _initialAhead;
+    final progress = _initialAhead == 0 ? 1.0 : 1 - ahead / _initialAhead!;
+    final pred = (_home == null || _clinic == null)
+        ? null
+        : _model.predict(
+            fromLat: _home!.latitude,
+            fromLng: _home!.longitude,
+            toLat: _clinic!.latitude,
+            toLng: _clinic!.longitude,
+            patientsAhead: ahead,
+            now: DateTime.now(),
+          );
+    final leave = pred == null
+        ? '-'
+        : pred.leaveNow(DateTime.now())
+        ? 'Now'
+        : '${pred.leaveAt.difference(DateTime.now()).inMinutes} min';
+    Widget stat(IconData icon, String label, String value) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(
+        children: [
+          Icon(icon, color: Colors.white70),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(label, style: const TextStyle(color: Colors.white)),
+          ),
+          Text(
+            value,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 22,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+    Widget note(String text, IconData icon, Color color) => Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: Colors.white),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(text, style: const TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+    final notes = [
+      if (ahead == 0) note('You are next', Icons.check_circle_outline, AppColors.darkTeal),
+      if (ahead > 0 && ahead <= 5)
+        note(
+          'Only $ahead patient${ahead == 1 ? '' : 's'} left before your turn',
+          Icons.error_outline,
+          AppColors.burntOrange,
+        ),
+      if (pred != null && pred.leaveNow(DateTime.now()) && ahead > 0)
+        note('You can leave home now', Icons.notifications_none, AppColors.primaryCyan),
+    ];
+    return [
+      TealCard(
+        color: AppColors.darkTeal,
+        child: Column(
+          children: [
+            const Text(
+              'Your Queue Number',
+              style: TextStyle(color: Colors.white70),
+            ),
+            Text(
+              '${vm.positionOf(e.id) ?? '-'}',
+              style: const TextStyle(color: Colors.white, fontSize: 56),
+            ),
+            const Divider(color: Colors.white24),
+            stat(Icons.groups_outlined, 'Patients ahead', '$ahead'),
+            stat(Icons.directions_car_outlined, 'Time to Leave Home', leave),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: progress.clamp(0.0, 1.0),
+                minHeight: 8,
+                color: AppColors.primaryCyan,
+                backgroundColor: Colors.white24,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Text(
+                  '$ahead patients ahead',
+                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                ),
+                const Spacer(),
+                Text(
+                  '${(progress * 100).round()}% complete',
+                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 12),
+      AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Row(
+              children: [
+                Icon(Icons.location_on_outlined, color: AppColors.darkTeal),
+                SizedBox(width: 8),
+                Text('Location & Distance'),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Container(
+              height: 120,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: AppColors.pastelBlue.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              alignment: Alignment.center,
+              child: OutlinedButton.icon(
+                onPressed: _clinic == null ? null : () => _pick(ahead),
+                icon: const Icon(Icons.map_outlined),
+                label: Text(
+                  _clinic == null
+                      ? 'Clinic location is not set'
+                      : _home == null
+                      ? 'Choose your location on the map'
+                      : 'Change location',
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEAF4FB),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                children: [
+                  const CircleAvatar(
+                    backgroundColor: AppColors.primaryCyan,
+                    child: Icon(Icons.navigation_outlined, color: Colors.white),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _kv(
+                      'Distance to Clinic',
+                      pred == null ? '-' : '${pred.distanceKm.toStringAsFixed(1)} km',
+                    ),
+                  ),
+                  Expanded(
+                    child: _kv(
+                      'Travel Time',
+                      pred == null ? '-' : '${pred.travel.inMinutes} minutes',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+      if (notes.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        const SectionHeader('Smart Notifications'),
+        const SizedBox(height: 8),
+        ...notes,
+      ],
+      AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('How we calculate your time'),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final t in const [
+                  'Your current location',
+                  'Clinic location',
+                  'Time of day traffic',
+                  'Your queue number',
+                ])
+                  Chip(label: Text(t, style: const TextStyle(fontSize: 12))),
+              ],
+            ),
+          ],
+        ),
+      ),
     ];
   }
+
+  Widget _kv(String k, String v) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(k, style: const TextStyle(fontSize: 12, color: AppColors.textLight)),
+      Text(
+        v,
+        style: const TextStyle(
+          fontWeight: FontWeight.bold,
+          color: AppColors.darkTeal,
+        ),
+      ),
+    ],
+  );
 
   Widget _status(QueueEntryModel e, PatientQueueViewModel vm) {
     final eta = vm.estimatedEntry(e.id);

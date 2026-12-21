@@ -98,6 +98,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   key: _form,
                   child: Column(
                     children: [
+                      const FieldLabel('Email Address'),
                       TextFormField(
                         controller: _email,
                         keyboardType: TextInputType.emailAddress,
@@ -110,6 +111,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             : null,
                       ),
                       const SizedBox(height: 18),
+                      const FieldLabel('Password'),
                       TextFormField(
                         controller: _password,
                         obscureText: _hide,

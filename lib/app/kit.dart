@@ -585,3 +585,29 @@ class StatusChip extends StatelessWidget {
     ),
   );
 }
+
+/// Small teal label above a form field, as in the original design.
+class FieldLabel extends StatelessWidget {
+  const FieldLabel(this.text, {super.key, this.optional = false});
+
+  final String text;
+  final bool optional;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(left: 4, bottom: 6, top: 4),
+    child: Align(
+      alignment: Alignment.centerLeft,
+      child: Text.rich(
+        TextSpan(
+          text: text,
+          children: [
+            if (optional)
+              const TextSpan(text: ' (Optional)', style: TextStyle(fontSize: 11)),
+          ],
+        ),
+        style: const TextStyle(color: AppColors.darkTeal, fontSize: 13),
+      ),
+    ),
+  );
+}

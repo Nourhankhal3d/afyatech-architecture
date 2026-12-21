@@ -106,7 +106,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   key: _form,
                   child: Column(
                     children: [
-                      TextFormField(
+                      const FieldLabel('Full Name'),
+                     TextFormField(
                         controller: _name,
                         decoration: pillDecoration(
                           'Enter your full name',
@@ -115,6 +116,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         validator: required,
                       ),
                       const SizedBox(height: 16),
+                      const FieldLabel('Mobile Number'),
                       TextFormField(
                         controller: _phone,
                         keyboardType: TextInputType.phone,
@@ -125,6 +127,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         validator: required,
                       ),
                       const SizedBox(height: 16),
+                      const FieldLabel('Email Address'),
                       TextFormField(
                         controller: _email,
                         keyboardType: TextInputType.emailAddress,
@@ -137,6 +140,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             : null,
                       ),
                       const SizedBox(height: 16),
+                      const FieldLabel('Password'),
                       TextFormField(
                         controller: _password,
                         obscureText: _hide,
@@ -156,6 +160,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             : null,
                       ),
                       const SizedBox(height: 16),
+                      const FieldLabel('Confirm Password'),
                       TextFormField(
                         controller: _confirm,
                         obscureText: _hide,
@@ -168,6 +173,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             : null,
                       ),
                       const SizedBox(height: 16),
+                      const FieldLabel('Blood Type', optional: true),
                       DropdownButtonFormField<String>(
                         initialValue: _blood,
                         decoration: pillDecoration(
@@ -190,6 +196,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         onChanged: (v) => setState(() => _blood = v),
                       ),
                       const SizedBox(height: 16),
+                      const FieldLabel('Age', optional: true),
                       TextFormField(
                         controller: _age,
                         keyboardType: TextInputType.number,
@@ -250,6 +257,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ),
                         )
                       : const Text('Sign Up'),
+                ),
+                const SizedBox(height: 16),
+                Center(
+                  child: GestureDetector(
+                    onTap: () => Navigator.of(context).maybePop(),
+                    child: const Text.rich(
+                      TextSpan(
+                        text: 'Already have an account? ',
+                        children: [
+                          TextSpan(
+                            text: 'Login',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                      style: TextStyle(color: AppColors.primaryCyan),
+                    ),
+                  ),
                 ),
               ],
             ),
