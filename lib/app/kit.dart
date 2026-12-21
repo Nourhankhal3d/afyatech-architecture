@@ -239,9 +239,10 @@ class AppBottomNav extends StatelessWidget {
     required this.onTap,
     this.items = const [
       (Icons.home, 'Home'),
-      (Icons.medical_services_outlined, 'Doctors'),
+      (Icons.calendar_month_outlined, 'Schedule'),
+      (Icons.priority_high, 'Priority'),
+      (Icons.notifications_none, 'Alerts'),
       (Icons.person_outline, 'Profile'),
-      (Icons.file_copy_outlined, 'Records'),
     ],
   });
 

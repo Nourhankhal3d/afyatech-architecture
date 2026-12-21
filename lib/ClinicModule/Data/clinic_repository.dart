@@ -44,6 +44,12 @@ class ClinicRepository {
     return [for (final d in snap.docs) (d.data()['score'] as num).toInt()];
   }
 
+  /// FR-110: the ratings of a doctor with their comments, for the reviews list.
+  Future<List<Map<String, dynamic>>> reviewsOf(String doctorId) async {
+    final snap = await _ratings.where('doctorId', isEqualTo: doctorId).get();
+    return [for (final d in snap.docs) d.data()];
+  }
+
   /// Branch list for pickers (readable by any signed-in user; written by an administrator).
   Stream<List<Map<String, dynamic>>> watchBranches() =>
       _branches.snapshots().map(

@@ -165,6 +165,33 @@ class _LoginScreenState extends State<LoginScreen> {
                         )
                       : const Text('Login'),
                 ),
+                const SizedBox(height: 20),
+                const Text(
+                  'Or continue with',
+                  style: TextStyle(color: Colors.grey, fontSize: 13),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    for (final (icon, label) in [
+                      (Icons.g_mobiledata, 'Google'),
+                      (Icons.apple, 'Apple'),
+                    ])
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: OutlinedButton.icon(
+                            onPressed: () => showSnack(
+                              context,
+                              '$label sign-in is not available yet.',
+                            ),
+                            icon: Icon(icon),
+                            label: Text(label),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ],
             ),
           ),

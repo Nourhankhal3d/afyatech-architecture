@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:afyatech_architecture/BookingModule/Data/booking_model.dart';
 import 'package:afyatech_architecture/ClinicModule/UI/doctor_profile_screen.dart';
 import 'package:afyatech_architecture/ClinicModule/UI/doctor_search_screen.dart';
-import 'package:afyatech_architecture/ClinicModule/UI/patient_profile_screen.dart';
-import 'package:afyatech_architecture/MedicalFileModule/UI/medical_file_screen.dart';
+import 'package:afyatech_architecture/MedicalFileModule/UI/medical_records_screen.dart';
 import 'package:afyatech_architecture/NotificationModule/UI/notification_center_screen.dart';
 import 'package:afyatech_architecture/QueueModule/UI/queue_status_screen.dart';
 import 'package:afyatech_architecture/app/app_colors.dart';
@@ -17,9 +16,12 @@ import 'package:afyatech_architecture/app/widgets.dart';
 /// and recommended doctors (both read from the approved doctors), the next appointment as the
 /// "Virtual Queue" style card, the medical card, and the bottom navigation.
 class PatientHomeScreen extends StatefulWidget {
-  const PatientHomeScreen({super.key, required this.session});
+  const PatientHomeScreen({super.key, required this.session, this.onTab});
 
   final Session session;
+
+  /// Switches the shell's tab (1 Schedule, 2 Priority, 3 Alerts, 4 Profile).
+  final ValueChanged<int>? onTab;
 
   @override
   State<PatientHomeScreen> createState() => _PatientHomeScreenState();
@@ -76,7 +78,9 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
                   children: [
                     WelcomeHeader(
                       name: name,
-                      onBell: () => _open(const NotificationCenterScreen()),
+                      onBell: () => widget.onTab != null
+                          ? widget.onTab!(3)
+                          : _open(NotificationCenterScreen(userId: widget.session.uid)),
                     ),
                     const SizedBox(height: 16),
                     SearchBar24(
@@ -266,10 +270,7 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
                     TealCard(
                       color: AppColors.primaryCyan,
                       onTap: () => _open(
-                        MedicalFileScreen(
-                          session: widget.session,
-                          patientId: widget.session.uid,
-                        ),
+                        MedicalRecordsScreen(session: widget.session),
                       ),
                       child: const Row(
                         children: [
@@ -304,30 +305,27 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
                         ],
                       ),
                     ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      height: 52,
+                      child: FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.error,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(26),
+                          ),
+                        ),
+                        onPressed: () => widget.onTab?.call(2),
+                        icon: const Icon(Icons.emergency),
+                        label: const Text('Emergency'),
+                      ),
+                    ),
                   ],
                 );
               },
             );
           },
         ),
-      ),
-      bottomNavigationBar: AppBottomNav(
-        selected: 0,
-        onTap: (i) {
-          switch (i) {
-            case 1:
-              _open(DoctorSearchScreen(session: widget.session));
-            case 2:
-              _open(PatientProfileScreen(session: widget.session));
-            case 3:
-              _open(
-                MedicalFileScreen(
-                  session: widget.session,
-                  patientId: widget.session.uid,
-                ),
-              );
-          }
-        },
       ),
     );
   }

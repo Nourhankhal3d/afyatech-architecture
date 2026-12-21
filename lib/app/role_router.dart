@@ -4,7 +4,7 @@ import 'package:afyatech_architecture/AuditModule/UI/admin_console_screen.dart';
 import 'package:afyatech_architecture/ClinicModule/UI/doctor_home_screen.dart';
 import 'package:afyatech_architecture/BookingModule/UI/reception_home_screen.dart';
 import 'package:afyatech_architecture/IdentityModule/UI/login_screen.dart';
-import 'package:afyatech_architecture/ClinicModule/UI/patient_home_screen.dart';
+import 'package:afyatech_architecture/ClinicModule/UI/patient_shell.dart';
 import 'package:afyatech_architecture/app/app_dependencies.dart';
 import 'package:afyatech_architecture/app/session.dart';
 import 'package:afyatech_architecture/app/widgets.dart';
@@ -41,7 +41,7 @@ class RoleRouter extends StatelessWidget {
               );
             }
             return switch (session.role) {
-              'patient' => PatientHomeScreen(session: session),
+              'patient' => PatientShell(session: session),
               'doctor' => DoctorHomeScreen(session: session),
               'receptionist' => ReceptionHomeScreen(session: session),
               'administrator' => AdminConsoleScreen(session: session),

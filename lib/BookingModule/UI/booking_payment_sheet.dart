@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:afyatech_architecture/BookingModule/Data/booking_model.dart';
 import 'package:afyatech_architecture/BookingModule/Logic/booking_view_model.dart';
+import 'package:afyatech_architecture/BookingModule/UI/appointment_confirmed_view.dart';
 import 'package:afyatech_architecture/PaymentModule/Logic/payment_service.dart';
 import 'package:afyatech_architecture/PaymentModule/Logic/payment_view_model.dart';
 import 'package:afyatech_architecture/app/app_dependencies.dart';
@@ -68,7 +69,10 @@ class _BookingPaymentSheetState extends State<BookingPaymentSheet> {
             builder: (context, _) {
               final busy = _pay!.busy || _book!.busy;
               if (status == BookingStatus.confirmed) {
-                return const StateView.empty('Your booking is confirmed.');
+                return AppointmentConfirmedView(
+                  booking: snap.data!,
+                  doctorId: widget.doctorId,
+                );
               }
               if (status == BookingStatus.expired ||
                   status == BookingStatus.cancelled) {

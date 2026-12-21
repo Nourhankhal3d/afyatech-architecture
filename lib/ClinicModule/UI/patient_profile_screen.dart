@@ -1,23 +1,26 @@
 import 'package:flutter/material.dart';
 
-import 'package:afyatech_architecture/BookingModule/UI/my_bookings_screen.dart';
-import 'package:afyatech_architecture/NotificationModule/UI/notification_center_screen.dart';
+import 'package:afyatech_architecture/ClinicModule/UI/edit_personal_info_screen.dart';
+import 'package:afyatech_architecture/ClinicModule/UI/rewards_screen.dart';
+import 'package:afyatech_architecture/IdentityModule/UI/change_password_screen.dart';
+import 'package:afyatech_architecture/MedicalFileModule/UI/medical_records_screen.dart';
 import 'package:afyatech_architecture/PaymentModule/UI/balance_screen.dart';
 import 'package:afyatech_architecture/app/app_colors.dart';
 import 'package:afyatech_architecture/app/app_dependencies.dart';
 import 'package:afyatech_architecture/app/kit.dart';
 import 'package:afyatech_architecture/app/session.dart';
+import 'package:afyatech_architecture/app/widgets.dart';
 
-/// Profile tab: the patient's account, with the entries that have a backend (bookings, balance and
-/// refunds, notifications) and sign out. Personal-info editing has no requirement and is not here.
+/// My Profile (Phase 3, Flow 8): identity, blood type, Health Rewards, account entries, logout.
+/// Support Chatbot and Medical Preferences have no backend and are shown as not available.
 class PatientProfileScreen extends StatelessWidget {
-  const PatientProfileScreen({super.key, required this.session, this.name});
+  const PatientProfileScreen({super.key, required this.session});
 
   final Session session;
-  final String? name;
 
   @override
   Widget build(BuildContext context) {
+    final deps = AppScope.of(context);
     void open(Widget screen) => Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => screen));
@@ -50,83 +53,160 @@ class PatientProfileScreen extends StatelessWidget {
             color: AppColors.textDark,
           ),
         ),
-        trailing: const Icon(Icons.chevron_right, color: AppColors.textLight),
+        trailing: const Icon(Icons.chevron_right),
         onTap: onTap,
       ),
     );
+    void soon() => showSnack(context, 'Not available yet.');
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Center(
-            child: Column(
-              children: [
-                const CircleAvatar(
-                  radius: 44,
-                  backgroundColor: AppColors.pastelBlue,
-                  child: Icon(
-                    Icons.person,
-                    size: 48,
-                    color: AppColors.navigationTeal,
-                  ),
+      appBar: AppBar(title: const Text('My Profile')),
+      body: StreamBuilder<Map<String, dynamic>?>(
+        stream: deps.users.watch(session.uid),
+        builder: (context, snap) {
+          if (snap.hasError) return StateView.error(errorText(snap.error!));
+          if (!snap.hasData && snap.connectionState == ConnectionState.waiting) {
+            return const StateView.loading();
+          }
+          final u = snap.data ?? const <String, dynamic>{};
+          final name = (u['name'] as String?) ?? session.email ?? 'Patient';
+          final blood = u['bloodType'] as String?;
+          final points = (u['rewardPoints'] is num)
+              ? (u['rewardPoints'] as num).toInt()
+              : 0;
+          final initials = name
+              .trim()
+              .split(RegExp(r'\s+'))
+              .where((w) => w.isNotEmpty)
+              .take(2)
+              .map((w) => w[0].toUpperCase())
+              .join();
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Center(
+                child: Column(
+                  children: [
+                    CircleAvatar(
+                      radius: 44,
+                      backgroundColor: AppColors.pastelBlue,
+                      child: Text(
+                        initials,
+                        style: const TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.navigationTeal,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      name,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.navigationTeal,
+                      ),
+                    ),
+                    Text(
+                      'ID: ${session.uid.substring(0, session.uid.length < 8 ? session.uid.length : 8).toUpperCase()}',
+                      style: const TextStyle(
+                        color: AppColors.textLight,
+                        fontSize: 12,
+                      ),
+                    ),
+                    if (blood != null && blood.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: StatusChip(
+                          'Blood Type $blood',
+                          color: const Color(0xFFFFE5E5),
+                        ),
+                      ),
+                    TextButton(
+                      onPressed: () => open(
+                        EditPersonalInfoScreen(session: session, user: u),
+                      ),
+                      child: const Text('Edit Profile'),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  name ?? session.email ?? 'Patient',
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.navigationTeal,
-                  ),
-                ),
-                if (session.email != null)
-                  Text(
-                    session.email!,
-                    style: const TextStyle(color: AppColors.textLight),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-          row(
-            Icons.event,
-            'My bookings',
-            () => open(MyBookingsScreen(session: session)),
-          ),
-          row(
-            Icons.account_balance_wallet_outlined,
-            'Balance and refunds',
-            () => open(BalanceScreen(session: session)),
-          ),
-          row(
-            Icons.notifications_none,
-            'Notifications',
-            () => open(const NotificationCenterScreen()),
-          ),
-          const SizedBox(height: 16),
-          OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.error,
-              side: const BorderSide(color: AppColors.error),
-              minimumSize: const Size.fromHeight(52),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(30),
               ),
-            ),
-            icon: const Icon(Icons.logout),
-            label: const Text('Log out'),
-            onPressed: () {
-              AppScope.of(context).auth.signOut();
-              Navigator.of(context).popUntil((r) => r.isFirst);
-            },
-          ),
-        ],
-      ),
-      bottomNavigationBar: AppBottomNav(
-        selected: 2,
-        onTap: (i) {
-          if (i != 2) Navigator.of(context).maybePop(i);
+              TealCard(
+                color: AppColors.navigationTeal,
+                onTap: () => open(RewardsScreen(points: points)),
+                child: Row(
+                  children: [
+                    const Icon(Icons.star, color: Colors.white, size: 36),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Health Rewards',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12,
+                            ),
+                          ),
+                          Text(
+                            '$points points',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 20,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Text(
+                      'Redeem Points',
+                      style: TextStyle(color: Colors.white, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              row(
+                Icons.folder_shared_outlined,
+                'My Medical Records',
+                () => open(MedicalRecordsScreen(session: session)),
+              ),
+              row(
+                Icons.person_outline,
+                'Edit Personal Information',
+                () => open(EditPersonalInfoScreen(session: session, user: u)),
+              ),
+              row(
+                Icons.lock_outline,
+                'Change Password',
+                () => open(const ChangePasswordScreen()),
+              ),
+              row(
+                Icons.account_balance_wallet_outlined,
+                'My Wallet',
+                () => open(BalanceScreen(session: session)),
+              ),
+              row(Icons.support_agent, 'Support Chatbot', soon),
+              row(Icons.tune, 'Medical Preferences', soon),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.error,
+                  side: const BorderSide(color: AppColors.error),
+                  minimumSize: const Size.fromHeight(52),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                ),
+                icon: const Icon(Icons.logout),
+                label: const Text('Logout'),
+                onPressed: deps.auth.signOut,
+              ),
+            ],
+          );
         },
       ),
     );

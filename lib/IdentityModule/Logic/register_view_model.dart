@@ -23,6 +23,9 @@ class RegisterViewModel extends ChangeNotifier {
     required String name,
     required bool asDoctor,
     String? specialty,
+    String? phone,
+    String? bloodType,
+    int? age,
   }) async {
     busy = true;
     error = null;
@@ -33,6 +36,9 @@ class RegisterViewModel extends ChangeNotifier {
         'role': asDoctor ? 'doctor' : 'patient',
         'name': name,
         'email': email,
+        if (phone != null && phone.isNotEmpty) 'phone': phone,
+        if (bloodType != null) 'bloodType': bloodType,
+        if (age != null) 'age': age,
       });
       if (asDoctor) {
         await _verification.register(uid, {

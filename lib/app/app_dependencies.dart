@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import 'package:afyatech_architecture/NotificationModule/Data/notification_repository.dart';
+import 'package:afyatech_architecture/QueueModule/Data/priority_request_repository.dart';
 import 'package:afyatech_architecture/AuditModule/Data/audit_log_repository.dart';
 import 'package:afyatech_architecture/AuditModule/Logic/audit_service.dart';
 import 'package:afyatech_architecture/BookingModule/Data/booking_repository.dart';
@@ -53,6 +55,8 @@ class AppDependencies {
     PaymentRepository? payments,
     VisitRepository? visits,
     MedicalFileRepository? medicalFileRepository,
+    NotificationRepository? notificationRepository,
+    PriorityRequestRepository? priorityRequestRepository,
   }) {
     this.auth = auth ?? FirebaseAuthClient();
     final api = backend ?? BackendFunctionsClient();
@@ -69,6 +73,8 @@ class AppDependencies {
     this.queue = queue ?? QueueRepository();
     this.payments = payments ?? PaymentRepository();
     this.visits = visits ?? VisitRepository();
+    inbox = notificationRepository ?? NotificationRepository();
+    priorityRequests = priorityRequestRepository ?? PriorityRequestRepository();
     final files = medicalFileRepository ?? MedicalFileRepository();
     final audit = AuditService(this.auditLogs);
     bookingService = BookingService(this.bookings, api);
@@ -114,6 +120,8 @@ class AppDependencies {
   late final QueueRepository queue;
   late final PaymentRepository payments;
   late final VisitRepository visits;
+  late final NotificationRepository inbox;
+  late final PriorityRequestRepository priorityRequests;
   late final BookingService bookingService;
   late final PaymentService paymentService;
   late final RefundService refundService;

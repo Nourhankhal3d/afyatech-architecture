@@ -30,5 +30,14 @@ class FirebaseAuthClient {
   Future<void> sendPasswordReset(String email) =>
       _auth.sendPasswordResetEmail(email: email);
 
+  /// FR-004: change the password of the signed-in user (asks for the current one first).
+  Future<void> changePassword(String current, String next) async {
+    final user = _auth.currentUser!;
+    await user.reauthenticateWithCredential(
+      EmailAuthProvider.credential(email: user.email!, password: current),
+    );
+    await user.updatePassword(next);
+  }
+
   Future<void> signOut() => _auth.signOut();
 }

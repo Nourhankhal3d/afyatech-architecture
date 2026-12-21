@@ -21,6 +21,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _specialty = TextEditingController();
+  final _phone = TextEditingController();
+  final _confirm = TextEditingController();
+  final _age = TextEditingController();
+  String? _blood;
   bool _doctor = false;
   RegisterViewModel? _vm;
 
@@ -37,6 +41,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       c.dispose();
     }
     _vm?.dispose();
+    _phone.dispose();
+    _confirm.dispose();
+    _age.dispose();
     super.dispose();
   }
 
@@ -48,6 +55,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       name: _name.text.trim(),
       asDoctor: _doctor,
       specialty: _doctor ? _specialty.text.trim() : null,
+      phone: _phone.text.trim(),
+      bloodType: _blood,
+      age: int.tryParse(_age.text.trim()),
     );
     if (mounted && _vm!.done) Navigator.of(context).popUntil((r) => r.isFirst);
   }
@@ -106,6 +116,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       const SizedBox(height: 16),
                       TextFormField(
+                        controller: _phone,
+                        keyboardType: TextInputType.phone,
+                        decoration: pillDecoration(
+                          'Enter your mobile number',
+                          Icons.phone_outlined,
+                        ),
+                        validator: required,
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
                         controller: _email,
                         keyboardType: TextInputType.emailAddress,
                         decoration: pillDecoration(
@@ -134,6 +154,48 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         validator: (v) => (v == null || v.length < 6)
                             ? 'At least 6 characters'
                             : null,
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _confirm,
+                        obscureText: _hide,
+                        decoration: pillDecoration(
+                          'Confirm your password',
+                          Icons.lock_outline,
+                        ),
+                        validator: (v) =>
+                            v != _password.text ? 'Passwords do not match' : null,
+                      ),
+                      const SizedBox(height: 16),
+                      DropdownButtonFormField<String>(
+                        initialValue: _blood,
+                        decoration: pillDecoration(
+                          'Blood type (optional)',
+                          Icons.bloodtype_outlined,
+                        ),
+                        items: [
+                          for (final b in const [
+                            'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-',
+                          ])
+                            DropdownMenuItem(value: b, child: Text(b)),
+                        ],
+                        onChanged: (v) => setState(() => _blood = v),
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _age,
+                        keyboardType: TextInputType.number,
+                        decoration: pillDecoration(
+                          'Age (optional)',
+                          Icons.cake_outlined,
+                        ),
+                        validator: (v) {
+                          if (v == null || v.trim().isEmpty) return null;
+                          final n = int.tryParse(v.trim());
+                          return (n == null || n < 0 || n > 120)
+                              ? 'Enter a valid age'
+                              : null;
+                        },
                       ),
                       SwitchListTile(
                         value: _doctor,

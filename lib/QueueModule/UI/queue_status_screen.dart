@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:afyatech_architecture/BookingModule/Data/booking_model.dart';
 import 'package:afyatech_architecture/QueueModule/Data/queue_entry_model.dart';
 import 'package:afyatech_architecture/QueueModule/Logic/patient_queue_view_model.dart';
+import 'package:afyatech_architecture/app/app_colors.dart';
 import 'package:afyatech_architecture/app/app_dependencies.dart';
 import 'package:afyatech_architecture/app/kit.dart';
 import 'package:afyatech_architecture/app/session.dart';
@@ -93,6 +94,24 @@ class _QueueStatusScreenState extends State<QueueStatusScreen> {
                 )
               else
                 TealCard(child: _status(entry, vm)),
+              if (entry != null) ...[
+                const SizedBox(height: 12),
+                const AppCard(
+                  child: Row(
+                    children: [
+                      Icon(Icons.location_on_outlined, color: AppColors.darkTeal),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'Location & Distance: your location is not shared with the app yet, so distance and travel time are not shown.',
+                          style: TextStyle(fontSize: 13),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                ..._smart(entry, vm),
+              ],
               if (entry?.status == QueueEntryStatus.late)
                 FilledButton(
                   onPressed: vm.busy ? null : () => vm.decline(b.id),
@@ -103,6 +122,34 @@ class _QueueStatusScreenState extends State<QueueStatusScreen> {
         },
       ),
     );
+  }
+
+  /// Smart notifications derived from the live queue, not stored or pushed.
+  List<Widget> _smart(QueueEntryModel e, PatientQueueViewModel vm) {
+    final ahead = e.status == QueueEntryStatus.waiting
+        ? vm.patientsAhead(e.id)
+        : null;
+    final lines = <String>[
+      if (e.status == QueueEntryStatus.called) 'It is your turn.',
+      if (ahead == 0) 'You are next.',
+      if (ahead != null && ahead > 0)
+        'Only $ahead patient${ahead == 1 ? '' : 's'} left before your turn.',
+    ];
+    if (lines.isEmpty) return const [];
+    return [
+      const SectionHeader('Smart Notifications'),
+      for (final l in lines)
+        AppCard(
+          child: Row(
+            children: [
+              const Icon(Icons.notifications_active_outlined,
+                  color: AppColors.burntOrange),
+              const SizedBox(width: 12),
+              Expanded(child: Text(l)),
+            ],
+          ),
+        ),
+    ];
   }
 
   Widget _status(QueueEntryModel e, PatientQueueViewModel vm) {

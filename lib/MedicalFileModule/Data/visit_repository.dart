@@ -19,4 +19,20 @@ class VisitRepository {
     'status': 'completed',
     'completedAt': FieldValue.serverTimestamp(),
   });
+
+  /// The patient's own visits (diagnosis and prescription), newest first. Sorted here so no
+  /// composite index is needed.
+  Stream<List<Map<String, dynamic>>> watchForPatient(String patientId) =>
+      _visits
+          .where('patientId', isEqualTo: patientId)
+          .snapshots()
+          .map(
+            (s) => [
+              for (final d in s.docs) {...d.data(), 'id': d.id},
+            ]..sort((a, b) => _at(b).compareTo(_at(a))),
+          );
+
+  static DateTime _at(Map<String, dynamic> v) =>
+      ((v['completedAt'] ?? v['startedAt']) as Timestamp?)?.toDate() ??
+      DateTime.fromMillisecondsSinceEpoch(0);
 }

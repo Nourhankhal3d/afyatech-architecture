@@ -56,6 +56,16 @@ import 'package:afyatech_architecture/PaymentModule/Data/payment_repository.dart
 import 'package:afyatech_architecture/QueueModule/Data/queue_repository.dart';
 import 'package:afyatech_architecture/SubscriptionModule/Data/invoice_repository.dart';
 import 'package:afyatech_architecture/SubscriptionModule/Data/subscription_repository.dart';
+import 'package:afyatech_architecture/NotificationModule/Data/notification_repository.dart';
+import 'package:afyatech_architecture/QueueModule/Data/priority_request_repository.dart';
+import 'package:afyatech_architecture/ClinicModule/UI/patient_shell.dart';
+import 'package:afyatech_architecture/ClinicModule/UI/rewards_screen.dart';
+import 'package:afyatech_architecture/ClinicModule/UI/edit_personal_info_screen.dart';
+import 'package:afyatech_architecture/IdentityModule/UI/change_password_screen.dart';
+import 'package:afyatech_architecture/MedicalFileModule/UI/medical_records_screen.dart';
+import 'package:afyatech_architecture/QueueModule/UI/priority_request_screen.dart';
+import 'package:afyatech_architecture/BookingModule/UI/appointment_confirmed_view.dart';
+import 'package:afyatech_architecture/app/lang.dart';
 import 'package:afyatech_architecture/app/app_dependencies.dart';
 import 'package:afyatech_architecture/app/app_theme.dart';
 import 'package:afyatech_architecture/app/session.dart';
@@ -190,12 +200,17 @@ class Demo {
     payments: _Payments(this),
     medicalFileRepository: _Files(this),
     visits: _Visits(),
+    notificationRepository: _Inbox(),
+    priorityRequestRepository: _Priority(),
   );
 }
 
 class _Users implements UserRepository {
   @override
-  Future<Map<String, dynamic>?> get(String uid) async => {'role': 'patient', 'name': 'Nourhan'};
+  Future<Map<String, dynamic>?> get(String uid) async => _me;
+  @override
+  Stream<Map<String, dynamic>?> watch(String uid) => _once(_me);
+  static const _me = {'role': 'patient', 'name': 'Nourhan Khaled', 'bloodType': 'O+', 'age': 24, 'phone': '01000000000', 'rewardPoints': 450};
   @override
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError('UserRepository.${i.memberName}');
 }
@@ -331,9 +346,34 @@ class _Files implements MedicalFileRepository {
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError('MedicalFileRepository.${i.memberName}');
 }
 
+class _Inbox implements NotificationRepository {
+  @override
+  Stream<List<PatientNotification>> watchFor(String userId) => _once([
+    PatientNotification(id: 'n1', type: 'appointment_confirmed', read: false, createdAt: DateTime.now().subtract(const Duration(minutes: 5))),
+    PatientNotification(id: 'n2', type: 'turn_near', read: false, createdAt: DateTime.now().subtract(const Duration(minutes: 30))),
+    PatientNotification(id: 'n3', type: 'prescription', read: true, createdAt: DateTime.now().subtract(const Duration(hours: 3))),
+  ]);
+  @override
+  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('NotificationRepository.${i.memberName}');
+}
+
+class _Priority implements PriorityRequestRepository {
+  _Priority([this.status]);
+  final String? status;
+  @override
+  Stream<PriorityRequest?> watch(String bookingId) => _once(status == null ? null : PriorityRequest(bookingId: bookingId, condition: 'Sudden Weakness', description: '', status: status!, createdAt: DateTime.now()));
+  @override
+  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('PriorityRequestRepository.${i.memberName}');
+}
+
 class _Visits implements VisitRepository {
   @override
   Future<Map<String, dynamic>?> get(String visitId) async => null;
+  @override
+  Stream<List<Map<String, dynamic>>> watchForPatient(String id) => _once([
+    {'id': 'v1', 'diagnosis': 'Hypertension, stable', 'prescription': [{'name': 'Amlodipine', 'dosage': '5 mg daily'}], 'completedAt': Timestamp.fromDate(DateTime.now().subtract(const Duration(days: 12)))},
+    {'id': 'v2', 'diagnosis': 'Seasonal allergy', 'prescription': [{'name': 'Cetirizine', 'dosage': '10 mg at night'}], 'completedAt': Timestamp.fromDate(DateTime.now().subtract(const Duration(days: 40)))},
+  ]);
   @override
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError('VisitRepository.${i.memberName}');
 }
@@ -369,6 +409,7 @@ void main() {
   final report = StringBuffer();
 
   setUpAll(loadFonts);
+  setUp(() => AppLang.arabic.value = false);
   tearDownAll(() => File('${out.path}/_report.txt').writeAsStringSync(report.toString()));
 
   final booking1 = BookingModel(
@@ -383,7 +424,22 @@ void main() {
   final shots = <(String, Widget Function(), Future<void> Function(WidgetTester)?)>[
     ('01-login', () => const LoginScreen(), null),
     ('02-register', () => const RegisterScreen(), null),
-    ('03-patient-home', () => PatientHomeScreen(session: patient), null),
+    ('03-patient-home', () => PatientShell(session: patient), null),
+    ('03c-priority-form', () => PriorityRequestScreen(session: patient), (t) async {
+      await t.tap(find.text('Sudden Weakness'));
+    }),
+    ('03d-records-prescriptions', () => MedicalRecordsScreen(session: patient), null),
+    ('03e-records-history', () => MedicalRecordsScreen(session: patient), (t) async {
+      await t.tap(find.text('Medical History'));
+    }),
+    ('03f-rewards', () => const RewardsScreen(points: 450), null),
+    ('03g-edit-info', () => EditPersonalInfoScreen(session: patient, user: _Users._me), null),
+    ('03h-change-password', () => const ChangePasswordScreen(), null),
+    ('03i-appointment-confirmed', () => Scaffold(body: AppointmentConfirmedView(booking: booking1, doctorId: 'd1')), null),
+    ('03j-alerts-arabic', () => NotificationCenterScreen(userId: 'p1'), (t) async {
+      await t.tap(find.text('العربية'));
+    }),
+    ('03k-profile-tab', () => PatientShell(session: patient, initialTab: 4), null),
     ('04-doctor-search', () => DoctorSearchScreen(session: patient), null),
     ('05-doctor-profile-booking', () => DoctorProfileScreen(session: patient, doctorId: 'd1'), null),
     ('06-my-bookings', () => MyBookingsScreen(session: patient), null),
@@ -418,9 +474,9 @@ void main() {
     ('23-admin-audit-log', () => const AuditLogScreen(), null),
     ('24-admin-branches', () => const BranchesScreen(), null),
     ('25-admin-provision-receptionist', () => const ProvisionReceptionistScreen(), null),
-    ('03b-patient-profile', () => PatientProfileScreen(session: patient, name: 'Nourhan'), null),
+    ('03b-patient-profile', () => PatientProfileScreen(session: patient), null),
     ('26-qr-scanner', () => const QrScannerScreen(), null),
-    ('27-notification-center', () => const NotificationCenterScreen(), null),
+    ('27-notification-center', () => NotificationCenterScreen(userId: 'p1'), null),
     ('28-monitoring', () => const MonitoringScreen(), null),
   ];
 
