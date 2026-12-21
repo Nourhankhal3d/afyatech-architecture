@@ -130,7 +130,10 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                     else ...[
                       Row(
                         children: [
-                          _stat('Distance', '${p.distanceKm.toStringAsFixed(1)} km'),
+                          _stat(
+                            'Distance',
+                            '${p.distanceKm.toStringAsFixed(1)} km',
+                          ),
                           _stat('Travel time', '${p.travel.inMinutes} min'),
                           _stat(
                             'Leave at',
@@ -141,7 +144,10 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                       const SizedBox(height: 4),
                       const Text(
                         'Estimate from distance, time of day and the people ahead of you in the queue.',
-                        style: TextStyle(color: AppColors.textLight, fontSize: 12),
+                        style: TextStyle(
+                          color: AppColors.textLight,
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                     const SizedBox(height: 12),

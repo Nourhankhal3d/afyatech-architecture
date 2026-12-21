@@ -206,7 +206,8 @@ class _QueueStatusScreenState extends State<QueueStatusScreen> {
       ),
     );
     final notes = [
-      if (ahead == 0) note('You are next', Icons.check_circle_outline, AppColors.darkTeal),
+      if (ahead == 0)
+        note('You are next', Icons.check_circle_outline, AppColors.darkTeal),
       if (ahead > 0 && ahead <= 5)
         note(
           'Only $ahead patient${ahead == 1 ? '' : 's'} left before your turn',
@@ -214,7 +215,11 @@ class _QueueStatusScreenState extends State<QueueStatusScreen> {
           AppColors.burntOrange,
         ),
       if (pred != null && pred.leaveNow(DateTime.now()) && ahead > 0)
-        note('You can leave home now', Icons.notifications_none, AppColors.primaryCyan),
+        note(
+          'You can leave home now',
+          Icons.notifications_none,
+          AppColors.primaryCyan,
+        ),
     ];
     return [
       TealCard(
@@ -308,7 +313,9 @@ class _QueueStatusScreenState extends State<QueueStatusScreen> {
                   Expanded(
                     child: _kv(
                       'Distance to Clinic',
-                      pred == null ? '-' : '${pred.distanceKm.toStringAsFixed(1)} km',
+                      pred == null
+                          ? '-'
+                          : '${pred.distanceKm.toStringAsFixed(1)} km',
                     ),
                   ),
                   Expanded(

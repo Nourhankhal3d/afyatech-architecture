@@ -19,10 +19,15 @@ void main() {
     expect(a, lessThan(8));
   });
 
-  EtaPrediction at(DateTime t, {int ahead = 3, SmartEta? m}) => (m ?? SmartEta()).predict(
-    fromLat: home.$1, fromLng: home.$2, toLat: clinic.$1, toLng: clinic.$2,
-    patientsAhead: ahead, now: t,
-  );
+  EtaPrediction at(DateTime t, {int ahead = 3, SmartEta? m}) =>
+      (m ?? SmartEta()).predict(
+        fromLat: home.$1,
+        fromLng: home.$2,
+        toLat: clinic.$1,
+        toLng: clinic.$2,
+        patientsAhead: ahead,
+        now: t,
+      );
 
   test('rush hour is slower than midday, and night is fastest', () {
     expect(at(weekdayMorning).travel, greaterThan(at(weekdayNoon).travel));
@@ -42,14 +47,23 @@ void main() {
     expect(at(weekdayNoon, ahead: 0).leaveNow(weekdayNoon), isTrue);
   });
 
-  test('learn moves the calibration toward the observed ratio and stays bounded', () {
-    final m = SmartEta();
-    m.learn(predicted: const Duration(minutes: 10), actual: const Duration(minutes: 20));
-    expect(m.calibration, closeTo(1.2, 1e-9));
-    for (var i = 0; i < 100; i++) {
-      m.learn(predicted: const Duration(minutes: 1), actual: const Duration(minutes: 60));
-    }
-    expect(m.calibration, 2.0);
-    expect(at(weekdayNoon, m: m).travel, greaterThan(at(weekdayNoon).travel));
-  });
+  test(
+    'learn moves the calibration toward the observed ratio and stays bounded',
+    () {
+      final m = SmartEta();
+      m.learn(
+        predicted: const Duration(minutes: 10),
+        actual: const Duration(minutes: 20),
+      );
+      expect(m.calibration, closeTo(1.2, 1e-9));
+      for (var i = 0; i < 100; i++) {
+        m.learn(
+          predicted: const Duration(minutes: 1),
+          actual: const Duration(minutes: 60),
+        );
+      }
+      expect(m.calibration, 2.0);
+      expect(at(weekdayNoon, m: m).travel, greaterThan(at(weekdayNoon).travel));
+    },
+  );
 }

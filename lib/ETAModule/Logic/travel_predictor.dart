@@ -44,7 +44,8 @@ class SmartEta {
   /// Average driving speed in km/h by local time (weekend Friday/Saturday as in Egypt).
   static double speedKmh(DateTime t) {
     final h = t.hour;
-    final weekend = t.weekday == DateTime.friday || t.weekday == DateTime.saturday;
+    final weekend =
+        t.weekday == DateTime.friday || t.weekday == DateTime.saturday;
     if (h >= 23 || h < 6) return 50;
     if (!weekend && ((h >= 7 && h < 10) || (h >= 15 && h < 19))) return 20;
     if (h >= 10 && h < 15) return weekend ? 35 : 28;
@@ -58,7 +59,9 @@ class SmartEta {
     final dLng = rad(lng2 - lng1);
     final a =
         math.pow(math.sin(dLat / 2), 2) +
-        math.cos(rad(lat1)) * math.cos(rad(lat2)) * math.pow(math.sin(dLng / 2), 2);
+        math.cos(rad(lat1)) *
+            math.cos(rad(lat2)) *
+            math.pow(math.sin(dLng / 2), 2);
     return 2 * r * math.asin(math.sqrt(a.toDouble()));
   }
 
@@ -87,6 +90,9 @@ class SmartEta {
   void learn({required Duration predicted, required Duration actual}) {
     if (predicted.inSeconds <= 0 || actual.inSeconds <= 0) return;
     final ratio = actual.inSeconds / predicted.inSeconds;
-    calibration = (0.8 * calibration + 0.2 * calibration * ratio).clamp(0.5, 2.0);
+    calibration = (0.8 * calibration + 0.2 * calibration * ratio).clamp(
+      0.5,
+      2.0,
+    );
   }
 }

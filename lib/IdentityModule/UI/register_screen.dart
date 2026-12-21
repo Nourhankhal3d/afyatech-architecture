@@ -107,7 +107,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   child: Column(
                     children: [
                       const FieldLabel('Full Name'),
-                     TextFormField(
+                      TextFormField(
                         controller: _name,
                         decoration: pillDecoration(
                           'Enter your full name',

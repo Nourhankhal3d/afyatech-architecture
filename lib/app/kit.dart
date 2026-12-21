@@ -603,7 +603,10 @@ class FieldLabel extends StatelessWidget {
           text: text,
           children: [
             if (optional)
-              const TextSpan(text: ' (Optional)', style: TextStyle(fontSize: 11)),
+              const TextSpan(
+                text: ' (Optional)',
+                style: TextStyle(fontSize: 11),
+              ),
           ],
         ),
         style: const TextStyle(color: AppColors.darkTeal, fontSize: 13),
