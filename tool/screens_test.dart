@@ -430,6 +430,8 @@ void main() {
     }),
     ('03d-records-prescriptions', () => MedicalRecordsScreen(session: patient), null),
     ('03e-records-history', () => MedicalRecordsScreen(session: patient), (t) async {
+      await t.ensureVisible(find.text('Medical History'));
+      await t.pump();
       await t.tap(find.text('Medical History'));
     }),
     ('03f-rewards', () => const RewardsScreen(points: 450), null),
