@@ -64,22 +64,22 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
-            children: [
-              for (final (i, t) in _tabs.indexed)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: ChoiceChip(
-                    label: Text(t),
-                    selected: _tab == i,
-                    selectedColor: AppColors.burntOrange,
-                    labelStyle: TextStyle(
-                      color: _tab == i ? Colors.white : AppColors.textDark,
+              children: [
+                for (final (i, t) in _tabs.indexed)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: ChoiceChip(
+                      label: Text(t),
+                      selected: _tab == i,
+                      selectedColor: AppColors.burntOrange,
+                      labelStyle: TextStyle(
+                        color: _tab == i ? Colors.white : AppColors.textDark,
+                      ),
+                      onSelected: (_) => setState(() => _tab = i),
                     ),
-                    onSelected: (_) => setState(() => _tab = i),
                   ),
-                ),
-            ],
-          ),
+              ],
+            ),
           ),
         ),
         Expanded(child: _body()),
