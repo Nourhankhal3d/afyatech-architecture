@@ -99,7 +99,10 @@ class _QueueStatusScreenState extends State<QueueStatusScreen> {
                 const AppCard(
                   child: Row(
                     children: [
-                      Icon(Icons.location_on_outlined, color: AppColors.darkTeal),
+                      Icon(
+                        Icons.location_on_outlined,
+                        color: AppColors.darkTeal,
+                      ),
                       SizedBox(width: 12),
                       Expanded(
                         child: Text(
@@ -142,8 +145,10 @@ class _QueueStatusScreenState extends State<QueueStatusScreen> {
         AppCard(
           child: Row(
             children: [
-              const Icon(Icons.notifications_active_outlined,
-                  color: AppColors.burntOrange),
+              const Icon(
+                Icons.notifications_active_outlined,
+                color: AppColors.burntOrange,
+              ),
               const SizedBox(width: 12),
               Expanded(child: Text(l)),
             ],

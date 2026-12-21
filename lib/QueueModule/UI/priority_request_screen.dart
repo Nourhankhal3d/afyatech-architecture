@@ -82,7 +82,9 @@ class _PriorityRequestScreenState extends State<PriorityRequestScreen> {
         if (snap.hasError) return StateView.error(errorText(snap.error!));
         if (!snap.hasData) return const StateView.loading();
         final confirmed =
-            snap.data!.where((b) => b.status == BookingStatus.confirmed).toList()
+            snap.data!
+                .where((b) => b.status == BookingStatus.confirmed)
+                .toList()
               ..sort((a, b) => a.slotStart.compareTo(b.slotStart));
         if (confirmed.isEmpty) {
           return const StateView.empty(
@@ -143,7 +145,10 @@ class _PriorityRequestScreenState extends State<PriorityRequestScreen> {
                   ),
                 ),
                 if (_condition == c)
-                  const Icon(Icons.check_circle, color: AppColors.navigationTeal),
+                  const Icon(
+                    Icons.check_circle,
+                    color: AppColors.navigationTeal,
+                  ),
               ],
             ),
           ),
@@ -193,7 +198,10 @@ class _PriorityRequestScreenState extends State<PriorityRequestScreen> {
     };
     final steps = [
       ('Request received', true),
-      ('Doctor notified', r.status == 'doctorNotified' || r.status == 'prioritized'),
+      (
+        'Doctor notified',
+        r.status == 'doctorNotified' || r.status == 'prioritized',
+      ),
       ('Visit prioritized', r.status == 'prioritized'),
     ];
     return ListView(

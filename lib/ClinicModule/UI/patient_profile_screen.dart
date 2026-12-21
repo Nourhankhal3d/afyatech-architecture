@@ -65,7 +65,8 @@ class PatientProfileScreen extends StatelessWidget {
         stream: deps.users.watch(session.uid),
         builder: (context, snap) {
           if (snap.hasError) return StateView.error(errorText(snap.error!));
-          if (!snap.hasData && snap.connectionState == ConnectionState.waiting) {
+          if (!snap.hasData &&
+              snap.connectionState == ConnectionState.waiting) {
             return const StateView.loading();
           }
           final u = snap.data ?? const <String, dynamic>{};

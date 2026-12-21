@@ -128,7 +128,9 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
               final n = items[i];
               final (icon, color, tEn, tAr, bEn, bAr) = _look(n.type);
               return GestureDetector(
-                onTap: n.read ? null : () => AppScope.of(context).inbox.markRead(n.id),
+                onTap: n.read
+                    ? null
+                    : () => AppScope.of(context).inbox.markRead(n.id),
                 child: Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(

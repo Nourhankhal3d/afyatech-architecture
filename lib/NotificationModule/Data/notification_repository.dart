@@ -43,9 +43,9 @@ class NotificationRepository {
       .where('userId', isEqualTo: userId)
       .snapshots()
       .map(
-        (s) =>
-            [for (final d in s.docs) PatientNotification.fromMap(d.id, d.data())]
-              ..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
+        (s) => [
+          for (final d in s.docs) PatientNotification.fromMap(d.id, d.data()),
+        ]..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
       );
 
   Future<void> markRead(String id) => _items.doc(id).update({'read': true});

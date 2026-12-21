@@ -80,7 +80,11 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
                       name: name,
                       onBell: () => widget.onTab != null
                           ? widget.onTab!(3)
-                          : _open(NotificationCenterScreen(userId: widget.session.uid)),
+                          : _open(
+                              NotificationCenterScreen(
+                                userId: widget.session.uid,
+                              ),
+                            ),
                     ),
                     const SizedBox(height: 16),
                     SearchBar24(
@@ -269,9 +273,8 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
                     const SizedBox(height: 16),
                     TealCard(
                       color: AppColors.primaryCyan,
-                      onTap: () => _open(
-                        MedicalRecordsScreen(session: widget.session),
-                      ),
+                      onTap: () =>
+                          _open(MedicalRecordsScreen(session: widget.session)),
                       child: const Row(
                         children: [
                           Expanded(

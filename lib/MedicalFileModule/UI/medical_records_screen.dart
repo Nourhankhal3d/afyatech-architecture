@@ -106,7 +106,8 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                 v,
                 [
                   for (final m in meds)
-                    if (m is Map) '${m['name'] ?? ''} ${m['dosage'] ?? ''}'.trim(),
+                    if (m is Map)
+                      '${m['name'] ?? ''} ${m['dosage'] ?? ''}'.trim(),
                 ].join(', '),
                 'Prescription',
               ));
@@ -171,10 +172,8 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: OutlinedButton.icon(
-                onPressed: () => showSnack(
-                  context,
-                  'Uploading files is not available yet.',
-                ),
+                onPressed: () =>
+                    showSnack(context, 'Uploading files is not available yet.'),
                 icon: Icon(icon, size: 18),
                 label: Text(label, style: const TextStyle(fontSize: 12)),
               ),

@@ -163,8 +163,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           'Confirm your password',
                           Icons.lock_outline,
                         ),
-                        validator: (v) =>
-                            v != _password.text ? 'Passwords do not match' : null,
+                        validator: (v) => v != _password.text
+                            ? 'Passwords do not match'
+                            : null,
                       ),
                       const SizedBox(height: 16),
                       DropdownButtonFormField<String>(
@@ -175,7 +176,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                         items: [
                           for (final b in const [
-                            'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-',
+                            'A+',
+                            'A-',
+                            'B+',
+                            'B-',
+                            'AB+',
+                            'AB-',
+                            'O+',
+                            'O-',
                           ])
                             DropdownMenuItem(value: b, child: Text(b)),
                         ],

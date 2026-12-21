@@ -45,9 +45,12 @@ class _EditPersonalInfoScreenState extends State<EditPersonalInfoScreen> {
   }
 
   Future<void> _save() async {
-    final age = _age.text.trim().isEmpty ? null : int.tryParse(_age.text.trim());
+    final age = _age.text.trim().isEmpty
+        ? null
+        : int.tryParse(_age.text.trim());
     if (_name.text.trim().isEmpty ||
-        (_age.text.trim().isNotEmpty && (age == null || age < 0 || age > 120))) {
+        (_age.text.trim().isNotEmpty &&
+            (age == null || age < 0 || age > 120))) {
       showSnack(context, 'Enter your name and a valid age.');
       return;
     }
