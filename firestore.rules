@@ -491,6 +491,32 @@ service cloud.firestore {
 
     // The patient's inbox. Only trusted code creates items (functions/src/rewards.ts); the owner
     // reads them and can only mark one as read.
+    // Device tokens for push notifications: the owner registers and removes their own.
+    match /users/{uid}/fcm_tokens/{token} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['createdAt'])
+        && request.resource.data.createdAt == request.time;
+      allow delete: if isOwner(uid);
+      allow update: if false;
+    }
+
+    // "Time to leave" alert: only the trip duration is stored, never the patient's location. The
+    // scheduled function alone sets `sent`.
+    match /leave_alerts/{bookingId} {
+      allow read: if signedIn() && resource.data.patientId == request.auth.uid;
+      allow create, update: if isPatient()
+        && request.resource.data.keys().hasOnly(['patientId', 'queueId', 'travelMinutes', 'sent', 'updatedAt'])
+        && request.resource.data.patientId == request.auth.uid
+        && get(bookingPath(bookingId)).data.patientId == request.auth.uid
+        && request.resource.data.queueId is string
+        && request.resource.data.travelMinutes is int
+        && request.resource.data.travelMinutes >= 0 && request.resource.data.travelMinutes <= 240
+        && request.resource.data.sent == false
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if signedIn() && resource.data.patientId == request.auth.uid;
+    }
+
     match /notifications/{id} {
       allow read: if signedIn() && resource.data.userId == request.auth.uid;
       allow update: if signedIn() && resource.data.userId == request.auth.uid

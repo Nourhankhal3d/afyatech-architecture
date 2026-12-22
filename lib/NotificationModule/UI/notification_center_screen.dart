@@ -62,6 +62,14 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
           'Only a few patients are left before your turn.',
           'تبقى عدد قليل من المرضى قبل دورك.',
         ),
+        'leave_now' => (
+          Icons.directions_car_outlined,
+          AppColors.burntOrange,
+          'Time to Leave',
+          'حان وقت الخروج',
+          'Leave now to reach the clinic for your turn.',
+          'اخرجي الآن لتصلي إلى العيادة في موعد دورك.',
+        ),
         'prescription' => (
           Icons.medication_outlined,
           AppColors.darkTeal,

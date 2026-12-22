@@ -3,7 +3,7 @@
   python3 ml/train.py                 # trains on simulated clinic days
   python3 ml/train.py --csv real.csv  # trains on real rows (columns = FEATURES + wait)
 """
-import argparse, json, sys
+import argparse, json, shutil, sys
 import numpy as np
 from sklearn.ensemble import GradientBoostingRegressor
 from simulate import FEATURES, simulate
@@ -78,4 +78,5 @@ export['golden'] = [{'x': [round(float(v), 4) for v in r],
 import os
 os.makedirs(os.path.dirname(a.out), exist_ok=True)
 json.dump(export, open(a.out, 'w'), separators=(',', ':'))
+shutil.copyfile(a.out, '../functions/model/wait_model.json')  # the Cloud Function reads the same model
 print('wrote', a.out, os.path.getsize(a.out) // 1024, 'KB')

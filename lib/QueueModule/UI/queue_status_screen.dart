@@ -116,6 +116,23 @@ class _QueueStatusScreenState extends State<QueueStatusScreen> {
   final _model = SmartEta();
   WaitModel? _wait;
   int? _initialAhead;
+  int? _alertMinutes;
+
+  /// Saves the trip time so the backend can push "time to leave" (only when it changed).
+  void _syncAlert(QueueEntryModel e, EtaPrediction? p) {
+    if (p == null) return;
+    final m = p.travel.inMinutes + 1;
+    if (_alertMinutes == m) return;
+    _alertMinutes = m;
+    AppScope.of(context).push
+        .setLeaveAlert(
+          bookingId: e.id,
+          patientId: widget.session.uid,
+          queueId: e.queueId,
+          travelMinutes: m,
+        )
+        .catchError((_) {});
+  }
 
   @override
   void initState() {
@@ -178,6 +195,7 @@ class _QueueStatusScreenState extends State<QueueStatusScreen> {
             turnIn: wait?.likely,
             earliestTurnIn: wait?.earliest,
           );
+    _syncAlert(e, pred);
     final leave = pred == null
         ? '-'
         : pred.leaveNow(DateTime.now())
@@ -325,6 +343,14 @@ class _QueueStatusScreenState extends State<QueueStatusScreen> {
                 ),
               ),
             ),
+            if (pred != null)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: Text(
+                  "We'll send you a notification when it's time to leave.",
+                  style: TextStyle(fontSize: 12, color: AppColors.textLight),
+                ),
+              ),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(12),

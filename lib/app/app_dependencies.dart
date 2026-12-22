@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'package:afyatech_architecture/ETAModule/Data/location_repository.dart';
 import 'package:afyatech_architecture/NotificationModule/Data/notification_repository.dart';
+import 'package:afyatech_architecture/NotificationModule/Data/push_repository.dart';
 import 'package:afyatech_architecture/QueueModule/Data/priority_request_repository.dart';
 import 'package:afyatech_architecture/AuditModule/Data/audit_log_repository.dart';
 import 'package:afyatech_architecture/AuditModule/Logic/audit_service.dart';
@@ -58,6 +59,7 @@ class AppDependencies {
     MedicalFileRepository? medicalFileRepository,
     NotificationRepository? notificationRepository,
     LocationRepository? locationRepository,
+    PushRepository? pushRepository,
     PriorityRequestRepository? priorityRequestRepository,
   }) {
     this.auth = auth ?? FirebaseAuthClient();
@@ -77,6 +79,7 @@ class AppDependencies {
     this.visits = visits ?? VisitRepository();
     inbox = notificationRepository ?? NotificationRepository();
     locations = locationRepository ?? LocationRepository();
+    push = pushRepository ?? PushRepository();
     priorityRequests = priorityRequestRepository ?? PriorityRequestRepository();
     final files = medicalFileRepository ?? MedicalFileRepository();
     final audit = AuditService(this.auditLogs);
@@ -125,6 +128,7 @@ class AppDependencies {
   late final VisitRepository visits;
   late final NotificationRepository inbox;
   late final LocationRepository locations;
+  late final PushRepository push;
   late final PriorityRequestRepository priorityRequests;
   late final BookingService bookingService;
   late final PaymentService paymentService;

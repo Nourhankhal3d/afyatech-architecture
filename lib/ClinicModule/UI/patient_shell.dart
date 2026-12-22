@@ -5,6 +5,7 @@ import 'package:afyatech_architecture/ClinicModule/UI/patient_home_screen.dart';
 import 'package:afyatech_architecture/ClinicModule/UI/patient_profile_screen.dart';
 import 'package:afyatech_architecture/NotificationModule/UI/notification_center_screen.dart';
 import 'package:afyatech_architecture/QueueModule/UI/priority_request_screen.dart';
+import 'package:afyatech_architecture/app/app_dependencies.dart';
 import 'package:afyatech_architecture/app/kit.dart';
 import 'package:afyatech_architecture/app/lang.dart';
 import 'package:afyatech_architecture/app/session.dart';
@@ -23,6 +24,17 @@ class PatientShell extends StatefulWidget {
 
 class _PatientShellState extends State<PatientShell> {
   late int _tab = widget.initialTab;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_registered) {
+      _registered = true;
+      AppScope.of(context).push.registerDevice(widget.session.uid);
+    }
+  }
+
+  bool _registered = false;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(

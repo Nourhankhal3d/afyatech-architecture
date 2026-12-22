@@ -776,3 +776,36 @@ describe('priority requests (Flow 5; FR-070, FR-083)', () => {
     await assertFails(deleteDoc(doc(as('r1'), 'priority_requests/bk-conf')));
   });
 });
+
+describe('push tokens and leave alerts', () => {
+  const alert = (o = {}) => ({ patientId: 'p1', queueId: 'd1_b1', travelMinutes: 20, sent: false, updatedAt: serverTimestamp(), ...o });
+  test('a user registers and removes only his or her own device token', async () => {
+    await assertSucceeds(setDoc(doc(as('p1'), 'users/p1/fcm_tokens/tokA'), { createdAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(as('p2'), 'users/p1/fcm_tokens/tokB'), { createdAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(as('p1'), 'users/p1/fcm_tokens/tokC'), { createdAt: serverTimestamp(), extra: 1 }));
+    await assertFails(setDoc(doc(as('p1'), 'users/p1/fcm_tokens/tokD'), { createdAt: now() }));
+    await assertFails(getDoc(doc(as('p2'), 'users/p1/fcm_tokens/tokA')));
+    await assertSucceeds(deleteDoc(doc(as('p1'), 'users/p1/fcm_tokens/tokA')));
+  });
+  test('a patient sets the leave alert of his or her own booking with the trip time only', async () => {
+    await assertSucceeds(setDoc(doc(as('p1'), 'leave_alerts/bk-conf'), alert()));
+    await assertSucceeds(setDoc(doc(as('p1'), 'leave_alerts/bk-conf'), alert({ travelMinutes: 35 })));
+  });
+  test('refused: another patient\'s booking, forged sent, bad trip time, location or extra fields', async () => {
+    await assertFails(setDoc(doc(as('p2'), 'leave_alerts/bk-conf'), alert({ patientId: 'p2' })));
+    await assertFails(setDoc(doc(as('p1'), 'leave_alerts/bk-conf'), alert({ sent: true })));
+    await assertFails(setDoc(doc(as('p1'), 'leave_alerts/bk-conf'), alert({ travelMinutes: -1 })));
+    await assertFails(setDoc(doc(as('p1'), 'leave_alerts/bk-conf'), alert({ travelMinutes: 241 })));
+    await assertFails(setDoc(doc(as('p1'), 'leave_alerts/bk-conf'), alert({ travelMinutes: 12.5 })));
+    await assertFails(setDoc(doc(as('p1'), 'leave_alerts/bk-conf'), alert({ lat: 31.2, lng: 29.9 })));
+    await assertFails(setDoc(doc(as('p1'), 'leave_alerts/bk-conf'), alert({ updatedAt: now() })));
+    await assertFails(setDoc(doc(as('d1'), 'leave_alerts/bk-conf'), alert({ patientId: 'd1' })));
+  });
+  test('only the owner reads or deletes it', async () => {
+    await assertSucceeds(setDoc(doc(as('p1'), 'leave_alerts/bk-conf'), alert()));
+    await assertSucceeds(getDoc(doc(as('p1'), 'leave_alerts/bk-conf')));
+    await assertFails(getDoc(doc(as('p2'), 'leave_alerts/bk-conf')));
+    await assertFails(deleteDoc(doc(as('p2'), 'leave_alerts/bk-conf')));
+    await assertSucceeds(deleteDoc(doc(as('p1'), 'leave_alerts/bk-conf')));
+  });
+});

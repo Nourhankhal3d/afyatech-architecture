@@ -3,6 +3,7 @@
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
+import { getMessaging } from 'firebase-admin/messaging';
 import { defineSecret } from 'firebase-functions/params';
 import { onDocumentUpdated } from 'firebase-functions/v2/firestore';
 import { HttpsError, onCall, onRequest } from 'firebase-functions/v2/https';
@@ -14,6 +15,8 @@ import { FirestoreStore, fromFirestore } from './firestoreStore.ts';
 import type { PaymentGateway } from './gateway.ts';
 import { auditVerificationChange, revokeGrantOnVisitCompleted } from './grants.ts';
 import { handlePaymentCallback, recordClinicPayment, startOnlinePayment } from './payments.ts';
+import { loadModel, sendLeaveAlerts } from './leaveAlerts.ts';
+import type { Push } from './leaveAlerts.ts';
 import { markNoShows, rejoinLatePatient } from './queue.ts';
 import { creditOnCancellation, processRefund } from './refunds.ts';
 import { awardBookingPoints } from './rewards.ts';
@@ -134,6 +137,23 @@ export const expireHolds = onSchedule({ region, schedule: 'every 1 minutes' }, a
 
 export const flagNoShows = onSchedule({ region, schedule: 'every 5 minutes' }, async () => {
   await markNoShows(deps());
+});
+
+const fcmPush: Push = async (tokens, message) => {
+  const res = await getMessaging().sendEachForMulticast({
+    tokens,
+    notification: { title: message.title, body: message.body },
+    data: message.data,
+  });
+  return tokens.filter((_, i) => {
+    const code = res.responses[i]?.error?.code;
+    return code === 'messaging/registration-token-not-registered' || code === 'messaging/invalid-registration-token';
+  });
+};
+
+/** "Time to leave" push: re-predicts every waiting patient's turn from the live queue. */
+export const leaveAlertsJob = onSchedule({ region, schedule: 'every 1 minutes' }, async () => {
+  await sendLeaveAlerts(deps(), loadModel(), fcmPush);
 });
 
 // ---------------------------------------------------------------- triggers (op 7, 10, 11)

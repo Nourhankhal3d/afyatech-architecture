@@ -65,6 +65,7 @@ import 'package:afyatech_architecture/IdentityModule/UI/change_password_screen.d
 import 'package:afyatech_architecture/MedicalFileModule/UI/medical_records_screen.dart';
 import 'package:afyatech_architecture/QueueModule/UI/priority_request_screen.dart';
 import 'package:afyatech_architecture/BookingModule/UI/appointment_confirmed_view.dart';
+import 'package:afyatech_architecture/NotificationModule/Data/push_repository.dart';
 import 'package:afyatech_architecture/app/lang.dart';
 import 'package:afyatech_architecture/ETAModule/Data/location_repository.dart';
 import 'package:afyatech_architecture/ETAModule/Logic/travel_predictor.dart';
@@ -206,6 +207,7 @@ class Demo {
     visits: _Visits(),
     notificationRepository: _Inbox(),
     locationRepository: _Locations(),
+    pushRepository: _Push(),
     priorityRequestRepository: _Priority(),
   );
 }
@@ -356,6 +358,15 @@ class _Locations implements LocationRepository {
   Future<({double lat, double lng})?> branchLocation(String branchId) async => (lat: 31.2156, lng: 29.9553);
   @override
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError('LocationRepository.${i.memberName}');
+}
+
+class _Push implements PushRepository {
+  @override
+  Future<void> registerDevice(String uid) async {}
+  @override
+  Future<void> setLeaveAlert({required String bookingId, required String patientId, required String queueId, required int travelMinutes}) async {}
+  @override
+  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('PushRepository.${i.memberName}');
 }
 
 class _Inbox implements NotificationRepository {
