@@ -27,3 +27,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/Logo.jpg
+    - assets/models/wait_model.json
