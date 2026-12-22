@@ -80,7 +80,9 @@ class WaitFeatures {
           ..sort();
     final gaps = <double>[
       for (var k = 0; k + 1 < calls.length; k++)
-        (calls[k + 1].difference(calls[k]).inSeconds / 60).clamp(0, 90).toDouble(),
+        (calls[k + 1].difference(calls[k]).inSeconds / 60)
+            .clamp(0, 90)
+            .toDouble(),
     ];
     final recent = gaps.length > 5 ? gaps.sublist(gaps.length - 5) : gaps;
     final firstIn = queue
@@ -154,14 +156,11 @@ class WaitModel {
 class _Booster {
   _Booster(this.init, this.lr, this.trees);
 
-  factory _Booster.fromJson(Map<String, dynamic> j) => _Booster(
-    (j['init'] as num).toDouble(),
-    (j['lr'] as num).toDouble(),
-    [
-      for (final t in j['trees'] as List)
-        _Tree.fromJson(t as Map<String, dynamic>),
-    ],
-  );
+  factory _Booster.fromJson(Map<String, dynamic> j) =>
+      _Booster((j['init'] as num).toDouble(), (j['lr'] as num).toDouble(), [
+        for (final t in j['trees'] as List)
+          _Tree.fromJson(t as Map<String, dynamic>),
+      ]);
 
   final double init;
   final double lr;

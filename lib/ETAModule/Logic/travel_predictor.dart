@@ -81,7 +81,9 @@ class SmartEta {
     final travel = Duration(seconds: (minutes * 60).round());
     // Trained wait model when given, else patients ahead x consultation length.
     final turn = now.add(turnIn ?? consultation * patientsAhead);
-    final earliest = now.add(earliestTurnIn ?? turnIn ?? consultation * patientsAhead);
+    final earliest = now.add(
+      earliestTurnIn ?? turnIn ?? consultation * patientsAhead,
+    );
     return EtaPrediction(
       distanceKm: km,
       travel: travel,
