@@ -18,7 +18,7 @@ class EtaPrediction {
   /// When the patient is expected to be called, from the queue.
   final DateTime expectedTurn;
 
-  /// Latest time to leave home: turn − travel − buffer. May be in the past ("leave now").
+  /// Latest time to leave home: earliest likely turn − travel − buffer. May be in the past ("leave now").
   final DateTime leaveAt;
 
   bool leaveNow(DateTime now) => !now.isBefore(leaveAt);
@@ -73,16 +73,22 @@ class SmartEta {
     required int patientsAhead,
     required DateTime now,
     Duration consultation = const Duration(minutes: 15),
+    Duration? turnIn,
+    Duration? earliestTurnIn,
   }) {
     final km = distanceKm(fromLat, fromLng, toLat, toLng) * roadFactor;
     final minutes = km / speedKmh(now) * 60 * calibration;
     final travel = Duration(seconds: (minutes * 60).round());
-    final turn = now.add(consultation * patientsAhead);
+    // Trained wait model when given, else patients ahead x consultation length.
+    final turn = now.add(turnIn ?? consultation * patientsAhead);
+    final earliest = now.add(earliestTurnIn ?? turnIn ?? consultation * patientsAhead);
     return EtaPrediction(
       distanceKm: km,
       travel: travel,
       expectedTurn: turn,
-      leaveAt: turn.subtract(travel + buffer),
+      // Leave by the optimistic (25th percentile) turn: arriving early costs a wait, arriving late
+      // costs the turn.
+      leaveAt: earliest.subtract(travel + buffer),
     );
   }
 

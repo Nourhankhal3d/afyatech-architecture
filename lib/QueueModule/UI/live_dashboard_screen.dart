@@ -219,7 +219,7 @@ class _LiveDashboardScreenState extends State<LiveDashboardScreen> {
                 onPressed: vm.busy || vm.next == null
                     ? null
                     : () => vm.callNext(doctorId: widget.session.uid),
-                label: const Text('Call next'),
+                label: const Text('Next patient'),
                 icon: const Icon(Icons.campaign),
               ),
             )

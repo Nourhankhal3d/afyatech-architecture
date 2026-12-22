@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:latlong2/latlong.dart';
 
 import 'package:afyatech_architecture/BookingModule/Data/booking_model.dart';
 import 'package:afyatech_architecture/ETAModule/Logic/travel_predictor.dart';
+import 'package:afyatech_architecture/ETAModule/Logic/wait_model.dart';
 import 'package:afyatech_architecture/ETAModule/UI/location_picker_screen.dart';
 import 'package:afyatech_architecture/QueueModule/Data/queue_entry_model.dart';
 import 'package:afyatech_architecture/QueueModule/Logic/patient_queue_view_model.dart';
@@ -112,11 +114,18 @@ class _QueueStatusScreenState extends State<QueueStatusScreen> {
   LatLng? _home;
   LatLng? _clinic;
   final _model = SmartEta();
+  WaitModel? _wait;
   int? _initialAhead;
 
   @override
   void initState() {
     super.initState();
+    rootBundle
+        .loadString('assets/models/wait_model.json')
+        .then((j) {
+          if (mounted) setState(() => _wait = WaitModel.fromJson(j));
+        })
+        .catchError((_) {});
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final loc = await AppScope.of(context).locations
           .branchLocation(widget.booking.branchId)
@@ -153,6 +162,10 @@ class _QueueStatusScreenState extends State<QueueStatusScreen> {
         ? ahead
         : _initialAhead;
     final progress = _initialAhead == 0 ? 1.0 : 1 - ahead / _initialAhead!;
+    final f = _wait == null
+        ? null
+        : WaitFeatures.from(e.id, vm.entries, DateTime.now());
+    final wait = f == null ? null : _wait!.predict(f.toVector());
     final pred = (_home == null || _clinic == null)
         ? null
         : _model.predict(
@@ -162,6 +175,8 @@ class _QueueStatusScreenState extends State<QueueStatusScreen> {
             toLng: _clinic!.longitude,
             patientsAhead: ahead,
             now: DateTime.now(),
+            turnIn: wait?.likely,
+            earliestTurnIn: wait?.earliest,
           );
     final leave = pred == null
         ? '-'
@@ -236,6 +251,20 @@ class _QueueStatusScreenState extends State<QueueStatusScreen> {
             ),
             const Divider(color: Colors.white24),
             stat(Icons.groups_outlined, 'Patients ahead', '$ahead'),
+            if (wait != null)
+              stat(
+                Icons.hourglass_bottom,
+                'Your turn in',
+                '${wait.p50.round()} min',
+              ),
+            if (wait != null)
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  'usually ${wait.p25.round()} to ${wait.p75.round()} min',
+                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                ),
+              ),
             stat(Icons.directions_car_outlined, 'Time to Leave Home', leave),
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
@@ -349,6 +378,7 @@ class _QueueStatusScreenState extends State<QueueStatusScreen> {
                 for (final t in const [
                   'Your current location',
                   'Clinic location',
+                  "Doctor's recent pace",
                   'Time of day traffic',
                   'Your queue number',
                 ])
