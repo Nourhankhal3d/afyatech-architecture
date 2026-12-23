@@ -130,9 +130,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
         }
         return ListView(
           padding: const EdgeInsets.all(16),
-          children: [
-            for (final (v, text, kind) in shown) _card(v, text, kind),
-          ],
+          children: [for (final (v, text, kind) in shown) _card(v, text, kind)],
         );
       },
     );
@@ -177,10 +175,8 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
               ),
               IconButton(
                 icon: const Icon(Icons.download_outlined),
-                onPressed: () => showSnack(
-                  context,
-                  'Downloading is not available yet.',
-                ),
+                onPressed: () =>
+                    showSnack(context, 'Downloading is not available yet.'),
               ),
             ],
           ),
@@ -221,7 +217,9 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
   Future<void> _rate(Map<String, dynamic> v, String doctorId) async {
     final deps = AppScope.of(context);
     final user = await deps.users.get(widget.session.uid);
-    final parts = ((user?['name'] as String?) ?? '').trim().split(RegExp(r'\s+'));
+    final parts = ((user?['name'] as String?) ?? '').trim().split(
+      RegExp(r'\s+'),
+    );
     final name = parts.first.isEmpty
         ? 'Patient'
         : parts.length > 1

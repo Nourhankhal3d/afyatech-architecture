@@ -59,8 +59,18 @@ class _ReviewRow extends StatelessWidget {
   final Map<String, dynamic> r;
 
   static const _m = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
 
   @override
@@ -111,7 +121,9 @@ class ReviewsCard extends StatelessWidget {
   final String doctorId;
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<List<Map<String, dynamic>>>(
+  Widget build(
+    BuildContext context,
+  ) => FutureBuilder<List<Map<String, dynamic>>>(
     future: AppScope.of(context).clinics.reviewsOf(doctorId),
     builder: (context, snap) {
       final all = newestFirst(snap.data ?? const []);
@@ -261,7 +273,10 @@ class _RateSheetState extends State<_RateSheet> {
   @override
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.fromLTRB(
-      20, 20, 20, 20 + MediaQuery.of(context).viewInsets.bottom,
+      20,
+      20,
+      20,
+      20 + MediaQuery.of(context).viewInsets.bottom,
     ),
     child: Column(
       mainAxisSize: MainAxisSize.min,

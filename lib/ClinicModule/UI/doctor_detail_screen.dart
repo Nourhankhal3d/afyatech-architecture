@@ -103,7 +103,9 @@ class DoctorDetailScreen extends StatelessWidget {
                                           const SizedBox(width: 6),
                                           Text(
                                             '${s.average.toStringAsFixed(1)} (${s.count})',
-                                            style: const TextStyle(fontSize: 12),
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                            ),
                                           ),
                                         ],
                                       )
@@ -124,7 +126,9 @@ class DoctorDetailScreen extends StatelessWidget {
                                         ),
                                         decoration: BoxDecoration(
                                           color: AppColors.darkTeal,
-                                          borderRadius: BorderRadius.circular(16),
+                                          borderRadius: BorderRadius.circular(
+                                            16,
+                                          ),
                                         ),
                                         child: Text(
                                           'Consultation: $fee',

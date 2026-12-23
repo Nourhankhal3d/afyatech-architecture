@@ -374,33 +374,40 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
     );
   }
 
-  Widget _typeCard(IconData icon, String label, {required bool selected, String? note}) =>
-      Opacity(
-        opacity: selected ? 1 : 0.5,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 18),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.primaryCyan : Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.primaryCyan, width: 1.5),
+  Widget _typeCard(
+    IconData icon,
+    String label, {
+    required bool selected,
+    String? note,
+  }) => Opacity(
+    opacity: selected ? 1 : 0.5,
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 18),
+      decoration: BoxDecoration(
+        color: selected ? AppColors.primaryCyan : Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.primaryCyan, width: 1.5),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: selected ? Colors.white : AppColors.darkTeal),
+          const SizedBox(height: 6),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              color: selected ? Colors.white : AppColors.darkTeal,
+            ),
           ),
-          child: Column(
-            children: [
-              Icon(icon, color: selected ? Colors.white : AppColors.darkTeal),
-              const SizedBox(height: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: selected ? Colors.white : AppColors.darkTeal,
-                ),
-              ),
-              if (note != null)
-                Text(note, style: const TextStyle(fontSize: 10, color: AppColors.textLight)),
-            ],
-          ),
-        ),
-      );
+          if (note != null)
+            Text(
+              note,
+              style: const TextStyle(fontSize: 10, color: AppColors.textLight),
+            ),
+        ],
+      ),
+    ),
+  );
 
   Widget _summary(IconData icon, String text) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 6),

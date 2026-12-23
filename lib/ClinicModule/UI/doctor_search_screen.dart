@@ -95,8 +95,10 @@ class _DoctorSearchScreenState extends State<DoctorSearchScreen> {
                         (d['consultationFeePiasters'] as num?)?.toInt() ?? 0;
                     double avg(Map<String, dynamic> d) =>
                         ratings[d['id']]?.average ?? 0;
-                    if (_byPrice) found.sort((a, b) => fee(a).compareTo(fee(b)));
-                    if (_byRating) found.sort((a, b) => avg(b).compareTo(avg(a)));
+                    if (_byPrice)
+                      found.sort((a, b) => fee(a).compareTo(fee(b)));
+                    if (_byRating)
+                      found.sort((a, b) => avg(b).compareTo(avg(a)));
                     return found;
                   },
                   emptyText: 'No doctors found.',
@@ -124,7 +126,11 @@ class _DoctorSearchScreenState extends State<DoctorSearchScreen> {
 
 /// A doctor in the list: photo, name, specialty, rating, fee and a Book button.
 class _DoctorCard extends StatelessWidget {
-  const _DoctorCard({required this.d, required this.rating, required this.onOpen});
+  const _DoctorCard({
+    required this.d,
+    required this.rating,
+    required this.onOpen,
+  });
 
   final Map<String, dynamic> d;
   final ({double average, int count})? rating;
@@ -155,7 +161,11 @@ class _DoctorCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            DoctorAvatar(name: name, photoUrl: d['photoUrl'] as String?, size: 72),
+            DoctorAvatar(
+              name: name,
+              photoUrl: d['photoUrl'] as String?,
+              size: 72,
+            ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -171,12 +181,19 @@ class _DoctorCard extends StatelessWidget {
                   ),
                   Text(
                     (d['specialty'] as String?) ?? '',
-                    style: const TextStyle(color: AppColors.textLight, fontSize: 13),
+                    style: const TextStyle(
+                      color: AppColors.textLight,
+                      fontSize: 13,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Row(
                     children: [
-                      const Icon(Icons.star, size: 16, color: AppColors.burntOrange),
+                      const Icon(
+                        Icons.star,
+                        size: 16,
+                        color: AppColors.burntOrange,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         rating == null
@@ -186,7 +203,11 @@ class _DoctorCard extends StatelessWidget {
                       ),
                       if (fee != null) ...[
                         const SizedBox(width: 12),
-                        const Icon(Icons.payments_outlined, size: 16, color: AppColors.darkTeal),
+                        const Icon(
+                          Icons.payments_outlined,
+                          size: 16,
+                          color: AppColors.darkTeal,
+                        ),
                         const SizedBox(width: 4),
                         Text(fee, style: const TextStyle(fontSize: 12)),
                       ],

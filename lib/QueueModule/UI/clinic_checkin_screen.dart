@@ -30,7 +30,11 @@ class ClinicCheckInScreen extends StatelessWidget {
           const Center(
             child: Column(
               children: [
-                Icon(Icons.check_circle, size: 64, color: AppColors.primaryCyan),
+                Icon(
+                  Icons.check_circle,
+                  size: 64,
+                  color: AppColors.primaryCyan,
+                ),
                 SizedBox(height: 8),
                 Text(
                   'Check-In Successful',
@@ -47,10 +51,7 @@ class ClinicCheckInScreen extends StatelessWidget {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: QrImageView(
-                data: checkInPayload(booking.id),
-                size: 220,
-              ),
+              child: QrImageView(data: checkInPayload(booking.id), size: 220),
             ),
           ),
           const SizedBox(height: 12),
