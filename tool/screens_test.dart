@@ -493,11 +493,14 @@ void main() {
       await t.tap(find.text('Show report'));
     }),
     ('15b-booking-sheet', () => DoctorProfileScreen(session: patient, doctorId: 'd1'), (t) async {
+      await t.ensureVisible(find.text('10:00 AM'));
       await t.tap(find.text('10:00 AM'));
       await t.pump();
+      await t.ensureVisible(find.text('Proceed to Confirmation'));
       await t.tap(find.text('Proceed to Confirmation'));
     }),
     ('05b-booking-summary', () => DoctorProfileScreen(session: patient, doctorId: 'd1'), (t) async {
+      await t.ensureVisible(find.text('10:30 AM'));
       await t.tap(find.text('10:30 AM'));
     }),
     ('16-reception-home', () => ReceptionHomeScreen(session: recep), null),
