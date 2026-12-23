@@ -496,7 +496,7 @@ void main() {
       await t.ensureVisible(find.text('10:00 AM'));
       await t.tap(find.text('10:00 AM'));
       await t.pump();
-      await t.ensureVisible(find.text('Proceed to Confirmation'));
+      await t.scrollUntilVisible(find.text('Proceed to Confirmation'), 300, scrollable: find.byType(Scrollable).first);
       await t.tap(find.text('Proceed to Confirmation'));
     }),
     ('05b-booking-summary', () => DoctorProfileScreen(session: patient, doctorId: 'd1'), (t) async {
