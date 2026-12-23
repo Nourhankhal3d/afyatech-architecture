@@ -1,8 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
+import 'package:afyatech_architecture/ClinicModule/UI/reviews.dart';
 import 'package:afyatech_architecture/app/app_colors.dart';
 import 'package:afyatech_architecture/app/app_dependencies.dart';
+import 'package:afyatech_architecture/app/doctor_name.dart';
 import 'package:afyatech_architecture/app/kit.dart';
 import 'package:afyatech_architecture/app/session.dart';
 import 'package:afyatech_architecture/app/widgets.dart';
@@ -129,35 +131,109 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            for (final (v, text, kind) in shown)
-              AppCard(
+            for (final (v, text, kind) in shown) _card(v, text, kind),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _card(Map<String, dynamic> v, String text, String kind) {
+    final doctorId = v['doctorId'] as String?;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: AppColors.primaryCyan.withValues(alpha: 0.25),
+                child: Icon(
+                  kind == 'Prescription'
+                      ? Icons.medication_outlined
+                      : Icons.description_outlined,
+                  color: AppColors.darkTeal,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        StatusChip(kind),
-                        const Spacer(),
-                        Text(
-                          _date(v),
-                          style: const TextStyle(
-                            color: AppColors.textLight,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
                     Text(
-                      text,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                      kind,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    if (doctorId != null) DoctorName(doctorId),
+                    Text(
+                      _date(v),
+                      style: const TextStyle(
+                        color: AppColors.textLight,
+                        fontSize: 12,
+                      ),
                     ),
                   ],
                 ),
               ),
-          ],
-        );
-      },
+              IconButton(
+                icon: const Icon(Icons.download_outlined),
+                onPressed: () => showSnack(
+                  context,
+                  'Downloading is not available yet.',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(text, style: const TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              TextButton(
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => AlertDialog(
+                    title: Text(kind),
+                    content: Text(text),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('Close'),
+                      ),
+                    ],
+                  ),
+                ),
+                child: const Text('View Details'),
+              ),
+              if (doctorId != null && v['id'] is String)
+                TextButton.icon(
+                  icon: const Icon(Icons.star_outline, size: 18),
+                  label: const Text('Rate this visit'),
+                  onPressed: () => _rate(v, doctorId),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _rate(Map<String, dynamic> v, String doctorId) async {
+    final deps = AppScope.of(context);
+    final user = await deps.users.get(widget.session.uid);
+    final parts = ((user?['name'] as String?) ?? '').trim().split(RegExp(r'\s+'));
+    final name = parts.first.isEmpty
+        ? 'Patient'
+        : parts.length > 1
+        ? '${parts.first} ${parts.last[0]}.'
+        : parts.first;
+    if (!mounted) return;
+    await rateVisit(
+      context,
+      visitId: v['id'] as String,
+      doctorId: doctorId,
+      patientId: widget.session.uid,
+      patientName: name,
     );
   }
 

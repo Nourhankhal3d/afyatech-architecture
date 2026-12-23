@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:afyatech_architecture/BookingModule/Data/booking_model.dart';
-import 'package:afyatech_architecture/ClinicModule/UI/doctor_profile_screen.dart';
+import 'package:afyatech_architecture/ClinicModule/UI/doctor_detail_screen.dart';
 import 'package:afyatech_architecture/ClinicModule/UI/doctor_search_screen.dart';
 import 'package:afyatech_architecture/MedicalFileModule/UI/medical_records_screen.dart';
 import 'package:afyatech_architecture/NotificationModule/UI/notification_center_screen.dart';
@@ -189,7 +189,7 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
                               ? formatMoney(d['consultationFeePiasters'] as int)
                               : null,
                           onTap: () => _open(
-                            DoctorProfileScreen(
+                            DoctorDetailScreen(
                               session: widget.session,
                               doctorId: d['id'] as String,
                             ),

@@ -17,6 +17,7 @@ dependencies:
   firebase_storage: ^13.0.4
   crypto: ^3.0.6
   flutter_map: ^7.0.2
+  qr_flutter: ^4.1.0
   latlong2: ^0.9.1
 
 dev_dependencies:

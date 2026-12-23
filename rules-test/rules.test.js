@@ -662,6 +662,23 @@ describe('receptionist branch scope (FR-116)', () => {
 
 // ---------------------------------------------------------------- Phase 3 patient screens
 
+describe('rating name and date', () => {
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'visits/vDone'), { bookingId: 'bk-conf', patientId: 'p1', doctorId: 'd1', status: 'completed' });
+    });
+  });
+  const r = (o = {}) => ({ doctorId: 'd1', patientId: 'p1', score: 4, comment: 'Good', patientName: 'Sara M.', createdAt: serverTimestamp(), ...o });
+  test('a rating may carry a short display name and the server time', async () => {
+    await assertSucceeds(setDoc(doc(as('p1'), 'ratings/vDone'), r(), { merge: true }));
+  });
+  test('a forged date, a long name or other extra fields are refused', async () => {
+    await assertFails(setDoc(doc(as('p1'), 'ratings/vDone'), r({ createdAt: Timestamp.fromMillis(0) }), { merge: true }));
+    await assertFails(setDoc(doc(as('p1'), 'ratings/vDone'), r({ patientName: 'x'.repeat(41) }), { merge: true }));
+    await assertFails(setDoc(doc(as('p1'), 'ratings/vDone'), r({ verified: true }), { merge: true }));
+  });
+});
+
 describe('ratings (FR-108 to FR-110)', () => {
   beforeEach(async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {

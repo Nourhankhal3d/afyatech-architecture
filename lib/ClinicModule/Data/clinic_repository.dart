@@ -44,6 +44,24 @@ class ClinicRepository {
     return [for (final d in snap.docs) (d.data()['score'] as num).toInt()];
   }
 
+  /// Average score and count per doctor, for ranking the doctor list (one read for all doctors).
+  Future<Map<String, ({double average, int count})>> ratingSummaries() async {
+    final snap = await _ratings.get();
+    final by = <String, List<int>>{};
+    for (final d in snap.docs) {
+      final id = d.data()['doctorId'];
+      final sc = d.data()['score'];
+      if (id is String && sc is num) (by[id] ??= []).add(sc.toInt());
+    }
+    return {
+      for (final e in by.entries)
+        e.key: (
+          average: e.value.reduce((a, b) => a + b) / e.value.length,
+          count: e.value.length,
+        ),
+    };
+  }
+
   /// FR-110: the ratings of a doctor with their comments, for the reviews list.
   Future<List<Map<String, dynamic>>> reviewsOf(String doctorId) async {
     final snap = await _ratings.where('doctorId', isEqualTo: doctorId).get();

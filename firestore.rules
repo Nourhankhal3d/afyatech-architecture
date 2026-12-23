@@ -474,7 +474,10 @@ service cloud.firestore {
     match /ratings/{visitId} {
       allow read: if signedIn();
       allow create, update: if isPatient()
-        && request.resource.data.keys().hasOnly(['doctorId', 'patientId', 'score', 'comment'])
+        && request.resource.data.keys().hasOnly(['doctorId', 'patientId', 'score', 'comment', 'patientName', 'createdAt'])
+        && (!('patientName' in request.resource.data) || (request.resource.data.patientName is string
+            && request.resource.data.patientName.size() <= 40))
+        && (!('createdAt' in request.resource.data) || request.resource.data.createdAt == request.time)
         && request.resource.data.keys().hasAll(['doctorId', 'patientId', 'score'])
         && request.resource.data.patientId == request.auth.uid
         && request.resource.data.score is int

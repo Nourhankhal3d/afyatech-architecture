@@ -20,6 +20,7 @@ import 'package:afyatech_architecture/BookingModule/UI/reception_booking_screen.
 import 'package:afyatech_architecture/BookingModule/UI/reception_home_screen.dart';
 import 'package:afyatech_architecture/ClinicModule/UI/branches_screen.dart';
 import 'package:afyatech_architecture/ClinicModule/UI/doctor_home_screen.dart';
+import 'package:afyatech_architecture/ClinicModule/UI/doctor_detail_screen.dart';
 import 'package:afyatech_architecture/ClinicModule/UI/doctor_profile_screen.dart';
 import 'package:afyatech_architecture/ClinicModule/UI/doctor_search_screen.dart';
 import 'package:afyatech_architecture/ClinicModule/UI/patient_home_screen.dart';
@@ -39,6 +40,7 @@ import 'package:afyatech_architecture/PaymentModule/UI/refund_requests_screen.da
 import 'package:afyatech_architecture/QueueModule/Data/queue_entry_model.dart';
 import 'package:afyatech_architecture/QueueModule/UI/live_dashboard_screen.dart';
 import 'package:afyatech_architecture/QueueModule/UI/qr_scanner_screen.dart';
+import 'package:afyatech_architecture/QueueModule/UI/clinic_checkin_screen.dart';
 import 'package:afyatech_architecture/QueueModule/UI/queue_status_screen.dart';
 import 'package:afyatech_architecture/ReportingModule/UI/daily_report_screen.dart';
 import 'package:afyatech_architecture/SubscriptionModule/UI/invoices_screen.dart';
@@ -251,6 +253,14 @@ class _Clinics implements ClinicRepository {
   @override
   Future<List<int>> scoresOf(String doctorId) async => [5, 4, 5, 5, 4];
   @override
+  Future<List<Map<String, dynamic>>> reviewsOf(String doctorId) async => [
+    {'patientName': 'Mona A.', 'score': 5, 'comment': 'Very attentive and on time.', 'createdAt': Timestamp.fromDate(DateTime.now().subtract(const Duration(days: 3)))},
+    {'patientName': 'Omar S.', 'score': 4, 'comment': 'Clear explanation, short wait.', 'createdAt': Timestamp.fromDate(DateTime.now().subtract(const Duration(days: 9)))},
+    {'score': 5, 'createdAt': Timestamp.fromDate(DateTime.now().subtract(const Duration(days: 20)))},
+  ];
+  @override
+  Future<Map<String, ({double average, int count})>> ratingSummaries() async => {'d1': (average: 4.7, count: 3)};
+  @override
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError('ClinicRepository.${i.memberName}');
 }
 
@@ -394,8 +404,8 @@ class _Visits implements VisitRepository {
   Future<Map<String, dynamic>?> get(String visitId) async => null;
   @override
   Stream<List<Map<String, dynamic>>> watchForPatient(String id) => _once([
-    {'id': 'v1', 'diagnosis': 'Hypertension, stable', 'prescription': [{'name': 'Amlodipine', 'dosage': '5 mg daily'}], 'completedAt': Timestamp.fromDate(DateTime.now().subtract(const Duration(days: 12)))},
-    {'id': 'v2', 'diagnosis': 'Seasonal allergy', 'prescription': [{'name': 'Cetirizine', 'dosage': '10 mg at night'}], 'completedAt': Timestamp.fromDate(DateTime.now().subtract(const Duration(days: 40)))},
+    {'id': 'v1', 'doctorId': 'd1', 'diagnosis': 'Hypertension, stable', 'prescription': [{'name': 'Amlodipine', 'dosage': '5 mg daily'}], 'completedAt': Timestamp.fromDate(DateTime.now().subtract(const Duration(days: 12)))},
+    {'id': 'v2', 'doctorId': 'd1', 'diagnosis': 'Seasonal allergy', 'prescription': [{'name': 'Cetirizine', 'dosage': '10 mg at night'}], 'completedAt': Timestamp.fromDate(DateTime.now().subtract(const Duration(days: 40)))},
   ]);
   @override
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError('VisitRepository.${i.memberName}');
@@ -466,6 +476,9 @@ void main() {
     }),
     ('03k-profile-tab', () => PatientShell(session: patient, initialTab: 4), null),
     ('04-doctor-search', () => DoctorSearchScreen(session: patient), null),
+    ('04b-doctor-detail-reviews', () => DoctorDetailScreen(session: patient, doctorId: 'd1'), null),
+    ('04c-clinic-checkin-qr', () => ClinicCheckInScreen(booking: booking1, checkedIn: false), null),
+    ('04d-clinic-checkin-done', () => ClinicCheckInScreen(booking: booking1, checkedIn: true), null),
     ('05-doctor-profile-booking', () => DoctorProfileScreen(session: patient, doctorId: 'd1'), null),
     ('06-my-bookings', () => MyBookingsScreen(session: patient), null),
     ('07-patient-queue-status', () => QueueStatusScreen(session: patient, booking: booking1), null),

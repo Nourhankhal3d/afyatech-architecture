@@ -8,6 +8,7 @@ import 'package:afyatech_architecture/ETAModule/Logic/wait_model.dart';
 import 'package:afyatech_architecture/ETAModule/UI/location_picker_screen.dart';
 import 'package:afyatech_architecture/QueueModule/Data/queue_entry_model.dart';
 import 'package:afyatech_architecture/QueueModule/Logic/patient_queue_view_model.dart';
+import 'package:afyatech_architecture/QueueModule/UI/clinic_checkin_screen.dart';
 import 'package:afyatech_architecture/app/app_colors.dart';
 import 'package:afyatech_architecture/app/app_dependencies.dart';
 import 'package:afyatech_architecture/app/kit.dart';
@@ -63,7 +64,23 @@ class _QueueStatusScreenState extends State<QueueStatusScreen> {
   Widget build(BuildContext context) {
     final b = widget.booking;
     return Scaffold(
-      appBar: AppBar(title: const Text('Live Queue Tracking')),
+      appBar: AppBar(
+        title: const Text('Live Queue Tracking'),
+        actions: [
+          IconButton(
+            tooltip: 'Check-in code',
+            icon: const Icon(Icons.qr_code_2),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => ClinicCheckInScreen(
+                  booking: b,
+                  checkedIn: _vm!.mine(b.id) != null,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: ListenableBuilder(
         listenable: _vm!,
         builder: (context, _) {

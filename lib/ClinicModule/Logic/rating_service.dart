@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'package:afyatech_architecture/ClinicModule/Data/clinic_repository.dart';
 
 class RatingService {
@@ -14,6 +16,7 @@ class RatingService {
     required String patientId,
     required int score,
     String? comment,
+    String? patientName,
   }) {
     if (!isValid(score))
       throw ArgumentError.value(score, 'score', 'must be between 1 and 5');
@@ -22,6 +25,8 @@ class RatingService {
       'patientId': patientId,
       'score': score,
       'comment': comment,
+      if (patientName != null) 'patientName': patientName,
+      'createdAt': FieldValue.serverTimestamp(),
     });
   }
 

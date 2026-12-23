@@ -195,6 +195,29 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
                     ),
                     if (_vm!.busy) const LinearProgressIndicator(),
                     const SizedBox(height: 20),
+                    const SectionHeader('Select Appointment Type'),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _typeCard(
+                            Icons.apartment,
+                            'In-Clinic Visit',
+                            selected: true,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _typeCard(
+                            Icons.videocam_outlined,
+                            'Online Consultation',
+                            selected: false,
+                            note: 'Coming soon',
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
                     if (snap.connectionState == ConnectionState.waiting &&
                         !snap.hasData)
                       const Padding(
@@ -317,6 +340,7 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               _summary(Icons.person_outline, name),
+                              _summary(Icons.apartment, 'In-Clinic Visit'),
                               _summary(
                                 Icons.calendar_today_outlined,
                                 '${_weekdays[start(picked).weekday - 1]}, '
@@ -349,6 +373,34 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
       ),
     );
   }
+
+  Widget _typeCard(IconData icon, String label, {required bool selected, String? note}) =>
+      Opacity(
+        opacity: selected ? 1 : 0.5,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 18),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primaryCyan : Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.primaryCyan, width: 1.5),
+          ),
+          child: Column(
+            children: [
+              Icon(icon, color: selected ? Colors.white : AppColors.darkTeal),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: selected ? Colors.white : AppColors.darkTeal,
+                ),
+              ),
+              if (note != null)
+                Text(note, style: const TextStyle(fontSize: 10, color: AppColors.textLight)),
+            ],
+          ),
+        ),
+      );
 
   Widget _summary(IconData icon, String text) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 6),
