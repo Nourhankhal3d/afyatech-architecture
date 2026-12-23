@@ -23,7 +23,6 @@ import 'package:afyatech_architecture/ClinicModule/UI/doctor_home_screen.dart';
 import 'package:afyatech_architecture/ClinicModule/UI/doctor_detail_screen.dart';
 import 'package:afyatech_architecture/ClinicModule/UI/doctor_profile_screen.dart';
 import 'package:afyatech_architecture/ClinicModule/UI/doctor_search_screen.dart';
-import 'package:afyatech_architecture/ClinicModule/UI/patient_home_screen.dart';
 import 'package:afyatech_architecture/ClinicModule/UI/patient_profile_screen.dart';
 import 'package:afyatech_architecture/ClinicModule/UI/schedule_editor_screen.dart';
 import 'package:afyatech_architecture/IdentityModule/External/firebase_auth_client.dart';
@@ -391,10 +390,8 @@ class _Inbox implements NotificationRepository {
 }
 
 class _Priority implements PriorityRequestRepository {
-  _Priority([this.status]);
-  final String? status;
   @override
-  Stream<PriorityRequest?> watch(String bookingId) => _once(status == null ? null : PriorityRequest(bookingId: bookingId, condition: 'Sudden Weakness', description: '', status: status!, createdAt: DateTime.now()));
+  Stream<PriorityRequest?> watch(String bookingId) => _once(null);
   @override
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError('PriorityRequestRepository.${i.memberName}');
 }
